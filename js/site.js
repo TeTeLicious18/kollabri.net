@@ -37,9 +37,11 @@
 
   async function setupAccountNav() {
     var navLinks = document.querySelector(".nav-links");
-    if (!navLinks) return;
-    var guestItems = navLinks.querySelectorAll(".nav-guest-only");
-    if (!guestItems.length) return;
+    var guestItems = navLinks ? navLinks.querySelectorAll(".nav-guest-only") : [];
+    // Any other "Log in / Sign up" style link outside the nav (e.g. bottom-of-page CTAs)
+    // can opt into the same signed-in hiding by using this class instead of nav-guest-only.
+    var guestOnlyEls = document.querySelectorAll(".guest-only");
+    if (!guestItems.length && !guestOnlyEls.length) return;
 
     var user;
     try {
@@ -53,6 +55,11 @@
     guestItems.forEach(function (li) {
       li.hidden = true;
     });
+    guestOnlyEls.forEach(function (el) {
+      el.hidden = true;
+    });
+
+    if (!navLinks) return;
 
     var profileHref = user.role === "brand" ? "brands.html" : "creators.html";
     var profileLabel = user.role === "brand" ? "Complete my brand profile" : "Complete my profile";
