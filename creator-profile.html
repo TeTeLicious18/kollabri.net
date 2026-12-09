@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kollabri — Creator Profile</title>
+  <meta name="description" content="View creator profile, connected social channels, audience reach, and partnership interests on Kollabri.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container nav">
+      <a class="logo" href="index.html#top">Kollabri</a>
+      <ul class="nav-links">
+        <li><a href="index.html#top">Home</a></li>
+        <li><a href="discover.html">Discover creators</a></li>
+        <li><a href="brands.html">For Brands</a></li>
+        <li><a href="brands.html#how-it-works">How it works</a></li>
+        <li><a href="login.html">Log in</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <p class="back-link-row">
+      <a href="index.html#top">&larr; Back to home</a>
+      <span class="back-sep">·</span>
+      <a href="discover.html">All creators</a>
+    </p>
+
+    <div id="creator-not-found" class="empty-state" hidden>
+      <h2>Creator profile not found</h2>
+      <p>We couldn't find that creator in the sample catalogue.</p>
+      <p class="section-cta">
+        <a class="btn btn-primary btn-sm" href="discover.html">Browse all creators</a>
+      </p>
+    </div>
+
+    <article id="creator-profile-view" hidden>
+      <section class="profile-hero-card reveal">
+        <div class="profile-hero-top">
+          <div class="profile-hero-avatar" id="cr-avatar"></div>
+          <div class="profile-hero-main">
+            <div class="campaign-brand-row">
+              <span class="campaign-brand" id="cr-handle"></span>
+              <span class="status-badge connected" id="cr-featured-badge" hidden>Featured Spotlight</span>
+            </div>
+            <h1 id="cr-name"></h1>
+            <p class="profile-bio" id="cr-bio"></p>
+            <div class="creator-meta campaign-tags" id="cr-primary-tags"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section reveal">
+        <h2>Total reach &amp; channels</h2>
+        <p class="section-hint">Combined audience across every connected social platform.</p>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-value" id="cr-total-followers"></span>
+            <span class="stat-label">Total followers (all platforms)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="cr-reach"></span>
+            <span class="stat-label">Estimated monthly reach</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="cr-platform-count"></span>
+            <span class="stat-label">Active platforms</span>
+          </div>
+        </div>
+
+        <div class="channel-breakdown-grid" id="cr-channels"></div>
+      </section>
+
+      <section class="form-section reveal">
+        <h2>Audience &amp; partnership fit</h2>
+        <div class="profile-fit-grid">
+          <div>
+            <p class="preview-label">Primary audience age groups</p>
+            <div class="preview-tags" id="cr-ages"></div>
+          </div>
+          <div>
+            <p class="preview-label">Content niches</p>
+            <div class="preview-tags" id="cr-niches"></div>
+          </div>
+          <div>
+            <p class="preview-label">Interested in promoting</p>
+            <div class="preview-tags" id="cr-promote"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section reveal">
+        <h2>Invite to a campaign</h2>
+        <p class="section-hint">Send a partnership inquiry to collaborate with this creator.</p>
+        <form id="invite-creator-form" novalidate>
+          <div class="field-grid">
+            <div class="field">
+              <label for="invite-brand">Your brand name *</label>
+              <input type="text" id="invite-brand" required placeholder="e.g. NordGlow Skincare">
+            </div>
+            <div class="field">
+              <label for="invite-email">Work email *</label>
+              <input type="email" id="invite-email" required placeholder="partnerships@yourbrand.com">
+            </div>
+            <div class="field field-wide">
+              <label for="invite-message">Campaign idea &amp; proposed budget *</label>
+              <textarea id="invite-message" required placeholder="Share what you're launching, deliverables in mind, and timeline."></textarea>
+            </div>
+          </div>
+          <p class="form-error" id="invite-error" role="alert" hidden></p>
+          <div class="section-cta">
+            <button type="submit" class="btn btn-primary">Send partnership invite</button>
+          </div>
+          <p class="field-hint submit-hint">
+            Preview action — invites stay in your browser until Kollabri's backend is live.
+          </p>
+        </form>
+
+        <div class="preview-card" id="invite-confirmed" hidden>
+          <span class="status-badge connected">Invite preview sent</span>
+          <h3 id="invite-confirmed-title">Partnership invite recorded</h3>
+          <p class="section-hint" id="invite-confirmed-text"></p>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Kollabri. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script src="js/profiles-data.js"></script>
+  <script src="js/creator-profile.js"></script>
+</body>
+</html>

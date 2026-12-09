@@ -13,9 +13,10 @@
       <a class="logo" href="index.html#top">Kollabri</a>
       <ul class="nav-links">
         <li><a href="index.html#top">Home</a></li>
-        <li><a href="#platforms">Platforms</a></li>
-        <li><a href="#preferences">Preferences</a></li>
+        <li><a href="campaigns.html">Brand campaigns</a></li>
         <li><a href="discover-brands.html">Discover brands</a></li>
+        <li><a href="#platforms">Platforms</a></li>
+        <li><a href="#how-it-works">How it works</a></li>
         <li><a href="login.html">Log in</a></li>
       </ul>
     </nav>
@@ -28,6 +29,22 @@
         Tell brands who you are, link your platforms, and show the audience and
         content that make you the right fit for their next campaign.
       </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="campaigns.html">Browse open campaigns</a>
+        <a class="btn btn-secondary" href="#about">Complete my profile</a>
+      </div>
+    </section>
+
+    <section class="form-section container reveal">
+      <div class="callout-banner">
+        <div>
+          <h2>Looking for active brand campaigns?</h2>
+          <p class="section-hint">
+            Explore open campaign announcements posted by brands, inspect deliverables and budgets, and apply to the ones that fit your channel.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="campaigns.html">View brand campaigns</a>
+      </div>
     </section>
 
     <section id="auth-required" class="form-section container reveal" hidden>
@@ -115,6 +132,21 @@
           <button type="button" class="btn btn-secondary btn-sm" data-connect>Connect TikTok</button>
           <p class="connect-feedback"></p>
         </div>
+        <div class="platform-card">
+          <div class="platform-name">
+            <span class="platform-icon facebook">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+            </span>
+            Facebook
+          </div>
+          <div class="field">
+            <label for="facebook-handle">Page or profile</label>
+            <input type="text" id="facebook-handle" placeholder="@yourpage">
+          </div>
+          <span class="status-badge pending">Not connected</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-connect>Connect Facebook</button>
+          <p class="connect-feedback"></p>
+        </div>
       </div>
     </section>
 
@@ -133,7 +165,7 @@
           <span class="stat-label">Estimated reach</span>
         </div>
         <div class="stat-card">
-          <span class="stat-value is-empty">0 / 3</span>
+          <span class="stat-value is-empty">0 / 4</span>
           <span class="stat-label">Platforms connected</span>
         </div>
       </div>
@@ -156,22 +188,27 @@
       <h2>What your content specializes in</h2>
       <p class="section-hint">Pick every category that fits your content.</p>
       <div class="chip-group" data-chip-group="niches">
-        <button type="button" class="chip" aria-pressed="false">Fashion &amp; Style</button>
+        <button type="button" class="chip" aria-pressed="false">Art &amp; Design</button>
+        <button type="button" class="chip" aria-pressed="false">Automotive</button>
         <button type="button" class="chip" aria-pressed="false">Beauty &amp; Skincare</button>
-        <button type="button" class="chip" aria-pressed="false">Gaming</button>
+        <button type="button" class="chip" aria-pressed="false">Books &amp; Literature</button>
+        <button type="button" class="chip" aria-pressed="false">Comedy &amp; Entertainment</button>
+        <button type="button" class="chip" aria-pressed="false">DIY &amp; Crafts</button>
+        <button type="button" class="chip" aria-pressed="false">Education</button>
+        <button type="button" class="chip" aria-pressed="false">Fashion &amp; Style</button>
+        <button type="button" class="chip" aria-pressed="false">Finance &amp; Business</button>
         <button type="button" class="chip" aria-pressed="false">Fitness &amp; Health</button>
         <button type="button" class="chip" aria-pressed="false">Food &amp; Cooking</button>
-        <button type="button" class="chip" aria-pressed="false">Travel</button>
-        <button type="button" class="chip" aria-pressed="false">Technology</button>
+        <button type="button" class="chip" aria-pressed="false">Gaming</button>
+        <button type="button" class="chip" aria-pressed="false">Home &amp; Decor</button>
         <button type="button" class="chip" aria-pressed="false">Lifestyle &amp; Vlogging</button>
-        <button type="button" class="chip" aria-pressed="false">Comedy &amp; Entertainment</button>
-        <button type="button" class="chip" aria-pressed="false">Education</button>
         <button type="button" class="chip" aria-pressed="false">Music &amp; Dance</button>
-        <button type="button" class="chip" aria-pressed="false">Finance &amp; Business</button>
         <button type="button" class="chip" aria-pressed="false">Parenting &amp; Family</button>
-        <button type="button" class="chip" aria-pressed="false">Art &amp; Design</button>
-        <button type="button" class="chip" aria-pressed="false">Sports</button>
         <button type="button" class="chip" aria-pressed="false">Pets &amp; Animals</button>
+        <button type="button" class="chip" aria-pressed="false">Photography</button>
+        <button type="button" class="chip" aria-pressed="false">Sports</button>
+        <button type="button" class="chip" aria-pressed="false">Technology</button>
+        <button type="button" class="chip" aria-pressed="false">Travel</button>
       </div>
     </section>
 
@@ -219,6 +256,84 @@
       </div>
     </section>
     </div>
+
+    <section id="how-it-works" class="how-section how-personalized container reveal">
+      <div class="how-section-header">
+        <span class="how-eyebrow creator-eyebrow">Creator workflow</span>
+        <h2>How Kollabri works for creators</h2>
+        <p class="subtitle">
+          Set up your profile once, explore real campaign announcements with transparent
+          deliverables and budgets, and pitch brands that match your style.
+        </p>
+      </div>
+
+      <div class="how-cards-grid">
+        <article class="how-card">
+          <div class="how-card-top">
+            <span class="how-step-pill creator-pill">Step 01</span>
+            <span class="how-card-icon creator-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+          </div>
+          <h3>Introduce yourself &amp; link channels</h3>
+          <p>
+            Upload a profile photo, write a short bio about what you create, and add your
+            handles across Instagram, YouTube, TikTok, and Facebook.
+          </p>
+          <span class="how-card-meta">4 social platforms supported</span>
+        </article>
+
+        <article class="how-card">
+          <div class="how-card-top">
+            <span class="how-step-pill creator-pill">Step 02</span>
+            <span class="how-card-icon creator-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+          </div>
+          <h3>Highlight your audience &amp; niches</h3>
+          <p>
+            Select your primary audience age groups, pick every content niche you specialize
+            in, and tag the product categories you'd love to promote.
+          </p>
+          <span class="how-card-meta">Matched to brand discovery filters</span>
+        </article>
+
+        <article class="how-card">
+          <div class="how-card-top">
+            <span class="how-step-pill creator-pill">Step 03</span>
+            <span class="how-card-icon creator-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/></svg>
+            </span>
+          </div>
+          <h3>Browse &amp; preview brand announcements</h3>
+          <p>
+            Open the campaigns board, filter by platform, and click any announcement to expand
+            expected deliverables, target follower size, budget, and deadline.
+          </p>
+          <span class="how-card-meta">Interactive quick-preview list</span>
+        </article>
+
+        <article class="how-card">
+          <div class="how-card-top">
+            <span class="how-step-pill creator-pill">Step 04</span>
+            <span class="how-card-icon creator-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </span>
+          </div>
+          <h3>Open the campaign page &amp; apply</h3>
+          <p>
+            Visit the full campaign page to read the complete brief, share your primary channel
+            link and pitch note, and send your interest directly to the brand.
+          </p>
+          <span class="how-card-meta">One-step creator application</span>
+        </article>
+      </div>
+
+      <div class="how-personalized-cta">
+        <a class="btn btn-primary" href="campaigns.html">Browse open campaigns</a>
+        <a class="btn btn-secondary" href="login.html">Log in or sign up</a>
+      </div>
+    </section>
   </main>
 
   <div class="progress-ring" id="progress-ring" aria-hidden="true">

@@ -4,14 +4,14 @@ Kollabri is a marketplace for brand partnerships. Brands can discover content cr
 
 ## Project status
 
-The frontend is static HTML, CSS, and vanilla JS: a public landing page (`index.html`), a creator profile page (`creators.html`), brand- and creator-facing discovery pages (`discover.html`, `discover-brands.html`), and a login/sign-up page (`login.html`). The backend is an ASP.NET Core API (`backend/Kollabri.Api`) backed by a real PostgreSQL database — see "Backend" below.
+The frontend is static HTML, CSS, and vanilla JS: a public landing page (`index.html`), a dedicated brand workspace (`brands.html`), a creator profile page (`creators.html`), brand- and creator-facing discovery pages (`discover.html`, `discover-brands.html`), public showcase profile pages (`creator-profile.html`, `brand-profile.html`), a brand campaign submission page (`post-campaign.html`), an interactive open-campaigns board (`campaigns.html`) with individual campaign & application pages (`campaign.html`), and a login/sign-up page (`login.html`). The backend is an ASP.NET Core API (`backend/Kollabri.Api`) backed by a real PostgreSQL database — see "Backend" below.
 
 ## First milestone
 
 - ~~Design a PostgreSQL schema for brands and creator profiles.~~ Done — see "Backend" (closes issue #1; the schema will keep evolving as features need it).
 - Use the public landing page and creator profile page to introduce the platform to both audiences.
 - ~~Agree on the API contract before connecting the frontend to the database.~~ Done for auth, creators, and brands — see "Backend".
-- Integrate real reach data from Instagram, YouTube, and TikTok (tracked separately; see "Known gaps" below).
+- Integrate real reach data from Instagram, YouTube, TikTok, and Facebook (tracked separately; see "Known gaps" below).
 
 The planned hosting environment is an Azure Windows Server VM running IIS, with `kollabri.me` as the domain. Keep PostgreSQL private; only the application should connect to it.
 
@@ -35,7 +35,7 @@ Never commit credentials or `.env` files. When the app needs environment variabl
 ### Third-party assets
 
 - **Font:** [Inter](https://rsms.me/inter/) (`fonts/inter-variable.woff2`), SIL Open Font License 1.1. Self-hosted so visitor requests never leave our server, unlike linking to a Google Fonts CDN.
-- **Platform icons:** [Simple Icons](https://simpleicons.org/) (`img/icons/*.svg`), CC0 1.0 (public domain). These are community-made glyphs that reference Instagram, YouTube, and TikTok; they are not the platforms' official trademarked logo files. Do not substitute official brand assets downloaded from each platform's press/brand page without first checking its current brand guidelines.
+- **Platform icons:** [Simple Icons](https://simpleicons.org/) (`img/icons/*.svg`), CC0 1.0 (public domain). These are community-made glyphs that reference Instagram, YouTube, TikTok, and Facebook; they are not the platforms' official trademarked logo files. Do not substitute official brand assets downloaded from each platform's press/brand page without first checking its current brand guidelines.
 
 ## Backend
 
@@ -59,6 +59,7 @@ There's no local PostgreSQL or `.env` workflow yet since the database is private
 - **`creators.html`'s photo upload isn't wired to the account yet.** Signing up and logging in redirects creators straight to `creators.html` to complete their profile: name, bio, platform handles, audience age groups, niches, and promotion interests all load from and save to the signed-in account (`GET`/`PUT /api/creators/me`), and a fixed progress ring tracks how much of the profile is filled in. The uploaded **photo** is still local-preview-only — it needs a decision on where images are stored (e.g., Azure Blob Storage) before a URL can be persisted (tracked in issue #6).
 - **No cache-busting for static assets.** IIS/browsers can cache `css/style.css` and the `js/*.js` files, so a repeat visitor may not see a deployed update until the cache expires or they hard-refresh. New visitors always get the latest files. Consider versioned filenames or query strings if this becomes a problem.
 - **HTTPS and `kollabri.me` are still pending.** The site is only served over `http://135.225.128.10/` for now (see "Deploy the site to IIS").
+- **Campaign announcements, spotlight profiles, and Facebook handle persistence are browser-local for now.** Submitting a campaign on `post-campaign.html` or applying on `campaign.html` stores data in `localStorage` (`js/campaigns-data.js`), the homepage spotlight (`js/spotlight.js`, `js/profiles-data.js`) uses curated showcase profiles, and `facebookHandle` on `creators.html` is saved in `localStorage` until EF Core migrations are introduced to add `Campaigns`, `CampaignApplications`, and `Creators.FacebookHandle` in PostgreSQL without breaking `EnsureCreated()`.
 
 ## Progress log
 
@@ -68,11 +69,16 @@ There's no local PostgreSQL or `.env` workflow yet since the database is private
 - **Discover creators page** (`discover.html`, `js/discover.js`, plus additions to `css/style.css`) — brand-facing page linked from the "Discover creators by niche and audience" item on the landing page and the main nav. A niche filter and an audience-age-group filter (built from the existing `.chip`/`.chip-group` styles) filter a grid of creator cards (`.creator-card`) shown below. Originally shipped with hardcoded sample data; now fetches `GET /api/creators` (see "Backend"). Verified at desktop and mobile widths; matches the dark-purple theme and Inter font from the shared design language below.
 - **Backend, login/sign-up, and live discovery** (`backend/Kollabri.Api`, `login.html`, `js/auth.js`, `discover-brands.html`, `js/discover-brands.js`) — real PostgreSQL-backed register/login/logout/me, and both discovery pages now read live data instead of samples. See "Backend" for the architecture and "Known gaps" for what's intentionally not wired up yet.
 - **Profile completion** (`creators.html`, `js/creators.js`, register's optional gender field in `login.html`/`js/auth.js`) — signing up or logging in as a creator now redirects to `creators.html`, which loads and saves the real profile via `GET`/`PUT /api/creators/me` and shows a fixed, scroll-following progress ring that fills in as the About, Platforms, Audience age groups, Niches, and Promote sections are completed. Visiting the page signed out, or signed in as a brand, shows a "sign in" message instead of the form.
+- **Niche taxonomy expansion, Facebook support, campaign marketplace, redesigned "How it works", and Featured Spotlight**:
+  - Alphabetized and expanded the shared niche list to 21 categories (adding Automotive, Books & Literature, DIY & Crafts, Home & Decor, and Photography) across `discover.html`, `creators.html`, and `post-campaign.html`, and added **Facebook** (`img/icons/facebook.svg`) across creator profiles, discovery, and campaign filters.
+  - Added a dedicated brand workspace (`brands.html`), brand campaign posting form (`post-campaign.html`, `js/post-campaign.js`), an interactive expandable campaigns board for creators (`campaigns.html`, `js/campaigns.js`), and standalone campaign announcement & application pages (`campaign.html`, `js/campaign-detail.js`, `js/campaigns-data.js`).
+  - Redesigned `#how-it-works` on `index.html` as a vertical two-halves layout (**For Brands** on the left, **For Creators** on the right) and added role-personalized `#how-it-works` step-card sections at the bottom of `brands.html` and `creators.html`.
+  - Added a dual-row continuous right-to-left **Featured spotlight** marquee below the homepage hero (`js/spotlight.js`, `js/profiles-data.js`) with elevated glass/gradient cards, illustrated creator portraits + total follower badges, and brand monogram badges, each linking to dedicated showcase profile pages (`creator-profile.html`, `brand-profile.html`).
 
 ## Deploy the site to IIS
 
-There is no build step for the frontend. Publish `index.html`, `creators.html`, `discover.html`, `discover-brands.html`, `login.html`, `css/style.css`, `js/*.js`, `fonts/inter-variable.woff2`, and `img/icons/*.svg` from the same `main` revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
+There is no build step for the frontend. Publish `index.html`, `brands.html`, `creators.html`, `discover.html`, `discover-brands.html`, `creator-profile.html`, `brand-profile.html`, `post-campaign.html`, `campaigns.html`, `campaign.html`, `login.html`, `css/style.css`, `js/*.js`, `fonts/inter-variable.woff2`, and `img/icons/*.svg` from the same `main` revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
 
-Make sure IIS has Static Content enabled (including a MIME type for `.woff2`) and serves `index.html` as a default document. Verify `/`, `/creators.html`, `/discover.html`, `/discover-brands.html`, `/login.html`, `/css/style.css`, and `/fonts/inter-variable.woff2` return HTTP 200. The domain's DNS must point to the VM's static public IP, and IIS needs a valid HTTPS binding for `kollabri.me` before using the domain over HTTPS.
+Make sure IIS has Static Content enabled (including a MIME type for `.woff2`) and serves `index.html` as a default document. Verify `/`, `/brands.html`, `/creators.html`, `/discover.html`, `/discover-brands.html`, `/creator-profile.html`, `/brand-profile.html`, `/post-campaign.html`, `/campaigns.html`, `/campaign.html`, `/login.html`, `/css/style.css`, and `/fonts/inter-variable.woff2` return HTTP 200. The domain's DNS must point to the VM's static public IP, and IIS needs a valid HTTPS binding for `kollabri.me` before using the domain over HTTPS.
 
 For the API, the VM needs the **.NET 8 SDK** and the **ASP.NET Core 8.0 Hosting Bundle** installed (the hosting bundle registers the ASP.NET Core Module with IIS; a plain IIS install doesn't have it). Publish `backend/Kollabri.Api` with `dotnet publish -c Release -o <folder>` and point the `/api` IIS Application (its own app pool, "No Managed Code") at that folder. Verify `/api/health` returns `{"status":"ok"}`.

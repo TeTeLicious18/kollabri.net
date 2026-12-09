@@ -103,10 +103,12 @@
   }
 
   function getHandleValues() {
+    var fbInput = document.getElementById("facebook-handle");
     return {
       instagramHandle: document.getElementById("instagram-handle").value.trim(),
       youTubeHandle: document.getElementById("youtube-handle").value.trim(),
-      tikTokHandle: document.getElementById("tiktok-handle").value.trim()
+      tikTokHandle: document.getElementById("tiktok-handle").value.trim(),
+      facebookHandle: fbInput ? fbInput.value.trim() : ""
     };
   }
 
@@ -116,7 +118,12 @@
     var name = document.getElementById("creator-name").value.trim();
     var bio = document.getElementById("creator-bio").value.trim();
     var handles = getHandleValues();
-    var platformsFilled = [handles.instagramHandle, handles.youTubeHandle, handles.tikTokHandle].filter(Boolean).length;
+    var platformsFilled = [
+      handles.instagramHandle,
+      handles.youTubeHandle,
+      handles.tikTokHandle,
+      handles.facebookHandle
+    ].filter(Boolean).length;
 
     var completed = 0;
     if (name && bio) completed += 1;
@@ -133,7 +140,7 @@
 
     var platformsStat = document.querySelectorAll(".stats-grid .stat-value")[2];
     if (platformsStat) {
-      platformsStat.textContent = platformsFilled + " / 3";
+      platformsStat.textContent = platformsFilled + " / 4";
       platformsStat.classList.toggle("is-empty", platformsFilled === 0);
     }
   }
@@ -144,6 +151,16 @@
     document.getElementById("instagram-handle").value = profile.instagramHandle || "";
     document.getElementById("youtube-handle").value = profile.youTubeHandle || "";
     document.getElementById("tiktok-handle").value = profile.tikTokHandle || "";
+    var fbInput = document.getElementById("facebook-handle");
+    if (fbInput) {
+      var savedFb = "";
+      try {
+        savedFb = window.localStorage.getItem("kollabri_facebook_handle") || "";
+      } catch (e) {
+        savedFb = "";
+      }
+      fbInput.value = profile.facebookHandle || savedFb;
+    }
     setActiveChips("age-groups", profile.ageGroups || []);
     setActiveChips("niches", profile.niches || []);
     setActiveChips("promote", profile.promoteCategories || []);
@@ -182,7 +199,7 @@
   }
 
   function setupProgressTracking() {
-    ["creator-name", "creator-bio", "instagram-handle", "youtube-handle", "tiktok-handle"].forEach(function (id) {
+    ["creator-name", "creator-bio", "instagram-handle", "youtube-handle", "tiktok-handle", "facebook-handle"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener("input", updateProgress);
     });
@@ -200,6 +217,11 @@
       var name = document.getElementById("creator-name").value.trim();
       var bio = document.getElementById("creator-bio").value.trim();
       var handles = getHandleValues();
+      try {
+        window.localStorage.setItem("kollabri_facebook_handle", handles.facebookHandle || "");
+      } catch (e) {
+        // Ignore restricted storage mode.
+      }
       var payload = {
         displayName: name,
         bio: bio,

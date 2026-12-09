@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kollabri — Post a Brand Campaign</title>
+  <meta name="description" content="Publish a brand campaign listing on Kollabri so creators can review your brief and apply.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container nav">
+      <a class="logo" href="index.html#top">Kollabri</a>
+      <ul class="nav-links">
+        <li><a href="index.html#top">Home</a></li>
+        <li><a href="brands.html">For Brands</a></li>
+        <li><a href="discover.html">Discover creators</a></li>
+        <li><a href="brands.html#how-it-works">How it works</a></li>
+        <li><a href="login.html">Log in</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero container reveal">
+      <h1>Post a brand campaign</h1>
+      <p class="subtitle">
+        Fill in your brand details and campaign brief to publish an announcement
+        that creators can browse, inspect, and apply to.
+      </p>
+    </section>
+
+    <form id="post-campaign-form" novalidate>
+      <section id="brand-details" class="form-section container reveal">
+        <h2>Your brand</h2>
+        <p class="section-hint">Introduce your company so creators know who they'd be partnering with.</p>
+        <div class="field-grid">
+          <div class="field">
+            <label for="brand-name">Brand or company name *</label>
+            <input type="text" id="brand-name" required placeholder="e.g. NordGlow Skincare">
+          </div>
+          <div class="field">
+            <label for="brand-website">Website</label>
+            <input type="url" id="brand-website" placeholder="https://yourbrand.com">
+          </div>
+          <div class="field field-wide">
+            <label for="brand-email">Partnership contact email *</label>
+            <input type="email" id="brand-email" required placeholder="partnerships@yourbrand.com">
+          </div>
+          <div class="field field-wide">
+            <label for="brand-bio">About the brand</label>
+            <textarea id="brand-bio" placeholder="Briefly describe your products, mission, and customers."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section id="campaign-brief" class="form-section container reveal">
+        <h2>Campaign announcement</h2>
+        <p class="section-hint">Describe what you're launching, what creators will deliver, and what you offer.</p>
+        <div class="field-grid">
+          <div class="field field-wide">
+            <label for="campaign-title">Campaign title *</label>
+            <input type="text" id="campaign-title" required placeholder="e.g. Spring Hydration Routine Launch">
+          </div>
+          <div class="field field-wide">
+            <label for="campaign-summary">Short summary *</label>
+            <input type="text" id="campaign-summary" required placeholder="One-line hook shown in the creator campaign list.">
+          </div>
+          <div class="field field-wide">
+            <label for="campaign-description">Full brief &amp; campaign goals *</label>
+            <textarea id="campaign-description" required placeholder="Explain the campaign concept, talking points, creative freedom, and timeline."></textarea>
+          </div>
+          <div class="field">
+            <label for="campaign-deliverables">Expected deliverables *</label>
+            <input type="text" id="campaign-deliverables" required placeholder="e.g. 1 Reel / TikTok + 2 Story frames">
+          </div>
+          <div class="field">
+            <label for="campaign-budget">Compensation / budget *</label>
+            <input type="text" id="campaign-budget" required placeholder="e.g. €400 – €800 + product kit">
+          </div>
+          <div class="field">
+            <label for="campaign-deadline">Application deadline</label>
+            <input type="date" id="campaign-deadline">
+          </div>
+        </div>
+      </section>
+
+      <section id="campaign-targeting" class="form-section container reveal">
+        <h2>Creator fit</h2>
+        <p class="section-hint">Select the niches, audience tiers, and platforms this campaign targets.</p>
+
+        <div class="targeting-block">
+          <p class="targeting-label">Target niches</p>
+          <div class="chip-group" data-chip-group="campaign-niches">
+            <button type="button" class="chip" aria-pressed="false">Art &amp; Design</button>
+            <button type="button" class="chip" aria-pressed="false">Automotive</button>
+            <button type="button" class="chip" aria-pressed="false">Beauty &amp; Skincare</button>
+            <button type="button" class="chip" aria-pressed="false">Books &amp; Literature</button>
+            <button type="button" class="chip" aria-pressed="false">Comedy &amp; Entertainment</button>
+            <button type="button" class="chip" aria-pressed="false">DIY &amp; Crafts</button>
+            <button type="button" class="chip" aria-pressed="false">Education</button>
+            <button type="button" class="chip" aria-pressed="false">Fashion &amp; Style</button>
+            <button type="button" class="chip" aria-pressed="false">Finance &amp; Business</button>
+            <button type="button" class="chip" aria-pressed="false">Fitness &amp; Health</button>
+            <button type="button" class="chip" aria-pressed="false">Food &amp; Cooking</button>
+            <button type="button" class="chip" aria-pressed="false">Gaming</button>
+            <button type="button" class="chip" aria-pressed="false">Home &amp; Decor</button>
+            <button type="button" class="chip" aria-pressed="false">Lifestyle &amp; Vlogging</button>
+            <button type="button" class="chip" aria-pressed="false">Music &amp; Dance</button>
+            <button type="button" class="chip" aria-pressed="false">Parenting &amp; Family</button>
+            <button type="button" class="chip" aria-pressed="false">Pets &amp; Animals</button>
+            <button type="button" class="chip" aria-pressed="false">Photography</button>
+            <button type="button" class="chip" aria-pressed="false">Sports</button>
+            <button type="button" class="chip" aria-pressed="false">Technology</button>
+            <button type="button" class="chip" aria-pressed="false">Travel</button>
+          </div>
+        </div>
+
+        <div class="targeting-block">
+          <p class="targeting-label">Audience size</p>
+          <div class="chip-group" data-chip-group="campaign-audience">
+            <button type="button" class="chip" aria-pressed="false" data-value="Nano">Nano (1K–10K)</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="Micro">Micro (10K–50K)</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="Mid-tier">Mid-tier (50K–250K)</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="Macro">Macro (250K–1M)</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="Mega">Mega (1M+)</button>
+          </div>
+        </div>
+
+        <div class="targeting-block">
+          <p class="targeting-label">Platforms</p>
+          <div class="chip-group" data-chip-group="campaign-platforms">
+            <button type="button" class="chip is-active" aria-pressed="true" data-value="instagram">Instagram</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="youtube">YouTube</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="tiktok">TikTok</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="facebook">Facebook</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section container reveal">
+        <p class="form-error" id="campaign-form-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary">Publish campaign announcement</button>
+        <p class="field-hint submit-hint">
+          Saved locally in your browser until Kollabri's PostgreSQL backend is connected.
+        </p>
+
+        <div class="preview-card" id="campaign-published-card" hidden>
+          <span class="status-badge connected">Published in browser preview</span>
+          <h3 id="published-title">Campaign published</h3>
+          <p class="section-hint" id="published-summary"></p>
+          <div class="section-cta-group">
+            <a class="btn btn-primary btn-sm" id="published-view-link" href="campaigns.html">Open campaign page</a>
+            <a class="btn btn-secondary btn-sm" href="campaigns.html">See all campaigns</a>
+          </div>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Kollabri. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script src="js/campaigns-data.js"></script>
+  <script src="js/post-campaign.js"></script>
+</body>
+</html>
