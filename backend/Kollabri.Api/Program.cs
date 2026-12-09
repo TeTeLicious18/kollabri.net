@@ -57,6 +57,7 @@ using (var scope = app.Services.CreateScope())
     // EnsureCreated only creates a brand-new database; it won't alter one that already exists.
     // This keeps adding new nullable columns safe to run on every startup.
     db.Database.ExecuteSqlRaw("ALTER TABLE \"Creators\" ADD COLUMN IF NOT EXISTS \"Gender\" text;");
+    db.Database.ExecuteSqlRaw("ALTER TABLE \"Creators\" ADD COLUMN IF NOT EXISTS \"FacebookHandle\" text;");
 }
 
 app.UseCors("LocalDev");
@@ -135,6 +136,7 @@ app.MapGet("/creators", async (KollabriDbContext db) => Results.Ok(await db.Crea
         c.InstagramHandle,
         c.YouTubeHandle,
         c.TikTokHandle,
+        c.FacebookHandle,
         c.AgeGroups,
         c.Niches,
         c.PromoteCategories
@@ -157,6 +159,7 @@ creatorsGroup.MapGet("/me", async (KollabriDbContext db, HttpContext http) =>
         creator.InstagramHandle,
         creator.YouTubeHandle,
         creator.TikTokHandle,
+        creator.FacebookHandle,
         creator.AgeGroups,
         creator.Niches,
         creator.PromoteCategories,
@@ -176,6 +179,7 @@ creatorsGroup.MapPut("/me", async (UpdateCreatorProfileRequest request, Kollabri
     creator.InstagramHandle = NormalizeOrNull(request.InstagramHandle);
     creator.YouTubeHandle = NormalizeOrNull(request.YouTubeHandle);
     creator.TikTokHandle = NormalizeOrNull(request.TikTokHandle);
+    creator.FacebookHandle = NormalizeOrNull(request.FacebookHandle);
     creator.AgeGroups = request.AgeGroups ?? [];
     creator.Niches = request.Niches ?? [];
     creator.PromoteCategories = request.PromoteCategories ?? [];
@@ -217,6 +221,7 @@ record UpdateCreatorProfileRequest(
     string? InstagramHandle,
     string? YouTubeHandle,
     string? TikTokHandle,
+    string? FacebookHandle,
     List<string>? AgeGroups,
     List<string>? Niches,
     List<string>? PromoteCategories);

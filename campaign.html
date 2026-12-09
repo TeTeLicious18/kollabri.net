@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kollabri — Campaign Details</title>
+  <meta name="description" content="Review brand campaign details, deliverables, and compensation, and submit your creator application on Kollabri.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container nav">
+      <a class="logo" href="index.html#top">Kollabri</a>
+      <ul class="nav-links">
+        <li><a href="index.html#top">Home</a></li>
+        <li><a href="campaigns.html">All campaigns</a></li>
+        <li><a href="creators.html">My creator profile</a></li>
+        <li><a href="creators.html#how-it-works">How it works</a></li>
+        <li><a href="login.html">Log in</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <p class="back-link-row">
+      <a href="campaigns.html">&larr; Back to all campaigns</a>
+    </p>
+
+    <div id="campaign-not-found" class="empty-state" hidden>
+      <h2>Campaign not found</h2>
+      <p>This campaign listing does not exist or may have been removed from your local preview.</p>
+      <p class="section-cta">
+        <a class="btn btn-primary btn-sm" href="campaigns.html">Browse open campaigns</a>
+      </p>
+    </div>
+
+    <article id="campaign-detail" hidden>
+      <section class="campaign-detail-hero reveal">
+        <div class="campaign-brand-row">
+          <span class="campaign-brand" id="detail-brand"></span>
+          <a class="brand-site-link" id="detail-website" href="#" target="_blank" rel="noopener noreferrer" hidden>Visit brand website</a>
+        </div>
+        <h1 id="detail-title"></h1>
+        <p class="subtitle" id="detail-summary"></p>
+        <div class="creator-meta campaign-tags" id="detail-tags"></div>
+        <div class="creator-platforms" id="detail-platforms"></div>
+      </section>
+
+      <section class="form-section reveal">
+        <h2>Campaign overview</h2>
+        <p class="campaign-full-description" id="detail-description"></p>
+        <p class="section-hint" id="detail-brand-bio"></p>
+
+        <div class="stats-grid campaign-spec-grid">
+          <div class="stat-card spec-card">
+            <span class="detail-label">Compensation</span>
+            <span class="spec-value" id="detail-budget"></span>
+          </div>
+          <div class="stat-card spec-card">
+            <span class="detail-label">Deliverables</span>
+            <span class="spec-value" id="detail-deliverables"></span>
+          </div>
+          <div class="stat-card spec-card">
+            <span class="detail-label">Target audience &amp; deadline</span>
+            <span class="spec-value" id="detail-audience-deadline"></span>
+          </div>
+        </div>
+      </section>
+
+      <section id="apply-section" class="form-section reveal">
+        <h2>Apply to this campaign</h2>
+        <p class="section-hint">
+          Share your creator details and a short pitch so the brand can review your interest.
+        </p>
+
+        <form id="campaign-apply-form" novalidate>
+          <div class="field-grid">
+            <div class="field">
+              <label for="applicant-name">Your name or handle *</label>
+              <input type="text" id="applicant-name" required placeholder="e.g. @mariapopescu">
+            </div>
+            <div class="field">
+              <label for="applicant-email">Contact email *</label>
+              <input type="email" id="applicant-email" required placeholder="you@example.com">
+            </div>
+            <div class="field field-wide">
+              <label for="applicant-portfolio">Primary channel or portfolio URL *</label>
+              <input type="url" id="applicant-portfolio" required placeholder="https://instagram.com/yourhandle">
+            </div>
+            <div class="field field-wide">
+              <label for="applicant-note">Why you're a great fit *</label>
+              <textarea id="applicant-note" required placeholder="Mention your audience, relevant past content, and your idea for this campaign."></textarea>
+            </div>
+          </div>
+
+          <p class="form-error" id="apply-form-error" role="alert" hidden></p>
+          <div class="section-cta">
+            <button type="submit" class="btn btn-primary">Express interest</button>
+          </div>
+          <p class="field-hint submit-hint">
+            Applications are stored locally in your browser until the backend API is connected.
+          </p>
+        </form>
+
+        <div class="preview-card" id="application-confirmed" hidden>
+          <span class="status-badge connected">Interest submitted</span>
+          <h3>You've applied to this campaign</h3>
+          <p class="section-hint" id="application-summary"></p>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Kollabri. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script src="js/campaigns-data.js"></script>
+  <script src="js/campaign-detail.js"></script>
+</body>
+</html>
