@@ -17,7 +17,8 @@
         <li><a href="discover-brands.html">Discover brands</a></li>
         <li><a href="#platforms">Platforms</a></li>
         <li><a href="#how-it-works">How it works</a></li>
-        <li><a href="login.html">Log in</a></li>
+        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
+        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
     </nav>
   </header>
@@ -67,7 +68,8 @@
             <label class="btn btn-secondary btn-sm avatar-upload-btn" for="avatar-upload">Upload photo</label>
             <input type="file" id="avatar-upload" accept="image/png, image/jpeg, image/webp" class="visually-hidden">
           </div>
-          <p class="field-hint">JPG, PNG, or WEBP. This preview stays in your browser until the backend exists.</p>
+          <p class="field-hint">JPG, PNG, or WEBP, up to 5 MB.</p>
+          <p class="field-hint" id="avatar-upload-status" role="status"></p>
         </div>
         <div class="field field-wide">
           <label for="creator-name">Name or creator handle</label>

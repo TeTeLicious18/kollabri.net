@@ -190,6 +190,13 @@
     }
   }
 
+  function applyInitialTabFromUrl() {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("tab") === "register") {
+      setActiveTab("register");
+    }
+  }
+
   setupTabs();
   setupRoleToggle();
   setupGenderToggle();
@@ -197,5 +204,6 @@
   setupLoginForm();
   setupRegisterForm();
   setupLogout();
+  applyInitialTabFromUrl();
   checkExistingSession();
 })();

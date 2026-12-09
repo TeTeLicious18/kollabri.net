@@ -65,8 +65,9 @@
       niches.map(function (n) { return '<span class="chip niche-tag">' + n + "</span>"; }).join("") +
       ageGroups.map(function (a) { return '<span class="chip audience-tag">' + a + "</span>"; }).join("");
 
-    var avatarInner =
-      creator.sampleId && profiles
+    var avatarInner = creator.avatarUrl
+      ? '<img src="' + creator.avatarUrl + '" alt="">'
+      : creator.sampleId && profiles
         ? profiles.creatorAvatarSvg(creator.c1, creator.c2, "disc-" + creator.sampleId)
         : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v1a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-1c0-3.33-6.67-5-10-5z"/></svg>';
 

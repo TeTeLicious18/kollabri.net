@@ -49,7 +49,9 @@ body {
   margin: 0;
   font-family: "Inter Variable", "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   color: var(--color-text);
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  background-image: radial-gradient(circle, rgba(155, 92, 246, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
   line-height: 1.6;
 }
 
@@ -106,6 +108,79 @@ a {
 }
 
 .nav-links a:hover {
+  color: var(--color-primary);
+}
+
+.nav-links a.nav-cta {
+  background: var(--color-primary);
+  color: #fff;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background var(--transition-fast);
+}
+
+.nav-links a.nav-cta:hover {
+  background: var(--color-primary-dark);
+  color: #fff;
+}
+
+/* Signed-in account menu (replaces Log in / Sign up once authenticated; see js/site.js) */
+.account-menu {
+  position: relative;
+}
+
+.account-menu-trigger {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.account-menu-trigger:hover,
+.account-menu[data-open="true"] .account-menu-trigger {
+  border-color: var(--color-primary);
+}
+
+.account-menu-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  min-width: 200px;
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  z-index: 30;
+}
+
+.account-menu-dropdown a,
+.account-menu-dropdown button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.account-menu-dropdown a:hover,
+.account-menu-dropdown button:hover {
+  background: var(--color-surface-hover);
   color: var(--color-primary);
 }
 
@@ -1599,6 +1674,13 @@ textarea {
 .creator-avatar svg {
   width: 100%;
   height: 100%;
+  display: block;
+}
+
+.creator-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: block;
 }
 

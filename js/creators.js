@@ -35,15 +35,17 @@
     });
   }
 
-  // Shows the chosen photo locally; nothing is uploaded anywhere since there's no backend yet.
+  // Shows the chosen photo immediately (local preview), then uploads it to blob storage
+  // via the API so it's actually saved to the account, not just visible in this browser.
   function setupAvatarUpload() {
     var input = document.getElementById("avatar-upload");
     var preview = document.getElementById("avatar-preview");
+    var status = document.getElementById("avatar-upload-status");
     if (!input || !preview) {
       return;
     }
 
-    input.addEventListener("change", function () {
+    input.addEventListener("change", async function () {
       var file = input.files && input.files[0];
       if (!file) {
         return;
@@ -57,6 +59,23 @@
         preview.appendChild(img);
       };
       reader.readAsDataURL(file);
+
+      if (status) status.textContent = "Uploading...";
+      try {
+        var formData = new FormData();
+        formData.append("photo", file);
+        var response = await fetch(API_BASE + "/creators/me/photo", {
+          method: "POST",
+          credentials: "include",
+          body: formData
+        });
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+        if (status) status.textContent = "Photo saved.";
+      } catch (err) {
+        if (status) status.textContent = "Could not upload your photo right now. Please try again.";
+      }
     });
   }
 
@@ -154,6 +173,14 @@
     var fbInput = document.getElementById("facebook-handle");
     if (fbInput) {
       fbInput.value = profile.facebookHandle || "";
+    }
+    if (profile.avatarUrl) {
+      var preview = document.getElementById("avatar-preview");
+      preview.innerHTML = "";
+      var img = document.createElement("img");
+      img.src = profile.avatarUrl;
+      img.alt = "Your profile photo";
+      preview.appendChild(img);
     }
     setActiveChips("age-groups", profile.ageGroups || []);
     setActiveChips("niches", profile.niches || []);
