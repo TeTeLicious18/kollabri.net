@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kollabri — Discover Creators</title>
+  <meta name="description" content="Browse Kollabri creators by content niche and audience size to find the right fit for your brand's next campaign.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container nav">
+      <a class="logo" href="index.html#top">Kollabri</a>
+      <ul class="nav-links">
+        <li><a href="index.html#top">Home</a></li>
+        <li><a href="#niche-filter">Niche</a></li>
+        <li><a href="#audience-filter">Audience</a></li>
+        <li><a href="creators.html">I'm a Creator</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero container reveal">
+      <h1>Discover creators for your brand</h1>
+      <p class="subtitle">
+        Browse the Kollabri catalogue by content niche and audience size, then reach out
+        to the creators who fit your next campaign.
+      </p>
+    </section>
+
+    <section id="niche-filter" class="form-section container reveal">
+      <h2>Niche</h2>
+      <p class="section-hint">Pick a content niche to see creators who specialize in it.</p>
+      <div class="chip-group" data-filter-group="niche">
+        <button type="button" class="chip is-active" data-filter-value="all">All niches</button>
+        <button type="button" class="chip" data-filter-value="Fashion &amp; Style">Fashion &amp; Style</button>
+        <button type="button" class="chip" data-filter-value="Beauty &amp; Skincare">Beauty &amp; Skincare</button>
+        <button type="button" class="chip" data-filter-value="Gaming">Gaming</button>
+        <button type="button" class="chip" data-filter-value="Fitness &amp; Health">Fitness &amp; Health</button>
+        <button type="button" class="chip" data-filter-value="Food &amp; Cooking">Food &amp; Cooking</button>
+        <button type="button" class="chip" data-filter-value="Travel">Travel</button>
+        <button type="button" class="chip" data-filter-value="Technology">Technology</button>
+        <button type="button" class="chip" data-filter-value="Lifestyle &amp; Vlogging">Lifestyle &amp; Vlogging</button>
+        <button type="button" class="chip" data-filter-value="Comedy &amp; Entertainment">Comedy &amp; Entertainment</button>
+        <button type="button" class="chip" data-filter-value="Education">Education</button>
+        <button type="button" class="chip" data-filter-value="Music &amp; Dance">Music &amp; Dance</button>
+        <button type="button" class="chip" data-filter-value="Finance &amp; Business">Finance &amp; Business</button>
+        <button type="button" class="chip" data-filter-value="Parenting &amp; Family">Parenting &amp; Family</button>
+        <button type="button" class="chip" data-filter-value="Art &amp; Design">Art &amp; Design</button>
+        <button type="button" class="chip" data-filter-value="Sports">Sports</button>
+        <button type="button" class="chip" data-filter-value="Pets &amp; Animals">Pets &amp; Animals</button>
+      </div>
+    </section>
+
+    <section id="audience-filter" class="form-section container reveal">
+      <h2>Audience size</h2>
+      <p class="section-hint">Pick the follower range that fits your campaign's reach.</p>
+      <div class="chip-group" data-filter-group="audience">
+        <button type="button" class="chip is-active" data-filter-value="all">All sizes</button>
+        <button type="button" class="chip" data-filter-value="Nano">Nano (1K–10K)</button>
+        <button type="button" class="chip" data-filter-value="Micro">Micro (10K–50K)</button>
+        <button type="button" class="chip" data-filter-value="Mid-tier">Mid-tier (50K–250K)</button>
+        <button type="button" class="chip" data-filter-value="Macro">Macro (250K–1M)</button>
+        <button type="button" class="chip" data-filter-value="Mega">Mega (1M+)</button>
+      </div>
+    </section>
+
+    <section id="results" class="form-section container reveal">
+      <h2>Creators</h2>
+      <p class="section-hint" id="results-count">Showing all creators.</p>
+      <div class="creator-grid" id="creator-grid"></div>
+      <p class="empty-state" id="empty-state" hidden>
+        No creators match this niche and audience size combination yet.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Kollabri. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script src="js/discover.js"></script>
+</body>
+</html>
