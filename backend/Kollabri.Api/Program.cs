@@ -78,6 +78,8 @@ app.UseCors("LocalDev");
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapCreatorDemo();
+
 // Paths here are relative to this app's IIS mount point (/api); IIS/ANCM strips
 // the "/api" prefix before forwarding, so browsers call "/api/..." but routes below omit it.
 var auth = app.MapGroup("/auth");

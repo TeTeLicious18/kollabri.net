@@ -51,6 +51,18 @@ The schema (`Users`, `Brands`, `Creators`) is created automatically via EF Core'
 
 **Secrets:** the connection string (admin credentials included) is set only as an environment variable (`ConnectionStrings__KollabriDb`) on the `KollabriApiPool` IIS application pool — never in this repo. To rotate or retrieve the database admin password, use **Reset password** on the `kollabri-dev-pg` resource in the Azure Portal, then update the app pool's environment variable and restart the pool.
 
+### Romanian creator catalogue
+
+The public editorial catalogue uses a separate PostgreSQL table (`backend/creator-demo.sql`). Apply that schema and import the reviewed catalogue on the private database before deploying the API. Keep the import outside the repository. Editorial profiles are not Kollabri members and are not mixed into the standard member listing.
+
+Open `creator-demo.html` from Discover creators. The page requires no login and reads `GET /api/demo/creators`, which returns up to 50 editorial profiles ordered by reported Instagram followers. PostgreSQL remains private.
+
+The catalogue displays round avatars in cards and profile previews, with source links and licensed photo credits. Profiles without a usable photo show the creator's initials in the same circle.
+
+The homepage Featured spotlight uses the same read-only catalogue, shows reported Instagram counts, and links each creator to their catalogue entry and photo credits. The brand row contains editorial examples, not members or partners, and links to their official sites. It uses Wikimedia Commons logos marked public domain for [eMAG](https://commons.wikimedia.org/wiki/File:Logo_eMAG_(2019).svg), [Dacia](https://commons.wikimedia.org/wiki/File:Dacia_2021_logo_green.svg), [Banca Transilvania](https://commons.wikimedia.org/wiki/File:Banca_Transilvania_logo.svg), [Farmec](https://commons.wikimedia.org/wiki/File:Farmec_logo.svg), [Altex](https://commons.wikimedia.org/wiki/File:Altex_logo.svg), and [5 to go](https://commons.wikimedia.org/wiki/File:5_to_go_logo.svg). The marks may still be trademarks. Brands without a verified logo, or whose logo fails to load, show a monogram.
+
+Import JSON objects with `displayName`, `bio` (optional), `niches` (array), and `channels` (array of `platform`, `handle`, `url`, and optional `followers`, `rounded`, `checkedOn`, `sourceUrl`). Do not add unverified metrics or channels. An optional Wikimedia Commons `photo` can include `url`, `credit`, `sourceUrl`, `license`, and `licenseUrl` after verifying reuse rights. Do not import account credentials or private contact information.
+
 ### Local development
 
 There's no local PostgreSQL or `.env` workflow yet since the database is private (VNet-only) and the API currently only runs where it was published (the IIS VM). To change the API, edit `backend/Kollabri.Api`, then rebuild and republish on the VM (the VM has the .NET 8 SDK and ASP.NET Core Hosting Bundle installed). Stop the `KollabriApiPool` app pool before `dotnet publish` (it locks the running DLL), then start it again.
@@ -61,7 +73,7 @@ There's no local PostgreSQL or `.env` workflow yet since the database is private
 - **No cache-busting for static assets.** IIS/browsers can cache `css/style.css` and the `js/*.js` files, so a repeat visitor may not see a deployed update until the cache expires or they hard-refresh. New visitors always get the latest files. Consider versioned filenames or query strings if this becomes a problem.
 - **HTTPS and `kollabri.me` are still pending.** The site is only served over `http://135.225.128.10/` for now (see "Deploy the site to IIS").
 - **Signed-in sessions don't survive an app pool restart.** ASP.NET Core's Data Protection keys (used to protect the auth cookie) are only kept in memory/on-disk per app pool instance; every `KollabriApiPool` restart (which every deployment currently does) invalidates all existing session cookies and signs everyone out. Fix by persisting the Data Protection keys (e.g. to a file path outside the app folder, or a blob container) and registering them explicitly in `Program.cs`.
-- **Campaign announcements, spotlight profiles, and Facebook handle persistence are browser-local for now.** Submitting a campaign on `post-campaign.html` or applying on `campaign.html` stores data in `localStorage` (`js/campaigns-data.js`), the homepage spotlight (`js/spotlight.js`, `js/profiles-data.js`) uses curated showcase profiles, and `facebookHandle` on `creators.html` is saved in `localStorage` until EF Core migrations are introduced to add `Campaigns`, `CampaignApplications`, and `Creators.FacebookHandle` in PostgreSQL without breaking `EnsureCreated()`.
+- **Campaign announcements and Facebook handle persistence are browser-local for now.** Submitting a campaign on `post-campaign.html` or applying on `campaign.html` stores data in `localStorage` (`js/campaigns-data.js`), and `facebookHandle` on `creators.html` is saved in `localStorage` until EF Core migrations are introduced to add `Campaigns`, `CampaignApplications`, and `Creators.FacebookHandle` in PostgreSQL without breaking `EnsureCreated()`.
 
 ## Progress log
 
