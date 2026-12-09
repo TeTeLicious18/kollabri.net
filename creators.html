@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kollabri — Create Your Creator Profile</title>
+  <meta name="description" content="Build your Kollabri creator profile: link your social platforms, show your audience, and tell brands what you'd love to promote.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container nav">
+      <a class="logo" href="index.html#top">Kollabri</a>
+      <ul class="nav-links">
+        <li><a href="index.html#top">Home</a></li>
+        <li><a href="#platforms">Platforms</a></li>
+        <li><a href="#preferences">Preferences</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero container reveal">
+      <h1>Build your creator profile</h1>
+      <p class="subtitle">
+        Tell brands who you are, link your platforms, and show the audience and
+        content that make you the right fit for their next campaign.
+      </p>
+    </section>
+
+    <section id="about" class="form-section container reveal">
+      <h2>Who you are</h2>
+      <p class="section-hint">This introduces you to brands browsing the creator catalogue.</p>
+      <div class="field-grid">
+        <div class="field field-wide">
+          <label for="creator-name">Name or creator handle</label>
+          <input type="text" id="creator-name" placeholder="e.g. Maria Popescu">
+        </div>
+        <div class="field field-wide">
+          <label for="creator-bio">Short bio</label>
+          <textarea id="creator-bio" placeholder="Tell brands what you create and who you create it for."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section id="platforms" class="form-section container reveal">
+      <h2>Your platforms</h2>
+      <p class="section-hint">
+        Add your handles below. Live follower and reach sync isn't available yet —
+        it needs Kollabri's backend integration with each platform, which is still in progress.
+      </p>
+      <div class="platform-grid">
+        <div class="platform-card">
+          <div class="platform-name"><span class="platform-icon instagram">IG</span> Instagram</div>
+          <div class="field">
+            <label for="instagram-handle">Handle</label>
+            <input type="text" id="instagram-handle" placeholder="@yourhandle">
+          </div>
+          <span class="status-badge pending">Not connected</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-connect>Connect Instagram</button>
+          <p class="connect-feedback"></p>
+        </div>
+        <div class="platform-card">
+          <div class="platform-name"><span class="platform-icon youtube">YT</span> YouTube</div>
+          <div class="field">
+            <label for="youtube-handle">Channel</label>
+            <input type="text" id="youtube-handle" placeholder="@yourchannel">
+          </div>
+          <span class="status-badge pending">Not connected</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-connect>Connect YouTube</button>
+          <p class="connect-feedback"></p>
+        </div>
+        <div class="platform-card">
+          <div class="platform-name"><span class="platform-icon tiktok">TT</span> TikTok</div>
+          <div class="field">
+            <label for="tiktok-handle">Handle</label>
+            <input type="text" id="tiktok-handle" placeholder="@yourhandle">
+          </div>
+          <span class="status-badge pending">Not connected</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-connect>Connect TikTok</button>
+          <p class="connect-feedback"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="reach" class="form-section container reveal">
+      <h2>Your reach</h2>
+      <p class="section-hint">
+        Once a platform is connected, your real follower count and estimated reach will appear here automatically.
+      </p>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-value is-empty">—</span>
+          <span class="stat-label">Total followers</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value is-empty">—</span>
+          <span class="stat-label">Estimated reach</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value is-empty">0 / 3</span>
+          <span class="stat-label">Platforms connected</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="audience" class="form-section container reveal">
+      <h2>Audience age groups</h2>
+      <p class="section-hint">Select the age groups that make up most of your audience.</p>
+      <div class="chip-group" data-chip-group="age-groups">
+        <button type="button" class="chip" aria-pressed="false">13–17</button>
+        <button type="button" class="chip" aria-pressed="false">18–24</button>
+        <button type="button" class="chip" aria-pressed="false">25–34</button>
+        <button type="button" class="chip" aria-pressed="false">35–44</button>
+        <button type="button" class="chip" aria-pressed="false">45–54</button>
+        <button type="button" class="chip" aria-pressed="false">55+</button>
+      </div>
+    </section>
+
+    <section id="niches" class="form-section container reveal">
+      <h2>What your content specializes in</h2>
+      <p class="section-hint">Pick every category that fits your content.</p>
+      <div class="chip-group" data-chip-group="niches">
+        <button type="button" class="chip" aria-pressed="false">Fashion &amp; Style</button>
+        <button type="button" class="chip" aria-pressed="false">Beauty &amp; Skincare</button>
+        <button type="button" class="chip" aria-pressed="false">Gaming</button>
+        <button type="button" class="chip" aria-pressed="false">Fitness &amp; Health</button>
+        <button type="button" class="chip" aria-pressed="false">Food &amp; Cooking</button>
+        <button type="button" class="chip" aria-pressed="false">Travel</button>
+        <button type="button" class="chip" aria-pressed="false">Technology</button>
+        <button type="button" class="chip" aria-pressed="false">Lifestyle &amp; Vlogging</button>
+        <button type="button" class="chip" aria-pressed="false">Comedy &amp; Entertainment</button>
+        <button type="button" class="chip" aria-pressed="false">Education</button>
+        <button type="button" class="chip" aria-pressed="false">Music &amp; Dance</button>
+        <button type="button" class="chip" aria-pressed="false">Finance &amp; Business</button>
+        <button type="button" class="chip" aria-pressed="false">Parenting &amp; Family</button>
+        <button type="button" class="chip" aria-pressed="false">Art &amp; Design</button>
+        <button type="button" class="chip" aria-pressed="false">Sports</button>
+        <button type="button" class="chip" aria-pressed="false">Pets &amp; Animals</button>
+      </div>
+    </section>
+
+    <section id="preferences" class="form-section container reveal">
+      <h2>What you'd like to promote</h2>
+      <p class="section-hint">Pick the brand and product categories you're most interested in.</p>
+      <div class="chip-group" data-chip-group="promote">
+        <button type="button" class="chip" aria-pressed="false">Fashion &amp; Apparel</button>
+        <button type="button" class="chip" aria-pressed="false">Beauty &amp; Cosmetics</button>
+        <button type="button" class="chip" aria-pressed="false">Tech &amp; Gadgets</button>
+        <button type="button" class="chip" aria-pressed="false">Food &amp; Beverage</button>
+        <button type="button" class="chip" aria-pressed="false">Fitness &amp; Supplements</button>
+        <button type="button" class="chip" aria-pressed="false">Travel &amp; Hospitality</button>
+        <button type="button" class="chip" aria-pressed="false">Gaming &amp; Esports</button>
+        <button type="button" class="chip" aria-pressed="false">Finance &amp; Fintech</button>
+        <button type="button" class="chip" aria-pressed="false">Home &amp; Lifestyle</button>
+        <button type="button" class="chip" aria-pressed="false">Automotive</button>
+        <button type="button" class="chip" aria-pressed="false">Education</button>
+        <button type="button" class="chip" aria-pressed="false">Entertainment &amp; Media</button>
+        <button type="button" class="chip" aria-pressed="false">Health &amp; Wellness</button>
+        <button type="button" class="chip" aria-pressed="false">Family &amp; Kids</button>
+      </div>
+    </section>
+
+    <section class="form-section container reveal">
+      <button type="button" class="btn btn-primary" id="preview-profile">Preview my profile</button>
+
+      <div class="preview-card" id="profile-preview" hidden>
+        <h3 id="preview-name">Your name</h3>
+        <p id="preview-bio">No bio added yet.</p>
+        <p class="preview-label">Audience age groups</p>
+        <div class="preview-tags" id="preview-age-groups"></div>
+        <p class="preview-label">Content focus</p>
+        <div class="preview-tags" id="preview-niches"></div>
+        <p class="preview-label">Wants to promote</p>
+        <div class="preview-tags" id="preview-promote"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Kollabri. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script src="js/creators.js"></script>
+</body>
+</html>
