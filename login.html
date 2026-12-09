@@ -40,7 +40,10 @@
         </div>
         <div class="field field-wide">
           <label for="login-password">Password</label>
-          <input type="text" id="login-password" autocomplete="current-password" required>
+          <div class="password-field">
+            <input type="password" id="login-password" autocomplete="current-password" required>
+            <button type="button" class="password-toggle" data-password-toggle="login-password">Show</button>
+          </div>
         </div>
         <div class="field field-wide">
           <button type="submit" class="btn btn-primary">Log in</button>
@@ -74,7 +77,10 @@
         </div>
         <div class="field field-wide">
           <label for="register-password">Password</label>
-          <input type="text" id="register-password" autocomplete="new-password" required>
+          <div class="password-field">
+            <input type="password" id="register-password" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" data-password-toggle="register-password">Show</button>
+          </div>
           <p class="field-hint">At least 8 characters.</p>
         </div>
         <div class="field field-wide">

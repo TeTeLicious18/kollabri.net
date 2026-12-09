@@ -167,6 +167,17 @@
     });
   }
 
+  function setupPasswordToggles() {
+    document.querySelectorAll("[data-password-toggle]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var input = document.getElementById(button.getAttribute("data-password-toggle"));
+        var isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        button.textContent = isHidden ? "Hide" : "Show";
+      });
+    });
+  }
+
   async function checkExistingSession() {
     try {
       var response = await fetch(API_BASE + "/auth/me", { credentials: "include" });
@@ -182,6 +193,7 @@
   setupTabs();
   setupRoleToggle();
   setupGenderToggle();
+  setupPasswordToggles();
   setupLoginForm();
   setupRegisterForm();
   setupLogout();
