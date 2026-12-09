@@ -20,7 +20,7 @@ The planned hosting environment is an Azure Windows Server VM running IIS, with 
 1. Pick a GitHub issue and agree on its scope before starting.
 2. Update your local `main` and create a separate branch for the issue.
 3. Open a pull request that links the issue and explains what changed and how you tested it.
-4. Ask the other contributor to review the pull request before merging.
+4. Either contributor can merge their own pull request once it's ready — `main` has no required review, so merging doesn't wait on the other person's approval. Still skim the diff yourself before merging, and flag anything you want a second opinion on.
 
 Both contributors can use Copilot in VS Code. Shared project guidance lives in [the Copilot instructions](.github/copilot-instructions.md). Record decisions in the issue or pull request so the other contributor can pick up the work without needing access to your chat.
 
