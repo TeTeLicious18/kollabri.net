@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kollabri — Messages</title>
+  <meta name="description" content="Manage partnership message requests, active campaign conversations, and blocked contacts in one place on Kollabri.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container nav">
+      <a class="logo" href="index.html#top">Kollabri</a>
+      <ul class="nav-links" id="messages-nav-links">
+        <li><a href="index.html#top">Home</a></li>
+        <li data-nav-role="brand"><a href="brands.html">For Brands</a></li>
+        <li data-nav-role="brand"><a href="discover.html">Discover creators</a></li>
+        <li data-nav-role="brand"><a href="post-campaign.html">Post a campaign</a></li>
+        <li data-nav-role="creator" hidden><a href="creators.html">My creator profile</a></li>
+        <li data-nav-role="creator" hidden><a href="campaigns.html">Brand campaigns</a></li>
+        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
+        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero messages-hero container reveal">
+      <span class="showcase-eyebrow">
+        <span class="showcase-dot" aria-hidden="true"></span>
+        Unified Partnership Inbox
+      </span>
+      <div class="messages-role-bar">
+        <div class="chip-group tab-switcher" id="messages-role-switcher" role="tablist" aria-label="Workspace view">
+          <button type="button" class="chip is-active" data-role-view="brand" aria-pressed="true">Brand inbox</button>
+          <button type="button" class="chip" data-role-view="creator" aria-pressed="false">Creator inbox</button>
+        </div>
+      </div>
+      <h1 id="messages-heading">Keep all brand communication in one place</h1>
+      <p class="subtitle" id="messages-subtitle">
+        Review incoming creator pitches in Request messages, coordinate deliverables in Messages, and manage Blocked accounts.
+      </p>
+    </section>
+
+    <section class="container messages-workspace-section reveal">
+      <div class="messages-folder-bar" role="tablist" aria-label="Message folders">
+        <button type="button" class="folder-tab is-active" data-folder="requests" role="tab" aria-selected="true">
+          <span class="folder-tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+          </span>
+          <span>Request messages</span>
+          <span class="folder-badge" id="count-requests">0</span>
+        </button>
+
+        <button type="button" class="folder-tab" data-folder="messages" role="tab" aria-selected="false">
+          <span class="folder-tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span>Messages</span>
+          <span class="folder-badge" id="count-messages">0</span>
+        </button>
+
+        <button type="button" class="folder-tab" data-folder="blocked" role="tab" aria-selected="false">
+          <span class="folder-tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          </span>
+          <span>Blocked</span>
+          <span class="folder-badge folder-badge-muted" id="count-blocked">0</span>
+        </button>
+      </div>
+
+      <div class="messages-shell">
+        <aside class="thread-sidebar" aria-label="Conversations">
+          <div class="thread-sidebar-header">
+            <h2 id="folder-list-title">Request messages</h2>
+            <p class="field-hint" id="folder-list-hint">New outreach waiting for your approval.</p>
+          </div>
+          <div class="thread-list" id="thread-list"></div>
+          <div class="thread-list-empty" id="thread-list-empty" hidden>
+            <p id="thread-empty-text">No conversations in this section.</p>
+          </div>
+        </aside>
+
+        <section class="chat-pane" aria-label="Conversation details">
+          <div class="chat-empty-placeholder" id="chat-empty-placeholder" hidden>
+            <h3>Select a conversation</h3>
+            <p class="section-hint">Pick any thread on the left to read messages or take action.</p>
+          </div>
+
+          <div class="chat-active" id="chat-active">
+            <header class="chat-header">
+              <div class="chat-partner-info">
+                <div class="chat-partner-avatar" id="chat-avatar"></div>
+                <div>
+                  <div class="chat-partner-title-row">
+                    <h3 id="chat-partner-name">Partner</h3>
+                    <span class="chip niche-tag" id="chat-partner-tag"></span>
+                  </div>
+                  <p class="chat-campaign-context" id="chat-campaign-title"></p>
+                </div>
+              </div>
+              <div class="chat-header-actions" id="chat-header-actions"></div>
+            </header>
+
+            <div class="chat-request-banner" id="chat-request-banner" hidden>
+              <div>
+                <strong>Message request</strong>
+                <p id="chat-request-text">Accept this request to move the conversation to Messages and start replying, or block this contact.</p>
+              </div>
+              <div class="chat-request-buttons">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-accept-request">Accept request</button>
+                <button type="button" class="btn btn-secondary btn-sm btn-danger-outline" id="btn-block-from-request">Block</button>
+              </div>
+            </div>
+
+            <div class="chat-blocked-banner" id="chat-blocked-banner" hidden>
+              <div>
+                <strong>Blocked contact</strong>
+                <p>This account cannot send you new messages or requests unless you unblock them.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-unblock">Unblock</button>
+            </div>
+
+            <div class="chat-messages-stream" id="chat-messages-stream"></div>
+
+            <form class="chat-composer" id="chat-composer" novalidate>
+              <input type="text" id="chat-input" placeholder="Write a message about deliverables, timeline, or next steps…" autocomplete="off">
+              <button type="submit" class="btn btn-primary btn-sm" id="chat-send-btn">Send</button>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <p class="field-hint submit-hint">
+        Inbox conversations and folder actions are saved locally in your browser until Kollabri's real-time messaging API is added.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Kollabri. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script src="js/profiles-data.js"></script>
+  <script src="js/messages.js"></script>
+</body>
+</html>
