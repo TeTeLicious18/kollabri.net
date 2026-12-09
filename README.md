@@ -24,3 +24,9 @@ The planned hosting environment is an Azure Windows Server VM running IIS, with 
 Both contributors can use Copilot in VS Code. Shared project guidance lives in [the Copilot instructions](.github/copilot-instructions.md). Record decisions in the issue or pull request so the other contributor can pick up the work without needing access to your chat.
 
 Never commit credentials or `.env` files. When the app needs environment variables, document their names with placeholder values in `.env.example`.
+
+## Progress log
+
+- **Public landing page** (`index.html`, `css/style.css`) — static, framework-free, responsive page explaining Kollabri to brands and creators. Addresses issue #2. No auth or database access. Verified at desktop and mobile widths.
+  - Hosted at `http://135.225.128.10/` pending DNS cutover to `kollabri.me`.
+  - Future pages/components should reuse the existing design tokens and layout patterns in `css/style.css` (colors, spacing, container width, button/card styles) to keep the site visually consistent as new sections are added.
