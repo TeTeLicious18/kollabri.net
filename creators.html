@@ -14,6 +14,7 @@
       <ul class="nav-links">
         <li><a href="index.html#top">Home</a></li>
         <li><a href="campaigns.html">Brand campaigns</a></li>
+        <li><a href="messages.html?role=creator">Messages</a></li>
         <li><a href="discover-brands.html">Discover brands</a></li>
         <li><a href="#platforms">Platforms</a></li>
         <li><a href="#how-it-works">How it works</a></li>
@@ -24,34 +25,133 @@
   </header>
 
   <main>
-    <section class="page-hero container reveal">
-      <h1>Build your creator profile</h1>
+    <section class="page-hero creator-hero container reveal">
+      <span class="showcase-eyebrow creator-theme">
+        <span class="showcase-dot" aria-hidden="true"></span>
+        Creator Studio
+      </span>
+      <h1>Build your <span class="showcase-accent-text creator-gradient">creator profile</span></h1>
       <p class="subtitle">
         Tell brands who you are, link your platforms, and show the audience and
         content that make you the right fit for their next campaign.
       </p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="campaigns.html">Browse open campaigns</a>
+        <a class="btn btn-secondary" href="messages.html?role=creator">Creator messages</a>
         <a class="btn btn-secondary" href="#about">Complete my profile</a>
       </div>
     </section>
 
-    <section class="form-section container reveal">
-      <div class="callout-banner">
-        <div>
-          <h2>Looking for active brand campaigns?</h2>
-          <p class="section-hint">
-            Explore open campaign announcements posted by brands, inspect deliverables and budgets, and apply to the ones that fit your channel.
-          </p>
+    <section class="audience-section audience-showcase showcase-creators showcase-reverse container reveal reveal-repeat">
+      <div class="showcase-shell">
+        <div class="showcase-glow" aria-hidden="true"></div>
+        <div class="showcase-grid">
+          <div class="showcase-copy">
+            <span class="showcase-eyebrow creator-theme">
+              <span class="showcase-dot" aria-hidden="true"></span>
+              Quick Actions
+            </span>
+            <h2>Looking for active <span class="showcase-accent-text creator-gradient">campaigns &amp; messages</span>?</h2>
+            <p class="showcase-lead">
+              Explore open campaign announcements posted by brands, check incoming partnership invites in your Creator Inbox, or browse registered brands.
+            </p>
+            <div class="showcase-pills" aria-label="Creator tools">
+              <span class="showcase-pill">Live Brand Briefs</span>
+              <span class="showcase-pill">Creator Inbox</span>
+              <span class="showcase-pill">4 Social Platforms</span>
+            </div>
+            <div class="section-cta section-cta-group">
+              <a class="btn btn-primary" href="campaigns.html">View brand campaigns</a>
+              <a class="btn btn-secondary" href="messages.html?role=creator">Open messages</a>
+            </div>
+          </div>
+
+          <ul class="showcase-cards feature-list-stagger">
+            <li>
+              <a class="showcase-action-card" href="campaigns.html">
+                <span class="showcase-item-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                  </svg>
+                </span>
+                <span class="showcase-item-copy">
+                  <span class="showcase-item-title">Browse open brand campaigns</span>
+                  <span class="showcase-item-desc">Preview deliverables, audience tiers, and compensation before applying.</span>
+                </span>
+                <span class="showcase-item-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 10h12M11 5l5 5-5 5"></path>
+                  </svg>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="showcase-action-card" href="messages.html?role=creator">
+                <span class="showcase-item-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2H8l-4 4V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="9 11 11 13 15 9"></polyline>
+                  </svg>
+                </span>
+                <span class="showcase-item-copy">
+                  <span class="showcase-item-title">Review requests &amp; active messages</span>
+                  <span class="showcase-item-desc">Accept brand invites, coordinate deliverables, and manage blocked accounts.</span>
+                </span>
+                <span class="showcase-item-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 10h12M11 5l5 5-5 5"></path>
+                  </svg>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="showcase-action-card" href="discover-brands.html">
+                <span class="showcase-item-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </span>
+                <span class="showcase-item-copy">
+                  <span class="showcase-item-title">Discover partner brands on Kollabri</span>
+                  <span class="showcase-item-desc">See companies registered on Kollabri looking for creator collaborations.</span>
+                </span>
+                <span class="showcase-item-arrow" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 10h12M11 5l5 5-5 5"></path>
+                  </svg>
+                </span>
+              </a>
+            </li>
+          </ul>
         </div>
-        <a class="btn btn-primary" href="campaigns.html">View brand campaigns</a>
       </div>
     </section>
 
-    <section id="auth-required" class="form-section container reveal" hidden>
-      <h2>Sign in to continue</h2>
-      <p class="section-hint">You need a creator account to build a profile.</p>
-      <a class="btn btn-primary" href="login.html">Log in or sign up</a>
+    <section id="auth-required" class="form-section auth-prompt-card container reveal" hidden>
+      <div class="auth-prompt-layout">
+        <div class="auth-prompt-main">
+          <span class="showcase-eyebrow creator-theme">
+            <span class="showcase-dot" aria-hidden="true"></span>
+            Creator Access
+          </span>
+          <h2>Sign in to <span class="showcase-accent-text creator-gradient">continue</span></h2>
+          <p class="section-hint">You need a creator account to build and save your creator media kit.</p>
+          <div class="section-cta-group">
+            <a class="btn btn-primary" href="login.html">Log in or sign up</a>
+            <a class="btn btn-secondary" href="login.html?tab=register">Create creator account</a>
+          </div>
+        </div>
+        <div class="auth-prompt-visual" aria-hidden="true">
+          <div class="auth-orbit-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
     </section>
 
     <div id="profile-content" hidden>
@@ -259,81 +359,88 @@
     </section>
     </div>
 
-    <section id="how-it-works" class="how-section how-personalized container reveal">
-      <div class="how-section-header">
-        <span class="how-eyebrow creator-eyebrow">Creator workflow</span>
-        <h2>How Kollabri works for creators</h2>
-        <p class="subtitle">
-          Set up your profile once, explore real campaign announcements with transparent
-          deliverables and budgets, and pitch brands that match your style.
-        </p>
-      </div>
-
-      <div class="how-cards-grid">
-        <article class="how-card">
-          <div class="how-card-top">
-            <span class="how-step-pill creator-pill">Step 01</span>
-            <span class="how-card-icon creator-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </span>
-          </div>
-          <h3>Introduce yourself &amp; link channels</h3>
-          <p>
-            Upload a profile photo, write a short bio about what you create, and add your
-            handles across Instagram, YouTube, TikTok, and Facebook.
+    <section id="how-it-works" class="how-section how-personalized how-personalized-creators container reveal reveal-repeat">
+      <div class="how-personalized-shell">
+        <div class="how-half-glow" aria-hidden="true"></div>
+        <div class="how-section-header">
+          <span class="showcase-eyebrow creator-theme">
+            <span class="showcase-dot" aria-hidden="true"></span>
+            Creator Workflow
+          </span>
+          <h2>How <span class="showcase-accent-text creator-gradient">Kollabri</span> works for creators</h2>
+          <p class="subtitle">
+            Set up your profile once, explore real campaign announcements with transparent
+            deliverables and budgets, and message brands that match your style.
           </p>
-          <span class="how-card-meta">4 social platforms supported</span>
-        </article>
+        </div>
 
-        <article class="how-card">
-          <div class="how-card-top">
-            <span class="how-step-pill creator-pill">Step 02</span>
-            <span class="how-card-icon creator-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </span>
-          </div>
-          <h3>Highlight your audience &amp; niches</h3>
-          <p>
-            Select your primary audience age groups, pick every content niche you specialize
-            in, and tag the product categories you'd love to promote.
-          </p>
-          <span class="how-card-meta">Matched to brand discovery filters</span>
-        </article>
+        <div class="how-cards-grid">
+          <article class="how-card creator-how-card" data-step="01">
+            <div class="how-card-top">
+              <span class="how-step-pill creator-pill">Step 01</span>
+              <span class="how-card-icon creator-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+            </div>
+            <h3>Introduce yourself &amp; link channels</h3>
+            <p>
+              Upload a profile photo, write a short bio about what you create, and add your
+              handles across Instagram, YouTube, TikTok, and Facebook.
+            </p>
+            <span class="how-card-meta">4 social platforms supported</span>
+          </article>
 
-        <article class="how-card">
-          <div class="how-card-top">
-            <span class="how-step-pill creator-pill">Step 03</span>
-            <span class="how-card-icon creator-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/></svg>
-            </span>
-          </div>
-          <h3>Browse &amp; preview brand announcements</h3>
-          <p>
-            Open the campaigns board, filter by platform, and click any announcement to expand
-            expected deliverables, target follower size, budget, and deadline.
-          </p>
-          <span class="how-card-meta">Interactive quick-preview list</span>
-        </article>
+          <article class="how-card creator-how-card" data-step="02">
+            <div class="how-card-top">
+              <span class="how-step-pill creator-pill">Step 02</span>
+              <span class="how-card-icon creator-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </span>
+            </div>
+            <h3>Highlight your audience &amp; niches</h3>
+            <p>
+              Select your primary audience age groups, pick every content niche you specialize
+              in, and tag the product categories you'd love to promote.
+            </p>
+            <span class="how-card-meta">Matched to brand discovery filters</span>
+          </article>
 
-        <article class="how-card">
-          <div class="how-card-top">
-            <span class="how-step-pill creator-pill">Step 04</span>
-            <span class="how-card-icon creator-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-            </span>
-          </div>
-          <h3>Open the campaign page &amp; apply</h3>
-          <p>
-            Visit the full campaign page to read the complete brief, share your primary channel
-            link and pitch note, and send your interest directly to the brand.
-          </p>
-          <span class="how-card-meta">One-step creator application</span>
-        </article>
-      </div>
+          <article class="how-card creator-how-card" data-step="03">
+            <div class="how-card-top">
+              <span class="how-step-pill creator-pill">Step 03</span>
+              <span class="how-card-icon creator-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/></svg>
+              </span>
+            </div>
+            <h3>Browse &amp; preview brand announcements</h3>
+            <p>
+              Open the campaigns board, filter by platform, and click any announcement to expand
+              expected deliverables, target follower size, budget, and deadline.
+            </p>
+            <span class="how-card-meta">Interactive quick-preview list</span>
+          </article>
 
-      <div class="how-personalized-cta">
-        <a class="btn btn-primary" href="campaigns.html">Browse open campaigns</a>
-        <a class="btn btn-secondary guest-only" href="login.html">Log in or sign up</a>
+          <article class="how-card creator-how-card" data-step="04">
+            <div class="how-card-top">
+              <span class="how-step-pill creator-pill">Step 04</span>
+              <span class="how-card-icon creator-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </span>
+            </div>
+            <h3>Apply &amp; collaborate in Messages</h3>
+            <p>
+              Send your pitch note on the campaign page, accept direct invitations from brands in
+              your Creator Inbox, and coordinate deliverables in one place.
+            </p>
+            <span class="how-card-meta">One-step pitch &amp; Creator Inbox</span>
+          </article>
+        </div>
+
+        <div class="how-personalized-cta">
+          <a class="btn btn-primary" href="campaigns.html">Browse open campaigns</a>
+          <a class="btn btn-secondary" href="messages.html?role=creator">Open Creator Inbox</a>
+          <a class="btn btn-secondary guest-only" href="login.html">Log in or sign up</a>
+        </div>
       </div>
     </section>
   </main>
