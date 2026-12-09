@@ -21,6 +21,13 @@
       "Signed in as " + (user.role === "brand" ? "a brand" : "a creator");
   }
 
+  function redirectAfterAuth(user) {
+    var destination = user.role === "brand" ? "discover.html" : "creators.html";
+    setTimeout(function () {
+      window.location.href = destination;
+    }, 600);
+  }
+
   function showForms() {
     document.getElementById("signed-in-panel").hidden = true;
     document.querySelector('[data-chip-group="auth-tab"]').hidden = false;
@@ -50,6 +57,7 @@
   function setupRoleToggle() {
     var group = document.querySelector('[data-chip-group="register-role"]');
     var nameLabel = document.getElementById("register-name-label");
+    var genderField = document.getElementById("register-gender-field");
     group.addEventListener("click", function (event) {
       var chip = event.target.closest(".chip");
       if (!chip) return;
@@ -59,8 +67,33 @@
       });
       chip.classList.add("is-active");
       chip.setAttribute("aria-pressed", "true");
-      nameLabel.textContent = chip.getAttribute("data-role") === "brand" ? "Company name" : "Name or creator handle";
+      var isCreator = chip.getAttribute("data-role") !== "brand";
+      nameLabel.textContent = isCreator ? "Name or creator handle" : "Company name";
+      genderField.hidden = !isCreator;
     });
+  }
+
+  function setupGenderToggle() {
+    var group = document.querySelector('[data-chip-group="register-gender"]');
+    group.addEventListener("click", function (event) {
+      var chip = event.target.closest(".chip");
+      if (!chip) return;
+      var alreadyActive = chip.classList.contains("is-active");
+      group.querySelectorAll(".chip").forEach(function (c) {
+        c.classList.remove("is-active");
+        c.setAttribute("aria-pressed", "false");
+      });
+      // Clicking the already-selected option clears it, since gender is optional.
+      if (!alreadyActive) {
+        chip.classList.add("is-active");
+        chip.setAttribute("aria-pressed", "true");
+      }
+    });
+  }
+
+  function getActiveGender() {
+    var active = document.querySelector('[data-chip-group="register-gender"] .chip.is-active');
+    return active ? active.getAttribute("data-gender") : null;
   }
 
   function getActiveRole() {
@@ -96,8 +129,9 @@
           email: document.getElementById("login-email").value,
           password: document.getElementById("login-password").value
         });
-        setFeedback("");
+        setFeedback("Signed in. Taking you to your " + (user.role === "brand" ? "brand" : "creator") + " page...");
         showSignedIn(user);
+        redirectAfterAuth(user);
       } catch (err) {
         setFeedback(err.message, true);
       }
@@ -109,14 +143,17 @@
       event.preventDefault();
       setFeedback("Creating your account...");
       try {
+        var role = getActiveRole();
         var user = await postJson("/auth/register", {
           email: document.getElementById("register-email").value,
           password: document.getElementById("register-password").value,
-          role: getActiveRole(),
-          displayName: document.getElementById("register-name").value
+          role: role,
+          displayName: document.getElementById("register-name").value,
+          gender: role === "creator" ? getActiveGender() : null
         });
-        setFeedback("");
+        setFeedback("Account created. Taking you to your " + (user.role === "brand" ? "brand" : "creator") + " page...");
         showSignedIn(user);
+        redirectAfterAuth(user);
       } catch (err) {
         setFeedback(err.message, true);
       }
@@ -144,6 +181,7 @@
 
   setupTabs();
   setupRoleToggle();
+  setupGenderToggle();
   setupLoginForm();
   setupRegisterForm();
   setupLogout();

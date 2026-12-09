@@ -10,6 +10,7 @@ public class Creator
     public string? InstagramHandle { get; set; }
     public string? YouTubeHandle { get; set; }
     public string? TikTokHandle { get; set; }
+    public string? Gender { get; set; }
 
     // Multi-select tags from creators.html; stored as native Postgres arrays.
     public List<string> AgeGroups { get; set; } = [];

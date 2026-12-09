@@ -30,6 +30,13 @@
       </p>
     </section>
 
+    <section id="auth-required" class="form-section container reveal" hidden>
+      <h2>Sign in to continue</h2>
+      <p class="section-hint">You need a creator account to build a profile.</p>
+      <a class="btn btn-primary" href="login.html">Log in or sign up</a>
+    </section>
+
+    <div id="profile-content" hidden>
     <section id="about" class="form-section container reveal">
       <h2>Who you are</h2>
       <p class="section-hint">This introduces you to brands browsing the creator catalogue.</p>
@@ -190,7 +197,8 @@
     </section>
 
     <section class="form-section container reveal">
-      <button type="button" class="btn btn-primary" id="preview-profile">Preview my profile</button>
+      <button type="button" class="btn btn-primary" id="save-profile">Save profile</button>
+      <p id="save-feedback" class="section-hint" role="status"></p>
 
       <div class="preview-card" id="profile-preview" hidden>
         <div class="preview-header">
@@ -210,7 +218,16 @@
         <div class="preview-tags" id="preview-promote"></div>
       </div>
     </section>
+    </div>
   </main>
+
+  <div class="progress-ring" id="progress-ring" aria-hidden="true">
+    <svg viewBox="0 0 64 64">
+      <circle class="progress-ring-track" cx="32" cy="32" r="28"></circle>
+      <circle class="progress-ring-fill" id="progress-ring-fill" cx="32" cy="32" r="28"></circle>
+    </svg>
+    <span class="progress-ring-label" id="progress-ring-label">0%</span>
+  </div>
 
   <footer class="site-footer">
     <div class="container">

@@ -54,6 +54,9 @@ using (var scope = app.Services.CreateScope())
     // No migration files yet (no local .NET SDK to scaffold them); EnsureCreated bootstraps the schema
     // directly from the model. Switch to EF Core migrations before the schema needs to evolve in place.
     db.Database.EnsureCreated();
+    // EnsureCreated only creates a brand-new database; it won't alter one that already exists.
+    // This keeps adding new nullable columns safe to run on every startup.
+    db.Database.ExecuteSqlRaw("ALTER TABLE \"Creators\" ADD COLUMN IF NOT EXISTS \"Gender\" text;");
 }
 
 app.UseCors("LocalDev");
@@ -87,7 +90,7 @@ auth.MapPost("/register", async (RegisterRequest request, KollabriDbContext db, 
     if (request.Role == "brand")
         db.Brands.Add(new Brand { User = user, CompanyName = displayName });
     else
-        db.Creators.Add(new Creator { User = user, DisplayName = displayName });
+        db.Creators.Add(new Creator { User = user, DisplayName = displayName, Gender = NormalizeOrNull(request.Gender) });
 
     await db.SaveChangesAsync();
     await SignInAsync(http, user);
@@ -138,6 +141,49 @@ app.MapGet("/creators", async (KollabriDbContext db) => Results.Ok(await db.Crea
     })
     .ToListAsync()));
 
+var creatorsGroup = app.MapGroup("/creators").RequireAuthorization();
+
+creatorsGroup.MapGet("/me", async (KollabriDbContext db, HttpContext http) =>
+{
+    var userId = CurrentUserId(http);
+    var creator = await db.Creators.FirstOrDefaultAsync(c => c.UserId == userId);
+    if (creator is null)
+        return Results.NotFound(new { error = "No creator profile found for this account." });
+
+    return Results.Ok(new
+    {
+        creator.DisplayName,
+        creator.Bio,
+        creator.InstagramHandle,
+        creator.YouTubeHandle,
+        creator.TikTokHandle,
+        creator.AgeGroups,
+        creator.Niches,
+        creator.PromoteCategories,
+        creator.Gender
+    });
+});
+
+creatorsGroup.MapPut("/me", async (UpdateCreatorProfileRequest request, KollabriDbContext db, HttpContext http) =>
+{
+    var userId = CurrentUserId(http);
+    var creator = await db.Creators.FirstOrDefaultAsync(c => c.UserId == userId);
+    if (creator is null)
+        return Results.NotFound(new { error = "No creator profile found for this account." });
+
+    creator.DisplayName = string.IsNullOrWhiteSpace(request.DisplayName) ? creator.DisplayName : request.DisplayName.Trim();
+    creator.Bio = NormalizeOrNull(request.Bio);
+    creator.InstagramHandle = NormalizeOrNull(request.InstagramHandle);
+    creator.YouTubeHandle = NormalizeOrNull(request.YouTubeHandle);
+    creator.TikTokHandle = NormalizeOrNull(request.TikTokHandle);
+    creator.AgeGroups = request.AgeGroups ?? [];
+    creator.Niches = request.Niches ?? [];
+    creator.PromoteCategories = request.PromoteCategories ?? [];
+
+    await db.SaveChangesAsync();
+    return Results.Ok(new { status = "saved" });
+});
+
 app.MapGet("/brands", async (KollabriDbContext db) => Results.Ok(await db.Brands
     .OrderByDescending(b => b.CreatedAt)
     .Select(b => new { b.Id, b.CompanyName, b.Industry, b.Description, b.Website })
@@ -159,5 +205,18 @@ static async Task SignInAsync(HttpContext http, User user)
     await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 }
 
-record RegisterRequest(string Email, string Password, string Role, string? DisplayName);
+static Guid CurrentUserId(HttpContext http) => Guid.Parse(http.User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+static string? NormalizeOrNull(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+record RegisterRequest(string Email, string Password, string Role, string? DisplayName, string? Gender);
 record LoginRequest(string Email, string Password);
+record UpdateCreatorProfileRequest(
+    string? DisplayName,
+    string? Bio,
+    string? InstagramHandle,
+    string? YouTubeHandle,
+    string? TikTokHandle,
+    List<string>? AgeGroups,
+    List<string>? Niches,
+    List<string>? PromoteCategories);

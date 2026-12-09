@@ -26,7 +26,7 @@
     </section>
 
     <section class="form-section container reveal">
-      <div class="chip-group" data-chip-group="auth-tab" role="tablist">
+      <div class="chip-group tab-switcher" data-chip-group="auth-tab" role="tablist">
         <button type="button" class="chip is-active" data-tab="login" aria-pressed="true">Log in</button>
         <button type="button" class="chip" data-tab="register" aria-pressed="false">Sign up</button>
       </div>
@@ -58,6 +58,15 @@
         <div class="field field-wide">
           <label for="register-name" id="register-name-label">Name or creator handle</label>
           <input type="text" id="register-name">
+        </div>
+        <div class="field field-wide" id="register-gender-field">
+          <label>Gender <span class="field-hint">(optional)</span></label>
+          <div class="chip-group" data-chip-group="register-gender">
+            <button type="button" class="chip" data-gender="woman" aria-pressed="false">Woman</button>
+            <button type="button" class="chip" data-gender="man" aria-pressed="false">Man</button>
+            <button type="button" class="chip" data-gender="non-binary" aria-pressed="false">Non-binary</button>
+            <button type="button" class="chip" data-gender="prefer-not-to-say" aria-pressed="false">Prefer not to say</button>
+          </div>
         </div>
         <div class="field field-wide">
           <label for="register-email">Email</label>

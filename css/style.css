@@ -619,6 +619,34 @@ textarea {
   transform: scale(1.05);
 }
 
+/* Tab switcher: a framed, segmented-control look for a small set of mutually
+   exclusive options (e.g. Log in / Sign up), instead of loose pill buttons. */
+.tab-switcher {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  margin-bottom: 1.75rem;
+}
+
+.tab-switcher .chip {
+  border-color: transparent;
+  background: transparent;
+}
+
+.tab-switcher .chip:hover {
+  border-color: transparent;
+  background: var(--color-surface-hover);
+}
+
+.tab-switcher .chip.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  transform: none;
+}
+
 /* Profile preview */
 .preview-card {
   margin-top: 2rem;
@@ -805,6 +833,54 @@ textarea {
   padding: 2rem 1rem;
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
+}
+
+/* Profile completion progress ring: fixed so it stays visible while scrolling
+   a long form, and fills in as more profile sections are completed. */
+.progress-ring {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.progress-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.progress-ring-track {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 6;
+}
+
+.progress-ring-fill {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 175.93;
+  stroke-dashoffset: 175.93;
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.progress-ring-label {
+  position: relative;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text);
 }
 
 /* Responsive */
