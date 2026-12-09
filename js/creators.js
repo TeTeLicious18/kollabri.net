@@ -30,6 +30,31 @@
     });
   }
 
+  // Shows the chosen photo locally; nothing is uploaded anywhere since there's no backend yet.
+  function setupAvatarUpload() {
+    var input = document.getElementById("avatar-upload");
+    var preview = document.getElementById("avatar-preview");
+    if (!input || !preview) {
+      return;
+    }
+
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      if (!file) {
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function (event) {
+        preview.innerHTML = "";
+        var img = document.createElement("img");
+        img.src = event.target.result;
+        img.alt = "Your uploaded profile photo";
+        preview.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function getSelectedChipLabels(groupName) {
     var group = document.querySelector('[data-chip-group="' + groupName + '"]');
     if (!group) {
@@ -70,11 +95,17 @@
     previewBtn.addEventListener("click", function () {
       var nameInput = document.getElementById("creator-name");
       var bioInput = document.getElementById("creator-bio");
+      var avatarPreview = document.getElementById("avatar-preview");
+      var previewAvatar = document.getElementById("preview-avatar");
 
       document.getElementById("preview-name").textContent =
         (nameInput && nameInput.value.trim()) || "Your name";
       document.getElementById("preview-bio").textContent =
         (bioInput && bioInput.value.trim()) || "No bio added yet.";
+
+      if (previewAvatar && avatarPreview) {
+        previewAvatar.innerHTML = avatarPreview.innerHTML;
+      }
 
       renderTags(
         document.getElementById("preview-age-groups"),
@@ -99,5 +130,6 @@
 
   setupChipGroups();
   setupConnectButtons();
+  setupAvatarUpload();
   setupPreview();
 })();

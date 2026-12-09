@@ -26,19 +26,24 @@ Both contributors can use Copilot in VS Code. Shared project guidance lives in [
 
 ### Shared design language
 
-The merged [landing page](index.html), [creator profile page](creators.html), and [stylesheet](css/style.css) are the design reference for both contributors and their Copilot sessions: a dark purple theme (see the color tokens in `:root`), the Segoe UI/system font stack, rounded cards and pill-shaped chips, and smooth hover/scroll animations (see `.reveal` in the stylesheet and `js/site.js`). Reuse these tokens and components rather than creating a parallel theme. Keep public copy in plain English for brands and creators unless the team agrees to localize it.
+The merged [landing page](index.html), [creator profile page](creators.html), and [stylesheet](css/style.css) are the design reference for both contributors and their Copilot sessions: a dark purple theme (see the color tokens in `:root`), the self-hosted Inter font, rounded cards and pill-shaped chips, and smooth hover/scroll animations (see `.reveal` in the stylesheet and `js/site.js`). Reuse these tokens and components rather than creating a parallel theme. Keep public copy in plain English for brands and creators unless the team agrees to localize it.
 
 If either contributor wants to change the visual direction or copy language, agree in the issue first and update the shared reference in the same pull request. Design decisions in the repo apply to both contributors regardless of who or which Copilot originally proposed them.
 
 Never commit credentials or `.env` files. When the app needs environment variables, document their names with placeholder values in `.env.example`.
 
+### Third-party assets
+
+- **Font:** [Inter](https://rsms.me/inter/) (`fonts/inter-variable.woff2`), SIL Open Font License 1.1. Self-hosted so visitor requests never leave our server, unlike linking to a Google Fonts CDN.
+- **Platform icons:** [Simple Icons](https://simpleicons.org/) (`img/icons/*.svg`), CC0 1.0 (public domain). These are community-made glyphs that reference Instagram, YouTube, and TikTok; they are not the platforms' official trademarked logo files. Do not substitute official brand assets downloaded from each platform's press/brand page without first checking its current brand guidelines.
+
 ## Known gaps
 
-- **Social platform connections are not live.** The "Connect" buttons on `creators.html` only show a status message; they do not call Instagram, YouTube, or TikTok. Real reach data requires registering an app with each platform, getting it approved (Meta App Review, Google OAuth verification, TikTok developer approval), choosing a backend stack to hold the OAuth flow, and storing tokens server-side (likely in PostgreSQL, never in the repo or client-side). Agree on scope and request/response shapes in an issue before starting this work.
-- **The creator profile form does not persist data.** "Preview my profile" only renders a local summary in the browser; it does not submit anywhere yet.
+- **Social platform connections are not live.** The "Connect" buttons on `creators.html` only show a status message; they do not call Instagram, YouTube, or TikTok. Real reach data requires registering an app with each platform, getting it approved (Meta App Review, Google OAuth verification, TikTok developer approval), choosing a backend stack to hold the OAuth flow, and storing tokens server-side (likely in PostgreSQL, never in the repo or client-side). Agree on scope and request/response shapes in an issue before starting this work (tracked in issue #4).
+- **The creator profile form does not persist data.** "Preview my profile" only renders a local summary in the browser, including the uploaded profile photo; nothing is uploaded or submitted anywhere yet.
 
 ## Deploy the site to IIS
 
-There is no build step. Publish `index.html`, `creators.html`, `css/style.css`, `js/site.js`, and `js/creators.js` from the same `main` revision to the IIS site's physical directory, preserving the `css` and `js` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
+There is no build step. Publish `index.html`, `creators.html`, `css/style.css`, `js/site.js`, `js/creators.js`, `fonts/inter-variable.woff2`, and `img/icons/*.svg` from the same `main` revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
 
-Make sure IIS has Static Content enabled and serves `index.html` as a default document. Verify `/`, `/creators.html`, `/css/style.css`, `/js/site.js`, and `/js/creators.js` return HTTP 200. The domain's DNS must point to the VM's static public IP, and IIS needs a valid HTTPS binding for `kollabri.me` before using the domain over HTTPS.
+Make sure IIS has Static Content enabled (including a MIME type for `.woff2`) and serves `index.html` as a default document. Verify `/`, `/creators.html`, `/css/style.css`, `/js/site.js`, `/js/creators.js`, and `/fonts/inter-variable.woff2` return HTTP 200. The domain's DNS must point to the VM's static public IP, and IIS needs a valid HTTPS binding for `kollabri.me` before using the domain over HTTPS.
