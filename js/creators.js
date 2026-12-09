@@ -220,6 +220,13 @@
   }
 
   function setupProgressTracking() {
+    var editor = document.getElementById("profile-content");
+    var ring = document.getElementById("progress-ring");
+    var observer = new IntersectionObserver(function (entries) {
+      ring.hidden = !entries[entries.length - 1].isIntersecting;
+    });
+    observer.observe(editor);
+
     ["creator-name", "creator-bio", "instagram-handle", "youtube-handle", "tiktok-handle", "facebook-handle"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener("input", updateProgress);

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Post a Brand Campaign</title>
   <meta name="description" content="Publish a brand campaign listing on Kollabri so creators can review your brief and apply.">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=glass-1">
 </head>
 <body>
   <header class="site-header">
@@ -15,6 +15,7 @@
         <li><a href="index.html#top">Home</a></li>
         <li><a href="brands.html">For Brands</a></li>
         <li><a href="discover.html">Discover creators</a></li>
+        <li><a href="messages.html?role=brand">Messages</a></li>
         <li><a href="brands.html#how-it-works">How it works</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
         <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
@@ -24,7 +25,11 @@
 
   <main>
     <section class="page-hero container reveal">
-      <h1>Post a brand campaign</h1>
+      <span class="showcase-eyebrow">
+        <span class="showcase-dot" aria-hidden="true"></span>
+        Campaign Publisher
+      </span>
+      <h1>Post a <span class="showcase-accent-text">brand campaign</span></h1>
       <p class="subtitle">
         Fill in your brand details and campaign brief to publish an announcement
         that creators can browse, inspect, and apply to.
@@ -33,6 +38,9 @@
 
     <form id="post-campaign-form" novalidate>
       <section id="brand-details" class="form-section container reveal">
+        <div class="form-section-step-row">
+          <span class="how-step-pill">Step 01</span>
+        </div>
         <h2>Your brand</h2>
         <p class="section-hint">Introduce your company so creators know who they'd be partnering with.</p>
         <div class="field-grid">
@@ -56,6 +64,9 @@
       </section>
 
       <section id="campaign-brief" class="form-section container reveal">
+        <div class="form-section-step-row">
+          <span class="how-step-pill">Step 02</span>
+        </div>
         <h2>Campaign announcement</h2>
         <p class="section-hint">Describe what you're launching, what creators will deliver, and what you offer.</p>
         <div class="field-grid">
@@ -87,6 +98,9 @@
       </section>
 
       <section id="campaign-targeting" class="form-section container reveal">
+        <div class="form-section-step-row">
+          <span class="how-step-pill">Step 03</span>
+        </div>
         <h2>Creator fit</h2>
         <p class="section-hint">Select the niches, audience tiers, and platforms this campaign targets.</p>
 
@@ -165,7 +179,7 @@
     </div>
   </footer>
 
-  <script src="js/site.js"></script>
+  <script src="js/site.js?v=glass-1"></script>
   <script src="js/campaigns-data.js"></script>
   <script src="js/post-campaign.js"></script>
 </body>

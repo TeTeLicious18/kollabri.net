@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Log In or Sign Up</title>
   <meta name="description" content="Log in to your Kollabri account or sign up as a brand or creator.">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=glass-1">
 </head>
 <body>
   <header class="site-header">
@@ -21,11 +21,15 @@
 
   <main>
     <section class="page-hero container reveal">
-      <h1>Log in or create your account</h1>
+      <span class="showcase-eyebrow">
+        <span class="showcase-dot" aria-hidden="true"></span>
+        Unified Account
+      </span>
+      <h1>Log in or <span class="showcase-accent-text">create your account</span></h1>
       <p class="subtitle">One account works for both brands and creators on Kollabri.</p>
     </section>
 
-    <section class="form-section container reveal">
+    <section class="form-section auth-card-section container reveal">
       <div class="chip-group tab-switcher" data-chip-group="auth-tab" role="tablist">
         <button type="button" class="chip is-active" data-tab="login" aria-pressed="true">Log in</button>
         <button type="button" class="chip" data-tab="register" aria-pressed="false">Sign up</button>
@@ -104,7 +108,7 @@
     </div>
   </footer>
 
-  <script src="js/site.js"></script>
+  <script src="js/site.js?v=glass-1"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>
