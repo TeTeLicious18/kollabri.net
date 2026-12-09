@@ -12,11 +12,10 @@
     <nav class="container nav">
       <a class="logo" href="#top">Kollabri</a>
       <ul class="nav-links">
-        <li><a href="#for-brands">For Brands</a></li>
-        <li><a href="#for-creators">For Creators</a></li>
+        <li><a href="brands.html">For Brands</a></li>
+        <li><a href="creators.html">For Creators</a></li>
         <li><a href="#how-it-works">How it works</a></li>
         <li><a href="login.html">Log in</a></li>
-        <li><a href="discover.html">Discover creators</a></li>
       </ul>
     </nav>
   </header>
@@ -29,8 +28,20 @@
         creators for their campaigns, and creators find campaigns that fit them.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#for-brands">I'm a Brand</a>
+        <a class="btn btn-primary" href="brands.html">I'm a Brand</a>
         <a class="btn btn-secondary" href="creators.html">I'm a Creator</a>
+      </div>
+    </section>
+
+    <section class="spotlight-section" aria-label="Featured creators and brands">
+      <div class="container spotlight-header">
+        <span class="how-eyebrow">Featured spotlight</span>
+      </div>
+      <div class="marquee-viewport">
+        <div class="marquee-track marquee-creators" id="spotlight-creators-track"></div>
+      </div>
+      <div class="marquee-viewport">
+        <div class="marquee-track marquee-brands" id="spotlight-brands-track"></div>
       </div>
     </section>
 
@@ -42,11 +53,11 @@
       </p>
       <ul class="feature-list">
         <li><a href="discover.html">Discover creators by niche and audience</a></li>
-        <li>Post campaigns and collect interest from creators</li>
+        <li><a href="post-campaign.html">Post campaigns and collect interest from creators</a></li>
         <li>Keep all communication in one place</li>
       </ul>
       <p class="section-cta">
-        <a class="btn btn-primary" href="discover.html">Browse creators</a>
+        <a class="btn btn-primary" href="brands.html">Explore for brands</a>
       </p>
     </section>
 
@@ -57,8 +68,8 @@
         you'd love to work with, and express interest in a few clicks.
       </p>
       <ul class="feature-list">
-        <li>Create a profile that highlights your work</li>
-        <li>Browse open campaigns from brands</li>
+        <li><a href="creators.html#about">Create a profile that highlights your work</a></li>
+        <li><a href="campaigns.html">Browse open campaigns from brands</a></li>
         <li>Express interest and track your applications</li>
       </ul>
       <p class="section-cta">
@@ -66,13 +77,115 @@
       </p>
     </section>
 
-    <section id="how-it-works" class="container reveal">
-      <h2>How it works</h2>
-      <ol class="steps">
-        <li><strong>Create a profile</strong> — as a brand or a creator.</li>
-        <li><strong>Discover</strong> — brands browse creators, creators browse campaigns.</li>
-        <li><strong>Connect</strong> — express interest and start the conversation.</li>
-      </ol>
+    <section id="how-it-works" class="how-section container reveal">
+      <div class="how-section-header">
+        <span class="how-eyebrow">Platform workflow</span>
+        <h2>How Kollabri works</h2>
+        <p class="subtitle">
+          One marketplace, two dedicated workflows — see how brands launch creator
+          campaigns on the left, and how creators land partnerships on the right.
+        </p>
+      </div>
+
+      <div class="how-split-grid">
+        <div class="how-half how-half-brands">
+          <div>
+            <div class="how-half-header">
+              <span class="how-role-badge brand-badge">For Brands</span>
+              <h3>Launch creator partnerships</h3>
+              <p class="how-half-intro">
+                Find vetted creators by niche and audience tier, publish clear briefs, and review pitches in one place.
+              </p>
+            </div>
+
+            <ol class="how-timeline">
+              <li class="how-step">
+                <span class="how-step-badge">01</span>
+                <div class="how-step-body">
+                  <h4>Define your campaign brief</h4>
+                  <p>Set your campaign goals, deliverables (Reels, YouTube segments, TikToks, or Facebook posts), deadline, and budget range.</p>
+                </div>
+              </li>
+              <li class="how-step">
+                <span class="how-step-badge">02</span>
+                <div class="how-step-body">
+                  <h4>Discover creators by niche &amp; reach</h4>
+                  <p>Filter the catalogue across 21 content niches and audience brackets to match your campaign's target customers.</p>
+                </div>
+              </li>
+              <li class="how-step">
+                <span class="how-step-badge">03</span>
+                <div class="how-step-body">
+                  <h4>Collect creator applications</h4>
+                  <p>Publish your announcement so creators whose audience and content style fit your product can pitch their ideas.</p>
+                </div>
+              </li>
+              <li class="how-step">
+                <span class="how-step-badge">04</span>
+                <div class="how-step-body">
+                  <h4>Approve &amp; collaborate</h4>
+                  <p>Shortlist your favorite applicants, align on talking points and product seeding, and kick off the campaign.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="how-half-footer">
+            <a class="btn btn-primary btn-sm" href="brands.html#how-it-works">See full brand guide</a>
+            <a class="btn btn-secondary btn-sm" href="post-campaign.html">Post a campaign</a>
+          </div>
+        </div>
+
+        <div class="how-vertical-divider" aria-hidden="true"></div>
+
+        <div class="how-half how-half-creators">
+          <div>
+            <div class="how-half-header">
+              <span class="how-role-badge creator-badge">For Creators</span>
+              <h3>Turn your content into brand deals</h3>
+              <p class="how-half-intro">
+                Showcase your multi-platform presence once, browse transparent briefs, and apply to brands you genuinely love.
+              </p>
+            </div>
+
+            <ol class="how-timeline">
+              <li class="how-step">
+                <span class="how-step-badge">01</span>
+                <div class="how-step-body">
+                  <h4>Build your creator profile</h4>
+                  <p>Add your bio, profile photo, and channel handles across Instagram, YouTube, TikTok, and Facebook.</p>
+                </div>
+              </li>
+              <li class="how-step">
+                <span class="how-step-badge">02</span>
+                <div class="how-step-body">
+                  <h4>Tag your audience &amp; niches</h4>
+                  <p>Select your audience age brackets, content specialties, and the product categories you're excited to promote.</p>
+                </div>
+              </li>
+              <li class="how-step">
+                <span class="how-step-badge">03</span>
+                <div class="how-step-body">
+                  <h4>Inspect open announcements</h4>
+                  <p>Browse active brand campaigns, filter by platform, and click any listing to preview deliverables and pay.</p>
+                </div>
+              </li>
+              <li class="how-step">
+                <span class="how-step-badge">04</span>
+                <div class="how-step-body">
+                  <h4>Pitch your creative angle</h4>
+                  <p>Open the dedicated campaign page, share your channel link and concept note, and express interest in seconds.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="how-half-footer">
+            <a class="btn btn-primary btn-sm" href="creators.html#how-it-works">See full creator guide</a>
+            <a class="btn btn-secondary btn-sm" href="campaigns.html">Browse campaigns</a>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -83,5 +196,7 @@
   </footer>
 
   <script src="js/site.js"></script>
+  <script src="js/profiles-data.js"></script>
+  <script src="js/spotlight.js"></script>
 </body>
 </html>
