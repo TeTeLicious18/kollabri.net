@@ -1,4 +1,7 @@
 using System.Security.Claims;
+using Azure.Identity;
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
 using Kollabri.Api.Data;
 using Kollabri.Api.Models;
 using Microsoft.AspNetCore.Authentication;
@@ -35,6 +38,16 @@ builder.Services.AddAuthorization();
 
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
+const string PhotosContainerName = "profile-photos";
+
+var blobServiceUri = builder.Configuration["BlobStorage:ServiceUri"];
+if (!string.IsNullOrWhiteSpace(blobServiceUri))
+{
+    // Managed identity only — the storage account disallows account-key access entirely,
+    // so there is no connection string/secret to protect here.
+    builder.Services.AddSingleton(new BlobServiceClient(new Uri(blobServiceUri), new DefaultAzureCredential()));
+}
+
 // Same-origin in production (API is served under /api on the same site as the static frontend).
 // This policy only matters when testing the static pages from a local dev server against the live API.
 builder.Services.AddCors(options =>
@@ -58,6 +71,7 @@ using (var scope = app.Services.CreateScope())
     // This keeps adding new nullable columns safe to run on every startup.
     db.Database.ExecuteSqlRaw("ALTER TABLE \"Creators\" ADD COLUMN IF NOT EXISTS \"Gender\" text;");
     db.Database.ExecuteSqlRaw("ALTER TABLE \"Creators\" ADD COLUMN IF NOT EXISTS \"FacebookHandle\" text;");
+    db.Database.ExecuteSqlRaw("ALTER TABLE \"Creators\" ADD COLUMN IF NOT EXISTS \"AvatarBlobName\" text;");
 }
 
 app.UseCors("LocalDev");
@@ -139,9 +153,31 @@ app.MapGet("/creators", async (KollabriDbContext db) => Results.Ok(await db.Crea
         c.FacebookHandle,
         c.AgeGroups,
         c.Niches,
-        c.PromoteCategories
+        c.PromoteCategories,
+        AvatarUrl = c.AvatarBlobName != null ? $"/api/creators/{c.Id}/photo" : null
     })
     .ToListAsync()));
+
+// Public: the API proxies the image bytes from the private storage account (via managed
+// identity) instead of ever returning a direct blob URL, since the account only allows
+// network access through its VNet private endpoint — a browser on the public internet
+// could never reach a storage-account URL, even a validly signed one.
+app.MapGet("/creators/{id:guid}/photo", async (Guid id, KollabriDbContext db, BlobServiceClient? blobServiceClient) =>
+{
+    if (blobServiceClient is null)
+        return Results.NotFound();
+
+    var creator = await db.Creators.FirstOrDefaultAsync(c => c.Id == id);
+    if (creator?.AvatarBlobName is null)
+        return Results.NotFound();
+
+    var blobClient = blobServiceClient.GetBlobContainerClient(PhotosContainerName).GetBlobClient(creator.AvatarBlobName);
+    if (!await blobClient.ExistsAsync())
+        return Results.NotFound();
+
+    var download = await blobClient.DownloadStreamingAsync();
+    return Results.Stream(download.Value.Content, download.Value.Details.ContentType, enableRangeProcessing: true);
+});
 
 var creatorsGroup = app.MapGroup("/creators").RequireAuthorization();
 
@@ -163,7 +199,8 @@ creatorsGroup.MapGet("/me", async (KollabriDbContext db, HttpContext http) =>
         creator.AgeGroups,
         creator.Niches,
         creator.PromoteCategories,
-        creator.Gender
+        creator.Gender,
+        AvatarUrl = creator.AvatarBlobName != null ? $"/api/creators/{creator.Id}/photo" : null
     });
 });
 
@@ -186,6 +223,59 @@ creatorsGroup.MapPut("/me", async (UpdateCreatorProfileRequest request, Kollabri
 
     await db.SaveChangesAsync();
     return Results.Ok(new { status = "saved" });
+});
+
+creatorsGroup.MapPost("/me/photo", async (HttpRequest request, KollabriDbContext db, HttpContext http, BlobServiceClient? blobServiceClient) =>
+{
+    if (blobServiceClient is null)
+        return Results.Json(new { error = "Photo storage is not configured." }, statusCode: StatusCodes.Status503ServiceUnavailable);
+
+    if (!request.HasFormContentType)
+        return Results.BadRequest(new { error = "Expected multipart/form-data." });
+
+    var form = await request.ReadFormAsync();
+    var file = form.Files.GetFile("photo");
+    if (file is null || file.Length == 0)
+        return Results.BadRequest(new { error = "No photo file was provided." });
+
+    const long maxBytes = 5 * 1024 * 1024;
+    if (file.Length > maxBytes)
+        return Results.BadRequest(new { error = "Photo must be 5 MB or smaller." });
+
+    var extensionsByType = new Dictionary<string, string>
+    {
+        ["image/jpeg"] = "jpg",
+        ["image/png"] = "png",
+        ["image/webp"] = "webp"
+    };
+    if (!extensionsByType.TryGetValue(file.ContentType, out var extension))
+        return Results.BadRequest(new { error = "Photo must be JPG, PNG, or WEBP." });
+
+    var userId = CurrentUserId(http);
+    var creator = await db.Creators.FirstOrDefaultAsync(c => c.UserId == userId);
+    if (creator is null)
+        return Results.NotFound(new { error = "No creator profile found for this account." });
+
+    var containerClient = blobServiceClient.GetBlobContainerClient(PhotosContainerName);
+    await containerClient.CreateIfNotExistsAsync();
+
+    var previousBlobName = creator.AvatarBlobName;
+    var newBlobName = $"{userId}/{Guid.NewGuid()}.{extension}";
+    var blobClient = containerClient.GetBlobClient(newBlobName);
+    await using (var stream = file.OpenReadStream())
+    {
+        await blobClient.UploadAsync(stream, new BlobHttpHeaders { ContentType = file.ContentType });
+    }
+
+    creator.AvatarBlobName = newBlobName;
+    await db.SaveChangesAsync();
+
+    if (!string.IsNullOrEmpty(previousBlobName))
+    {
+        await containerClient.GetBlobClient(previousBlobName).DeleteIfExistsAsync();
+    }
+
+    return Results.Ok(new { avatarUrl = $"/api/creators/{creator.Id}/photo" });
 });
 
 app.MapGet("/brands", async (KollabriDbContext db) => Results.Ok(await db.Brands

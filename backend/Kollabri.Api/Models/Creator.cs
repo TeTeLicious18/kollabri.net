@@ -12,6 +12,7 @@ public class Creator
     public string? TikTokHandle { get; set; }
     public string? FacebookHandle { get; set; }
     public string? Gender { get; set; }
+    public string? AvatarBlobName { get; set; }
 
     // Multi-select tags from creators.html; stored as native Postgres arrays.
     public List<string> AgeGroups { get; set; } = [];
