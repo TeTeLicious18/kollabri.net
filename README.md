@@ -49,6 +49,7 @@ Never commit credentials or `.env` files. When the app needs environment variabl
   - Hosted at `http://135.225.128.10/` pending DNS cutover to `kollabri.me`.
   - Future pages/components should reuse the existing design tokens and layout patterns in `css/style.css` (colors, spacing, container width, button/card styles) to keep the site visually consistent as new sections are added.
 - **Discover creators page** (`discover.html`, `js/discover.js`, plus additions to `css/style.css`) — brand-facing page linked from the "Discover creators by niche and audience" item on the landing page and the main nav. Two single-select filter groups (Niche, Audience size) built from the existing `.chip`/`.chip-group` styles filter a grid of creator cards (`.creator-card`) shown below. Creator data is a hardcoded sample array in `js/discover.js` (see "Known gaps") since there's no backend yet. Verified at desktop and mobile widths; matches the dark-purple theme and Inter font from the shared design language below.
+- **Niche list update** — the niche options are now alphabetized and shared identically between the discover filters (`discover.html`) and the creator profile form (`creators.html`), with five categories added: Automotive, Books & Literature, DIY & Crafts, Home & Decor, and Photography. Added one sample creator per new niche in `js/discover.js` so every filter option returns a result.
 
 ## Deploy the site to IIS
 

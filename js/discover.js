@@ -25,7 +25,12 @@
     { name: "Diana Popa", niche: "Lifestyle & Vlogging", audience: "Nano", followers: "7K", platforms: ["instagram"] },
     { name: "Vlad Georgescu", niche: "Finance & Business", audience: "Mid-tier", followers: "68K", platforms: ["youtube"] },
     { name: "Raluca Ene", niche: "Parenting & Family", audience: "Micro", followers: "29K", platforms: ["instagram", "tiktok"] },
-    { name: "Alexandru Matei", niche: "Sports", audience: "Nano", followers: "4K", platforms: ["instagram"] }
+    { name: "Alexandru Matei", niche: "Sports", audience: "Nano", followers: "4K", platforms: ["instagram"] },
+    { name: "Simona Dinu", niche: "Automotive", audience: "Mid-tier", followers: "72K", platforms: ["youtube", "instagram"] },
+    { name: "Tudor Barbu", niche: "Books & Literature", audience: "Nano", followers: "6K", platforms: ["instagram"] },
+    { name: "Carmen Iliescu", niche: "DIY & Crafts", audience: "Micro", followers: "31K", platforms: ["instagram", "tiktok"] },
+    { name: "Robert Toma", niche: "Home & Decor", audience: "Micro", followers: "45K", platforms: ["instagram", "youtube"] },
+    { name: "Larisa Nistor", niche: "Photography", audience: "Macro", followers: "280K", platforms: ["instagram"] }
   ];
 
   var state = { niche: "all", audience: "all" };
