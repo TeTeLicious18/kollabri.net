@@ -4,3 +4,5 @@
 *.pem
 *.key
 *.pfx
+bin/
+obj/

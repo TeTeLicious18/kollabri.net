@@ -1,0 +1,13 @@
+namespace Kollabri.Api.Models;
+
+public class Brand
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid UserId { get; set; }
+    public User? User { get; set; }
+    public required string CompanyName { get; set; }
+    public string? Website { get; set; }
+    public string? Industry { get; set; }
+    public string? Description { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}

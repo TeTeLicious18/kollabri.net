@@ -4,13 +4,13 @@ Kollabri is a marketplace for brand partnerships. Brands can discover content cr
 
 ## Project status
 
-The site is static HTML, CSS, and vanilla JS: a public landing page (`index.html`), a creator profile page (`creators.html`), and a brand-facing creator discovery page (`discover.html`). The application backend and PostgreSQL schema are not implemented yet, so profile data, the creator catalogue, and social platform connections are not persisted or synced yet — `discover.html` renders a hardcoded sample catalogue in `js/discover.js` until the API and database exist.
+The frontend is static HTML, CSS, and vanilla JS: a public landing page (`index.html`), a creator profile page (`creators.html`), brand- and creator-facing discovery pages (`discover.html`, `discover-brands.html`), and a login/sign-up page (`login.html`). The backend is an ASP.NET Core API (`backend/Kollabri.Api`) backed by a real PostgreSQL database — see "Backend" below.
 
 ## First milestone
 
-- Design a PostgreSQL schema for brands and creator profiles.
+- ~~Design a PostgreSQL schema for brands and creator profiles.~~ Done — see "Backend" (closes issue #1; the schema will keep evolving as features need it).
 - Use the public landing page and creator profile page to introduce the platform to both audiences.
-- Agree on the API contract before connecting the frontend to the database.
+- ~~Agree on the API contract before connecting the frontend to the database.~~ Done for auth, creators, and brands — see "Backend".
 - Integrate real reach data from Instagram, YouTube, and TikTok (tracked separately; see "Known gaps" below).
 
 The planned hosting environment is an Azure Windows Server VM running IIS, with `kollabri.me` as the domain. Keep PostgreSQL private; only the application should connect to it.
@@ -37,21 +37,41 @@ Never commit credentials or `.env` files. When the app needs environment variabl
 - **Font:** [Inter](https://rsms.me/inter/) (`fonts/inter-variable.woff2`), SIL Open Font License 1.1. Self-hosted so visitor requests never leave our server, unlike linking to a Google Fonts CDN.
 - **Platform icons:** [Simple Icons](https://simpleicons.org/) (`img/icons/*.svg`), CC0 1.0 (public domain). These are community-made glyphs that reference Instagram, YouTube, and TikTok; they are not the platforms' official trademarked logo files. Do not substitute official brand assets downloaded from each platform's press/brand page without first checking its current brand guidelines.
 
+## Backend
+
+The API (`backend/Kollabri.Api`) is an ASP.NET Core 8 minimal API using EF Core + Npgsql. It's hosted under IIS as a sub-application at `/api` (its own app pool, "No Managed Code", via the ASP.NET Core Module). Routes in the code omit the `/api` prefix (e.g. `/auth/login`, `/creators`) because IIS strips it before forwarding; the browser still calls the full `/api/...` path.
+
+**Endpoints:** `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `GET /api/creators`, `GET /api/brands`, `GET /api/health`. Auth uses an httpOnly session cookie (not a JWT in local storage). Passwords are hashed with `Microsoft.AspNetCore.Identity.PasswordHasher`, never stored or logged in plain text.
+
+**Database:** Azure Database for PostgreSQL Flexible Server, named `kollabri-dev-pg`, in **North Europe** (Sweden Central had no Burstable-tier capacity at creation time for any SKU). It uses **private access only** (VNet-integrated, no public endpoint) in its own VNet (`vnet-northeurope-pg`), peered to the web VM's VNet (`vnet-swedencentral-2`) so the VM can reach it privately across regions. The private DNS zone (`kollabripg.private.postgres.database.azure.com`) is linked to **both** VNets — peering alone does not share DNS resolution, so a zone must be linked to every VNet that needs to resolve the server's name.
+
+The schema (`Users`, `Brands`, `Creators`) is created automatically via EF Core's `EnsureCreated()` on app startup — there are no migration files yet (no local .NET SDK was available to scaffold them). Switch to proper EF Core migrations before the schema needs to change in place on data that must be preserved.
+
+**Secrets:** the connection string (admin credentials included) is set only as an environment variable (`ConnectionStrings__KollabriDb`) on the `KollabriApiPool` IIS application pool — never in this repo. To rotate or retrieve the database admin password, use **Reset password** on the `kollabri-dev-pg` resource in the Azure Portal, then update the app pool's environment variable and restart the pool.
+
+### Local development
+
+There's no local PostgreSQL or `.env` workflow yet since the database is private (VNet-only) and the API currently only runs where it was published (the IIS VM). To change the API, edit `backend/Kollabri.Api`, then rebuild and republish on the VM (the VM has the .NET 8 SDK and ASP.NET Core Hosting Bundle installed). Stop the `KollabriApiPool` app pool before `dotnet publish` (it locks the running DLL), then start it again.
+
 ## Known gaps
 
-- **Social platform connections are not live.** The "Connect" buttons on `creators.html` only show a status message; they do not call Instagram, YouTube, or TikTok. Real reach data requires registering an app with each platform, getting it approved (Meta App Review, Google OAuth verification, TikTok developer approval), choosing a backend stack to hold the OAuth flow, and storing tokens server-side (likely in PostgreSQL, never in the repo or client-side). Agree on scope and request/response shapes in an issue before starting this work (tracked in issue #4).
-- **The creator profile form does not persist data.** "Preview my profile" only renders a local summary in the browser, including the uploaded profile photo; nothing is uploaded or submitted anywhere yet.
-- **The creator discovery catalogue is hardcoded.** `discover.html`'s niche and audience-size filters run against a fixed sample list in `js/discover.js`. It does not read real creator profiles yet — that needs the PostgreSQL schema and an API so profiles saved on `creators.html` actually appear here.
+- **Social platform connections are not live.** The "Connect" buttons on `creators.html` only show a status message; they do not call Instagram, YouTube, or TikTok. Real reach data requires registering an app with each platform, getting it approved (Meta App Review, Google OAuth verification, TikTok developer approval), and storing tokens server-side (in PostgreSQL, never in the repo or client-side). Agree on scope and request/response shapes in an issue before starting this work (tracked in issue #4).
+- **`creators.html`'s detailed profile form isn't wired to the account yet.** Logging in or signing up creates a bare `Users`/`Creators`/`Brands` row (email, password, display name only). The niches, age groups, platform handles, promotion interests, and photo entered on `creators.html` still only render a local "Preview my profile" summary; they are not saved to the signed-in user's row yet, so they don't appear on `discover.html` either. Wiring this up needs the page to check `/api/auth/me`, then `POST`/`PUT` the form fields, plus a decision on where uploaded photos are stored (e.g., Azure Blob Storage) before persisting an image URL.
+- **No cache-busting for static assets.** IIS/browsers can cache `css/style.css` and the `js/*.js` files, so a repeat visitor may not see a deployed update until the cache expires or they hard-refresh. New visitors always get the latest files. Consider versioned filenames or query strings if this becomes a problem.
+- **HTTPS and `kollabri.me` are still pending.** The site is only served over `http://135.225.128.10/` for now (see "Deploy the site to IIS").
 
 ## Progress log
 
 - **Public landing page** (`index.html`, `css/style.css`) — static, framework-free, responsive page explaining Kollabri to brands and creators. Addresses issue #2. No auth or database access. Verified at desktop and mobile widths.
   - Hosted at `http://135.225.128.10/` pending DNS cutover to `kollabri.me`.
   - Future pages/components should reuse the existing design tokens and layout patterns in `css/style.css` (colors, spacing, container width, button/card styles) to keep the site visually consistent as new sections are added.
-- **Discover creators page** (`discover.html`, `js/discover.js`, plus additions to `css/style.css`) — brand-facing page linked from the "Discover creators by niche and audience" item on the landing page and the main nav. Two single-select filter groups (Niche, Audience size) built from the existing `.chip`/`.chip-group` styles filter a grid of creator cards (`.creator-card`) shown below. Creator data is a hardcoded sample array in `js/discover.js` (see "Known gaps") since there's no backend yet. Verified at desktop and mobile widths; matches the dark-purple theme and Inter font from the shared design language below.
+- **Discover creators page** (`discover.html`, `js/discover.js`, plus additions to `css/style.css`) — brand-facing page linked from the "Discover creators by niche and audience" item on the landing page and the main nav. A niche filter and an audience-age-group filter (built from the existing `.chip`/`.chip-group` styles) filter a grid of creator cards (`.creator-card`) shown below. Originally shipped with hardcoded sample data; now fetches `GET /api/creators` (see "Backend"). Verified at desktop and mobile widths; matches the dark-purple theme and Inter font from the shared design language below.
+- **Backend, login/sign-up, and live discovery** (`backend/Kollabri.Api`, `login.html`, `js/auth.js`, `discover-brands.html`, `js/discover-brands.js`) — real PostgreSQL-backed register/login/logout/me, and both discovery pages now read live data instead of samples. See "Backend" for the architecture and "Known gaps" for what's intentionally not wired up yet.
 
 ## Deploy the site to IIS
 
-There is no build step. Publish `index.html`, `creators.html`, `discover.html`, `css/style.css`, `js/site.js`, `js/creators.js`, `js/discover.js`, `fonts/inter-variable.woff2`, and `img/icons/*.svg` from the same `main` revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
+There is no build step for the frontend. Publish `index.html`, `creators.html`, `discover.html`, `discover-brands.html`, `login.html`, `css/style.css`, `js/*.js`, `fonts/inter-variable.woff2`, and `img/icons/*.svg` from the same `main` revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
 
-Make sure IIS has Static Content enabled (including a MIME type for `.woff2`) and serves `index.html` as a default document. Verify `/`, `/creators.html`, `/discover.html`, `/css/style.css`, `/js/site.js`, `/js/creators.js`, `/js/discover.js`, and `/fonts/inter-variable.woff2` return HTTP 200. The domain's DNS must point to the VM's static public IP, and IIS needs a valid HTTPS binding for `kollabri.me` before using the domain over HTTPS.
+Make sure IIS has Static Content enabled (including a MIME type for `.woff2`) and serves `index.html` as a default document. Verify `/`, `/creators.html`, `/discover.html`, `/discover-brands.html`, `/login.html`, `/css/style.css`, and `/fonts/inter-variable.woff2` return HTTP 200. The domain's DNS must point to the VM's static public IP, and IIS needs a valid HTTPS binding for `kollabri.me` before using the domain over HTTPS.
+
+For the API, the VM needs the **.NET 8 SDK** and the **ASP.NET Core 8.0 Hosting Bundle** installed (the hosting bundle registers the ASP.NET Core Module with IIS; a plain IIS install doesn't have it). Publish `backend/Kollabri.Api` with `dotnet publish -c Release -o <folder>` and point the `/api` IIS Application (its own app pool, "No Managed Code") at that folder. Verify `/api/health` returns `{"status":"ok"}`.

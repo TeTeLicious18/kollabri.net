@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kollabri — Log In or Sign Up</title>
+  <meta name="description" content="Log in to your Kollabri account or sign up as a brand or creator.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container nav">
+      <a class="logo" href="index.html#top">Kollabri</a>
+      <ul class="nav-links">
+        <li><a href="index.html#top">Home</a></li>
+        <li><a href="discover.html">Discover creators</a></li>
+        <li><a href="discover-brands.html">Discover brands</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero container reveal">
+      <h1>Log in or create your account</h1>
+      <p class="subtitle">One account works for both brands and creators on Kollabri.</p>
+    </section>
+
+    <section class="form-section container reveal">
+      <div class="chip-group" data-chip-group="auth-tab" role="tablist">
+        <button type="button" class="chip is-active" data-tab="login" aria-pressed="true">Log in</button>
+        <button type="button" class="chip" data-tab="register" aria-pressed="false">Sign up</button>
+      </div>
+
+      <div id="feedback" class="section-hint" role="status"></div>
+
+      <form id="login-form" class="field-grid">
+        <div class="field field-wide">
+          <label for="login-email">Email</label>
+          <input type="text" id="login-email" autocomplete="email" required>
+        </div>
+        <div class="field field-wide">
+          <label for="login-password">Password</label>
+          <input type="text" id="login-password" autocomplete="current-password" required>
+        </div>
+        <div class="field field-wide">
+          <button type="submit" class="btn btn-primary">Log in</button>
+        </div>
+      </form>
+
+      <form id="register-form" class="field-grid" hidden>
+        <div class="field field-wide">
+          <label>I'm a</label>
+          <div class="chip-group" data-chip-group="register-role">
+            <button type="button" class="chip is-active" data-role="creator" aria-pressed="true">Creator</button>
+            <button type="button" class="chip" data-role="brand" aria-pressed="false">Brand</button>
+          </div>
+        </div>
+        <div class="field field-wide">
+          <label for="register-name" id="register-name-label">Name or creator handle</label>
+          <input type="text" id="register-name">
+        </div>
+        <div class="field field-wide">
+          <label for="register-email">Email</label>
+          <input type="text" id="register-email" autocomplete="email" required>
+        </div>
+        <div class="field field-wide">
+          <label for="register-password">Password</label>
+          <input type="text" id="register-password" autocomplete="new-password" required>
+          <p class="field-hint">At least 8 characters.</p>
+        </div>
+        <div class="field field-wide">
+          <button type="submit" class="btn btn-primary">Create account</button>
+        </div>
+      </form>
+
+      <div id="signed-in-panel" class="preview-card" hidden>
+        <h3 id="signed-in-email">—</h3>
+        <p id="signed-in-role" class="preview-label"></p>
+        <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Log out</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; 2026 Kollabri. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+using System.Security.Claims;
+using Kollabri.Api.Data;
+using Kollabri.Api.Models;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var connectionString = builder.Configuration.GetConnectionString("KollabriDb")
+    ?? throw new InvalidOperationException(
+        "Missing ConnectionStrings:KollabriDb. Set it via the ConnectionStrings__KollabriDb environment " +
+        "variable on the IIS application pool; never commit it to source control.");
+
+builder.Services.AddDbContext<KollabriDbContext>(options => options.UseNpgsql(connectionString));
+
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "kollabri.auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        options.ExpireTimeSpan = TimeSpan.FromDays(14);
+        options.SlidingExpiration = true;
+        options.Events.OnRedirectToLogin = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        };
+    });
+builder.Services.AddAuthorization();
+
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+
+// Same-origin in production (API is served under /api on the same site as the static frontend).
+// This policy only matters when testing the static pages from a local dev server against the live API.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("LocalDev", policy => policy
+        .WithOrigins("http://localhost:8787", "http://localhost:8799", "http://127.0.0.1:8787", "http://127.0.0.1:8799")
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials());
+});
+
+var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<KollabriDbContext>();
+    // No migration files yet (no local .NET SDK to scaffold them); EnsureCreated bootstraps the schema
+    // directly from the model. Switch to EF Core migrations before the schema needs to evolve in place.
+    db.Database.EnsureCreated();
+}
+
+app.UseCors("LocalDev");
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Paths here are relative to this app's IIS mount point (/api); IIS/ANCM strips
+// the "/api" prefix before forwarding, so browsers call "/api/..." but routes below omit it.
+var auth = app.MapGroup("/auth");
+
+auth.MapPost("/register", async (RegisterRequest request, KollabriDbContext db, IPasswordHasher<User> hasher, HttpContext http) =>
+{
+    if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password) || request.Password.Length < 8)
+        return Results.BadRequest(new { error = "Email and a password of at least 8 characters are required." });
+
+    if (request.Role != "brand" && request.Role != "creator")
+        return Results.BadRequest(new { error = "Role must be 'brand' or 'creator'." });
+
+    var email = request.Email.Trim().ToLowerInvariant();
+    if (await db.Users.AnyAsync(u => u.Email == email))
+        return Results.Conflict(new { error = "An account with this email already exists." });
+
+    var displayName = string.IsNullOrWhiteSpace(request.DisplayName)
+        ? (request.Role == "brand" ? "Unnamed brand" : "Unnamed creator")
+        : request.DisplayName.Trim();
+
+    var user = new User { Email = email, Role = request.Role };
+    user.PasswordHash = hasher.HashPassword(user, request.Password);
+    db.Users.Add(user);
+
+    if (request.Role == "brand")
+        db.Brands.Add(new Brand { User = user, CompanyName = displayName });
+    else
+        db.Creators.Add(new Creator { User = user, DisplayName = displayName });
+
+    await db.SaveChangesAsync();
+    await SignInAsync(http, user);
+    return Results.Ok(new { id = user.Id, email = user.Email, role = user.Role });
+});
+
+auth.MapPost("/login", async (LoginRequest request, KollabriDbContext db, IPasswordHasher<User> hasher, HttpContext http) =>
+{
+    var email = (request.Email ?? string.Empty).Trim().ToLowerInvariant();
+    var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
+    if (user is null)
+        return Results.Json(new { error = "Invalid email or password." }, statusCode: StatusCodes.Status401Unauthorized);
+
+    var result = hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password ?? string.Empty);
+    if (result == PasswordVerificationResult.Failed)
+        return Results.Json(new { error = "Invalid email or password." }, statusCode: StatusCodes.Status401Unauthorized);
+
+    await SignInAsync(http, user);
+    return Results.Ok(new { id = user.Id, email = user.Email, role = user.Role });
+});
+
+auth.MapPost("/logout", async (HttpContext http) =>
+{
+    await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    return Results.Ok();
+});
+
+auth.MapGet("/me", (HttpContext http) => Results.Ok(new
+{
+    id = http.User.FindFirstValue(ClaimTypes.NameIdentifier),
+    email = http.User.FindFirstValue(ClaimTypes.Email),
+    role = http.User.FindFirstValue(ClaimTypes.Role)
+})).RequireAuthorization();
+
+app.MapGet("/creators", async (KollabriDbContext db) => Results.Ok(await db.Creators
+    .OrderByDescending(c => c.CreatedAt)
+    .Select(c => new
+    {
+        c.Id,
+        c.DisplayName,
+        c.Bio,
+        c.InstagramHandle,
+        c.YouTubeHandle,
+        c.TikTokHandle,
+        c.AgeGroups,
+        c.Niches,
+        c.PromoteCategories
+    })
+    .ToListAsync()));
+
+app.MapGet("/brands", async (KollabriDbContext db) => Results.Ok(await db.Brands
+    .OrderByDescending(b => b.CreatedAt)
+    .Select(b => new { b.Id, b.CompanyName, b.Industry, b.Description, b.Website })
+    .ToListAsync()));
+
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+
+app.Run();
+
+static async Task SignInAsync(HttpContext http, User user)
+{
+    List<Claim> claims =
+    [
+        new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+        new(ClaimTypes.Email, user.Email),
+        new(ClaimTypes.Role, user.Role)
+    ];
+    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+    await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+}
+
+record RegisterRequest(string Email, string Password, string Role, string? DisplayName);
+record LoginRequest(string Email, string Password);
