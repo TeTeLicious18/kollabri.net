@@ -77,7 +77,7 @@ Visitors and creators land on active campaigns; brands land on creator rates. Th
 
 The top navigation keeps **Marketplace**, **My campaigns** (brands only), and **Messages** (both signed-in roles) visible. Use **Menu** for profile, account, and other page links. **My campaigns** is the private workspace for the signed-in brand's briefs. Switch to **Closed campaigns** to see closed briefs. If the session has expired, log in to return to My campaigns; it never switches to public listings automatically.
 
-The **Messages** badge and each conversation's badge count unread messages from the other member, not offers or the member's own replies. The badge updates while the page is visible and clears for a conversation after the member reaches the latest messages.
+The red **Messages** badge and each conversation's badge count unread messages from the other member, not offers or the member's own replies. They are hidden at zero and show `99+` above 99. The badge updates while the page is visible and clears for a conversation after the member reaches the latest messages.
 
 On a brand brief, **Apply** opens a form prefilled with the listed total and spot count. Keep them or propose your own terms and add an optional note. Submitting opens [Messages](messages.html) so both parties can chat and counter before accepting. If you've already applied, **View application** reopens the same conversation without sending another offer. On a creator rate, **Start chat** sends the listed terms as before.
 
@@ -109,6 +109,8 @@ Sample campaign details cannot accept applications; they link to the live board 
 
 In [My campaigns](my-campaigns.html), pick a campaign. **Offers** opens first and starts with those that need review. Each card shows the terms, creator profile details, audience ages and niches, and the available followers and 30-day reach by platform. Choose **Review offer** to open the same conversation in Messages, where fees, acceptance, and signing still work as before. **Performance** keeps the existing report and 30-day graphs for accepted collaborations. Post views are not unique reach.
 
+Creators can save Instagram and TikTok profile links or YouTube channel links in **Your platforms**, or enter handles directly. The editor and campaign offers link to the public profile. Video links and shortened redirects are not profile links. Saving a link does not verify ownership or authorize data access.
+
 Creators can add optional audience numbers in **Audience numbers** on their profile. Numbers are dated and marked as self-reported. Missing figures are not zero, and platform reach is not added together. Only the creator and the owners of brand campaigns they have made an offer to can see the numbers, including before acceptance. Discover and the public creators API do not expose them.
 
 The **Campaign performance trend** chart overlays any chosen set of collaborators for one metric at a time. Use the last 30 calendar days (UTC) to compare the same dates, or the first 30 days after each post to align by post age (Day 1 is the publication date). A day's value is the sum of changes for same-creator posts with readings on that day and the preceding day. Use the slider below the chart to select a day and see how many posts contributed; hovering or clicking the plot does not change the selection. Unmatched days remain gaps. Negative differences can occur when a platform corrects previously reported cumulative counts. Click trends use only posts with reported click counts on both days.
@@ -135,9 +137,11 @@ Run the test command in a second terminal with Node.js 20.11+; it creates synthe
 
 Run `node --test backend\tests\dashboard-trend.test.mjs` to check daily trend calculation without a database.
 
+Run `node --test backend\tests\creator-channel-links.test.mjs` to check profile link parsing without a database.
+
 ## Known gaps
 
-- **Social platform connections are not live.** The "Connect" buttons on `creators.html` only show a status message; they do not call Instagram, YouTube, or TikTok. Real reach data requires registering an app with each platform, getting it approved (Meta App Review, Google OAuth verification, TikTok developer approval), and storing tokens server-side (in PostgreSQL, never in the repo or client-side). Agree on scope and request/response shapes in [issue #1](https://github.com/TeTeLicious18/kollabri.net/issues/1) before starting this work.
+- **Social platform sync is not live.** Handles and links are references, not authorized connections. Real import requires app registration and the relevant permissions, a server-side OAuth flow, and protected token storage. [Instagram Insights](https://developers.facebook.com/documentation/instagram-platform/insights) can return reach for authorized professional accounts. [YouTube Analytics](https://developers.google.com/youtube/analytics/channel_reports) and [TikTok Display API](https://developers.tiktok.com/doc/tiktok-api-v2-get-user-info) have different metrics; do not show views as unique reach. Agree on scope and request/response shapes in [issue #1](https://github.com/TeTeLicious18/kollabri.net/issues/1) before starting this work.
 - **Static asset caching.** The shared navigation and Marketplace assets use versioned URLs. Update their version query strings when publishing changes to those assets. Unversioned assets may remain cached until the cache expires or the visitor hard-refreshes.
 - **HTTP does not redirect to HTTPS yet.** Use [the HTTPS address](https://kollabri.net/), especially when signing in.
 - **Signed-in sessions don't survive an app pool restart.** ASP.NET Core's Data Protection keys (used to protect the auth cookie) are only kept in memory/on-disk per app pool instance; every `KollabriApiPool` restart (including API deployments) invalidates all existing session cookies and signs everyone out. Fix by persisting the Data Protection keys (e.g. to a file path outside the app folder, or a blob container) and registering them explicitly in `Program.cs`.

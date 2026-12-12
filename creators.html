@@ -6,7 +6,7 @@
   <title>Kollabri — Create Your Creator Profile</title>
   <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Build your Kollabri creator profile: link your social platforms, show your audience, and tell brands what you'd love to promote.">
-  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <link rel="stylesheet" href="css/style.css?v=message-unread-1">
   <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
@@ -194,8 +194,8 @@
     <section id="platforms" class="form-section container reveal">
       <h2>Your platforms</h2>
       <p class="section-hint">
-        Add your handles below. Live follower and reach sync isn't available yet —
-        it needs Kollabri's backend integration with each platform, which is still in progress.
+        Paste an Instagram, YouTube, or TikTok profile link or enter your handle. A saved link does not
+        connect your account. Until automatic sync is available, you can report your <a href="#reach">audience numbers</a>.
       </p>
       <div class="platform-grid">
         <div class="platform-card">
@@ -206,12 +206,12 @@
             Instagram
           </div>
           <div class="field">
-            <label for="instagram-handle">Handle</label>
-            <input type="text" id="instagram-handle" placeholder="@yourhandle">
+            <label for="instagram-handle">Handle or profile link</label>
+            <input type="text" id="instagram-handle" data-profile-platform="instagram" placeholder="@yourhandle"
+              autocapitalize="none" spellcheck="false" aria-describedby="instagram-link-help">
           </div>
-          <span class="status-badge pending">Not connected</span>
-          <button type="button" class="btn btn-secondary btn-sm" data-connect>Connect Instagram</button>
-          <p class="connect-feedback"></p>
+          <a class="btn btn-secondary btn-sm" data-profile-link target="_blank" rel="noopener noreferrer" hidden>Open Instagram profile</a>
+          <p class="connect-feedback" id="instagram-link-help"></p>
         </div>
         <div class="platform-card">
           <div class="platform-name">
@@ -221,12 +221,12 @@
             YouTube
           </div>
           <div class="field">
-            <label for="youtube-handle">Channel</label>
-            <input type="text" id="youtube-handle" placeholder="@yourchannel">
+            <label for="youtube-handle">Handle or channel link</label>
+            <input type="text" id="youtube-handle" data-profile-platform="youtube" placeholder="@yourchannel"
+              autocapitalize="none" spellcheck="false" aria-describedby="youtube-link-help">
           </div>
-          <span class="status-badge pending">Not connected</span>
-          <button type="button" class="btn btn-secondary btn-sm" data-connect>Connect YouTube</button>
-          <p class="connect-feedback"></p>
+          <a class="btn btn-secondary btn-sm" data-profile-link target="_blank" rel="noopener noreferrer" hidden>Open YouTube channel</a>
+          <p class="connect-feedback" id="youtube-link-help"></p>
         </div>
         <div class="platform-card">
           <div class="platform-name">
@@ -236,12 +236,12 @@
             TikTok
           </div>
           <div class="field">
-            <label for="tiktok-handle">Handle</label>
-            <input type="text" id="tiktok-handle" placeholder="@yourhandle">
+            <label for="tiktok-handle">Handle or profile link</label>
+            <input type="text" id="tiktok-handle" data-profile-platform="tiktok" placeholder="@yourhandle"
+              autocapitalize="none" spellcheck="false" aria-describedby="tiktok-link-help">
           </div>
-          <span class="status-badge pending">Not connected</span>
-          <button type="button" class="btn btn-secondary btn-sm" data-connect>Connect TikTok</button>
-          <p class="connect-feedback"></p>
+          <a class="btn btn-secondary btn-sm" data-profile-link target="_blank" rel="noopener noreferrer" hidden>Open TikTok profile</a>
+          <p class="connect-feedback" id="tiktok-link-help"></p>
         </div>
         <div class="platform-card">
           <div class="platform-name">
@@ -264,7 +264,7 @@
     <section id="reach" class="form-section container reveal">
       <h2>Audience numbers</h2>
       <p class="section-hint">Optional. Use the counts from your platform's analytics. Only brands you send an offer to see these numbers. They are dated and marked as self-reported. Leave unknown figures blank.</p>
-      <p class="field-hint" id="creator-platform-count">0 / 4 platform handles added</p>
+      <p class="field-hint" id="creator-platform-count">0 / 4 platform profiles added</p>
       <div class="platform-grid" id="creator-audience-fields"></div>
       <template id="creator-audience-template">
         <fieldset class="platform-card">
@@ -468,6 +468,7 @@
   </footer>
 
   <script src="js/site.js?v=campaign-applications-1"></script>
-  <script src="js/creators.js?v=campaign-workspace-1"></script>
+  <script src="js/creator-channel-links.js?v=profile-links-1"></script>
+  <script src="js/creators.js?v=profile-links-1"></script>
 </body>
 </html>

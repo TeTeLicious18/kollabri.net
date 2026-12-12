@@ -165,8 +165,18 @@
         channel.reach30d == null ? "30-day reach not reported" : number.format(channel.reach30d) + " reached in 30 days"
       ];
       const item = element("li");
-      item.append(element("strong", "", platform + " " + channel.handle),
-        element("div", "", counts.join(" \u00b7 ")));
+      const title = element("strong");
+      const reference = window.CreatorChannelLinks.parse(channel.platform, channel.handle);
+      if (reference) {
+        const link = element("a", "", platform + " " + reference.label);
+        link.href = reference.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        title.append(link);
+      } else {
+        title.textContent = platform + " " + channel.handle;
+      }
+      item.append(title, element("div", "", counts.join(" \u00b7 ")));
       if (channel.reportedOn) item.append(element("div", "field-hint", "Reported " + calendarDate(channel.reportedOn)));
       channels.append(item);
     });

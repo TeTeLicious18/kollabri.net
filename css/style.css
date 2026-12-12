@@ -3523,6 +3523,12 @@ textarea {
   color: #ffffff;
 }
 
+.nav-links .folder-badge,
+#negotiations-list .folder-badge {
+  background: #b91c1c;
+  color: #fff;
+}
+
 .folder-badge-muted {
   background: rgba(167, 155, 207, 0.16);
   color: var(--color-muted);

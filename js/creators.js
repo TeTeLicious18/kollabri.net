@@ -4,6 +4,8 @@
   var API_BASE = "/api";
   var TRACKABLE_SECTIONS = 5; // about, platforms, age-groups, niches, promote
   var RING_CIRCUMFERENCE = 175.93; // 2 * PI * r(28), matches the SVG in creators.html
+  var linkFields = { instagram: "instagramHandle", youtube: "youTubeHandle", tiktok: "tikTokHandle" };
+  var savedHandles = {};
 
   // Toggles a chip's selected state within its multi-select group.
   function setupChipGroups() {
@@ -20,8 +22,40 @@
     });
   }
 
-  // "Connect" only reports status today: real OAuth sync needs each platform's
-  // API approval and a backend, which don't exist yet (see repo issues).
+  function refreshProfileLink(input) {
+    var platform = input.dataset.profilePlatform;
+    var reference = window.CreatorChannelLinks.parse(platform, input.value);
+    var card = input.closest(".platform-card");
+    var link = card.querySelector("[data-profile-link]");
+    var invalid = !reference && Boolean(input.value.trim());
+    input.setAttribute("aria-invalid", String(invalid));
+    card.querySelector(".connect-feedback").textContent = invalid ? profileLinkError(platform) : "";
+    link.hidden = !reference;
+    if (reference) link.href = reference.url;
+    else link.removeAttribute("href");
+  }
+
+  function profileLinkError(platform) {
+    return "Enter your " + audiencePlatforms[platform] + " handle or a full " +
+      (platform === "youtube" ? "channel" : "profile") + " link, not a post or a short link.";
+  }
+
+  function normalizeProfileLinks(handles) {
+    Object.keys(linkFields).forEach(function (platform) {
+      var field = linkFields[platform];
+      var value = handles[field];
+      if (!value || value === savedHandles[field]) return;
+      var reference = window.CreatorChannelLinks.parse(platform, value);
+      if (!reference) {
+        document.getElementById(platform + "-handle").focus();
+        throw new Error(profileLinkError(platform));
+      }
+      var previous = window.CreatorChannelLinks.parse(platform, savedHandles[field]);
+      handles[field] = previous?.url === reference.url ? savedHandles[field] : reference.value;
+    });
+    return handles;
+  }
+
   function setupConnectButtons() {
     document.querySelectorAll("[data-connect]").forEach(function (button) {
       button.addEventListener("click", function () {
@@ -167,7 +201,7 @@
       var followers = row.followers.value === "" ? null : row.followers.valueAsNumber;
       var reach30d = row.reach.value === "" ? null : row.reach.valueAsNumber;
       if (followers === null && reach30d === null) return;
-      if (!row.handle.value.trim()) throw new Error("Add your " + audiencePlatforms[platform] + " handle before reporting audience numbers.");
+      if (!row.handle.value.trim()) throw new Error("Add your " + audiencePlatforms[platform] + " profile before reporting audience numbers.");
       metrics.push({ platform: platform, followers: followers, reach30d: reach30d });
     });
     return metrics;
@@ -184,17 +218,14 @@
   }
 
   // Recomputes how many of the 5 profile sections have any data, and
-  // updates the fixed progress ring plus the "Platforms connected" stat.
+  // updates the fixed progress ring plus the profile count.
   function updateProgress() {
     var name = document.getElementById("creator-name").value.trim();
     var bio = document.getElementById("creator-bio").value.trim();
     var handles = getHandleValues();
-    var platformsFilled = [
-      handles.instagramHandle,
-      handles.youTubeHandle,
-      handles.tikTokHandle,
-      handles.facebookHandle
-    ].filter(Boolean).length;
+    var platformsFilled = Object.keys(linkFields).filter(function (platform) {
+      return window.CreatorChannelLinks.parse(platform, handles[linkFields[platform]]);
+    }).length + Number(Boolean(handles.facebookHandle));
 
     var completed = 0;
     if (name && bio) completed += 1;
@@ -209,7 +240,7 @@
     if (fill) fill.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - percent / 100));
     if (label) label.textContent = percent + "%";
 
-    document.getElementById("creator-platform-count").textContent = platformsFilled + " / 4 platform handles added";
+    document.getElementById("creator-platform-count").textContent = platformsFilled + " / 4 platform profiles added";
   }
 
   function populateForm(profile) {
@@ -222,6 +253,8 @@
     if (fbInput) {
       fbInput.value = profile.facebookHandle || "";
     }
+    savedHandles = getHandleValues();
+    document.querySelectorAll("[data-profile-platform]").forEach(refreshProfileLink);
     if (profile.avatarUrl) {
       var preview = document.getElementById("avatar-preview");
       preview.innerHTML = "";
@@ -277,7 +310,10 @@
 
     ["creator-name", "creator-bio", "instagram-handle", "youtube-handle", "tiktok-handle", "facebook-handle"].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) el.addEventListener("input", updateProgress);
+      if (el) el.addEventListener("input", function () {
+        if (el.dataset.profilePlatform) refreshProfileLink(el);
+        updateProgress();
+      });
     });
   }
 
@@ -292,26 +328,22 @@
     saveBtn.addEventListener("click", async function () {
       var name = document.getElementById("creator-name").value.trim();
       var bio = document.getElementById("creator-bio").value.trim();
-      var handles = getHandleValues();
-      var payload = {
-        displayName: name,
-        bio: bio,
-        instagramHandle: handles.instagramHandle,
-        youTubeHandle: handles.youTubeHandle,
-        tikTokHandle: handles.tikTokHandle,
-        facebookHandle: handles.facebookHandle,
-        ageGroups: getSelectedChipLabels("age-groups"),
-        niches: getSelectedChipLabels("niches"),
-        promoteCategories: getSelectedChipLabels("promote")
-      };
-
-      if (audienceSupported) {
-        try {
-          payload.channelMetrics = collectAudience();
-        } catch (err) {
-          feedback.textContent = err.message;
-          return;
-        }
+      var handles;
+      var payload;
+      try {
+        handles = normalizeProfileLinks(getHandleValues());
+        payload = {
+          displayName: name,
+          bio: bio,
+          ...handles,
+          ageGroups: getSelectedChipLabels("age-groups"),
+          niches: getSelectedChipLabels("niches"),
+          promoteCategories: getSelectedChipLabels("promote")
+        };
+        if (audienceSupported) payload.channelMetrics = collectAudience();
+      } catch (err) {
+        feedback.textContent = err.message;
+        return;
       }
       feedback.textContent = "Saving...";
       saveBtn.disabled = true;
@@ -327,6 +359,7 @@
           throw new Error(failure?.error || "Could not save the profile (HTTP " + response.status + ").");
         }
         if (audienceSupported) populateAudience((await response.json()).channelMetrics, false);
+        savedHandles = handles;
         feedback.textContent = "Profile saved.";
 
         var avatarPreview = document.getElementById("avatar-preview");
