@@ -6,6 +6,26 @@
   // schema and backend API exist (see "Known gaps" in README).
   var STORAGE_KEY = "kollabri_demo_campaigns_v1";
   var APPLICATIONS_KEY = "kollabri_demo_applications_v1";
+  var WORKFLOW_KEY = "kollabri_demo_workflows_v1";
+  var DEMO_ID = "demo-coffee-shop-content";
+  var TYPES = {
+    content: "Content for the brand",
+    creator_post: "Creator publishes"
+  };
+  var RIGHTS = {
+    post_only: "Creator post only; no brand reuse",
+    organic: "Brand's organic channels only",
+    paid: "Brand's organic channels and paid ads"
+  };
+  var COLLABORATION_STAGES = {
+    in_progress: "Waiting for delivery",
+    review: "Waiting for brand approval",
+    changes: "Changes requested",
+    approved: "Approved"
+  };
+  var moneyFormat = new Intl.NumberFormat("en-RO", {
+    style: "currency", currency: "RON", minimumFractionDigits: 0
+  });
 
   var PLATFORM_ICONS = {
     instagram:
@@ -26,6 +46,22 @@
   };
 
   var DEFAULT_CAMPAIGNS = [
+    {
+      id: DEMO_ID,
+      type: "content",
+      title: "Two short videos for a coffee shop",
+      brandName: "Juniper Coffee (demo)",
+      contactEmail: "juniper@example.com",
+      summary: "Film a signature drink and a quick look around the café for our own channels.",
+      description: "Create two vertical clips of 15–30 seconds, with a warm, behind-the-scenes style. Deliver the edited files to the café; you don't need to post them on your account.",
+      deliverables: "Two edited vertical videos",
+      budget: "500–800 RON",
+      style: "Warm natural light, close-up shots, and simple edits",
+      shootLocation: "Bucharest · On-site",
+      requestedRights: "organic",
+      niches: ["Food & Cooking"],
+      platforms: ["instagram", "tiktok"]
+    },
     {
       id: "nordglow-winter-hydration",
       title: "Winter Barrier Skincare Routine",
@@ -108,29 +144,21 @@
     }
   ];
 
-  var memoryFallback = [];
-  var memoryApplications = {};
-
   function readStoredCampaigns() {
     try {
       var raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        return memoryFallback.slice();
+        return [];
       }
       var parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
     } catch (e) {
-      return memoryFallback.slice();
+      return [];
     }
   }
 
   function writeStoredCampaigns(list) {
-    memoryFallback = list.slice();
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    } catch (e) {
-      // Ignore storage quota / privacy-mode errors; memoryFallback keeps session working.
-    }
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
   }
 
   function slugify(text) {
@@ -155,10 +183,22 @@
     return null;
   }
 
+  function newId(prefix) {
+    return prefix + "-" + window.crypto.getRandomValues(new Uint32Array(2)).join("-");
+  }
+
+  function campaignType(campaign) {
+    return campaign.type === "content" ? "content" : "creator_post";
+  }
+
+  function campaignUrl(id, view) {
+    return "campaign.html?" + new URLSearchParams({ id: id, view: view || "creator" });
+  }
+
   function add(input) {
     var stored = readStoredCampaigns();
     var baseSlug = slugify((input.brandName || "") + "-" + (input.title || ""));
-    var id = baseSlug + "-" + Date.now().toString(36);
+    var id = newId(baseSlug);
     var campaign = {
       id: id,
       title: input.title,
@@ -171,9 +211,15 @@
       deliverables: input.deliverables || "To be agreed with selected creators",
       budget: input.budget || "Negotiable",
       deadline: input.deadline || "",
+      type: input.type,
+      style: input.style || "",
+      audienceLocation: input.audienceLocation || "",
+      shootLocation: input.shootLocation || "",
+      requestedRights: input.requestedRights,
+      repeatOf: input.repeatOf || "",
       niches: input.niches && input.niches.length ? input.niches : ["Lifestyle & Vlogging"],
-      audienceSizes: input.audienceSizes && input.audienceSizes.length ? input.audienceSizes : ["All sizes"],
-      platforms: input.platforms && input.platforms.length ? input.platforms : ["instagram"],
+      audienceSizes: input.audienceSizes || [],
+      platforms: input.platforms || [],
       isCustom: true
     };
     stored.unshift(campaign);
@@ -181,40 +227,153 @@
     return campaign;
   }
 
-  function readApplications() {
+  function getLegacyApplication(campaignId) {
     try {
-      var raw = window.localStorage.getItem(APPLICATIONS_KEY);
-      if (!raw) {
-        return memoryApplications;
-      }
-      var parsed = JSON.parse(raw);
-      return parsed && typeof parsed === "object" ? parsed : {};
+      var applications = JSON.parse(window.localStorage.getItem(APPLICATIONS_KEY));
+      return applications && Object.hasOwn(applications, campaignId) ? applications[campaignId] : null;
     } catch (e) {
-      return memoryApplications;
+      return null;
     }
   }
 
-  function saveApplication(campaignId, application) {
-    var all = readApplications();
-    all[campaignId] = {
-      creatorName: application.creatorName,
-      creatorEmail: application.creatorEmail,
-      portfolioUrl: application.portfolioUrl,
-      note: application.note,
-      submittedAt: new Date().toISOString()
+  function exampleOffers() {
+    return [
+      { id: "sample-mara", sample: true, creatorName: "Mara (sample)", creatorEmail: "mara@example.com", portfolioUrl: "https://example.com/mara", deliverables: "Two edited clips (20 seconds each)", price: 60000, days: 5, revisions: 1, rights: "organic", rightsDays: 30, note: "Warm close-ups of the drinks and a quick café tour." },
+      { id: "sample-vlad", sample: true, creatorName: "Vlad (sample)", creatorEmail: "vlad@example.com", portfolioUrl: "https://example.com/vlad", deliverables: "Two edited clips (30 seconds each) with subtitles", price: 75000, days: 7, revisions: 2, rights: "paid", rightsDays: 60, note: "A quick tasting and a behind-the-scenes barista clip." }
+    ];
+  }
+
+  function readWorkflows() {
+    var value = JSON.parse(window.localStorage.getItem(WORKFLOW_KEY));
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  }
+
+  function lookupWorkflow(all, campaignId) {
+    return Object.hasOwn(all, campaignId) ? all[campaignId] : {
+      offers: campaignId === DEMO_ID ? exampleOffers() : [],
+      collaboration: null
     };
-    memoryApplications = all;
-    try {
-      window.localStorage.setItem(APPLICATIONS_KEY, JSON.stringify(all));
-    } catch (e) {
-      // Ignore storage errors in restricted modes.
-    }
-    return all[campaignId];
   }
 
-  function getApplication(campaignId) {
-    var all = readApplications();
-    return all[campaignId] || null;
+  function getWorkflow(campaignId) {
+    return lookupWorkflow(readWorkflows(), campaignId);
+  }
+
+  function changeWorkflow(campaignId, change) {
+    var campaign = getById(campaignId);
+    if (!campaign) {
+      throw new Error("This campaign no longer exists.");
+    }
+    var all = readWorkflows();
+    var workflow = lookupWorkflow(all, campaignId);
+    change(workflow, campaign);
+    all[campaignId] = workflow;
+    window.localStorage.setItem(WORKFLOW_KEY, JSON.stringify(all));
+    return workflow;
+  }
+
+  function safeWebUrl(value) {
+    if (!/^https?:\/\//i.test(value || "")) return "";
+    try {
+      return new URL(value).href;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function isWholeNumber(value, min, max) {
+    return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
+  }
+
+  function submitOffer(campaignId, offer) {
+    return changeWorkflow(campaignId, function (workflow, campaign) {
+      if (workflow.collaboration) throw new Error("This brief already has an accepted offer.");
+      if (!offer.creatorName || !offer.creatorEmail || !safeWebUrl(offer.portfolioUrl) ||
+          !offer.note || !offer.deliverables || !isWholeNumber(offer.price, 1, 100000000) ||
+          !isWholeNumber(offer.days, 1, 365) || !isWholeNumber(offer.revisions, 0, 20) ||
+          !Object.hasOwn(RIGHTS, offer.rights) ||
+          (offer.rights !== "post_only" && !isWholeNumber(offer.rightsDays, 1, 3650)) ||
+          (campaignType(campaign) === "content" && offer.rights === "post_only") ||
+          (campaignType(campaign) === "creator_post" && !offer.audienceLocation)) {
+        throw new Error("Check your offer details, including the portfolio link, price and usage rights.");
+      }
+      var email = offer.creatorEmail.toLowerCase();
+      if (campaign.repeatOf) {
+        var prior = getWorkflow(campaign.repeatOf).collaboration;
+        if (!prior || prior.stage !== "approved" || prior.offer.creatorEmail.toLowerCase() !== email) {
+          throw new Error("This repeat brief is reserved for the creator from the previous collaboration.");
+        }
+      }
+      var index = workflow.offers.findIndex(function (item) {
+        return !item.sample && item.creatorEmail.toLowerCase() === email;
+      });
+      var record = Object.assign({}, offer, {
+        id: index >= 0 ? workflow.offers[index].id : newId("offer"),
+        creatorEmail: email,
+        submittedAt: new Date().toISOString()
+      });
+      if (index >= 0) workflow.offers[index] = record;
+      else workflow.offers.push(record);
+    });
+  }
+
+  function acceptOffer(campaignId, offerId) {
+    return changeWorkflow(campaignId, function (workflow, campaign) {
+      if (workflow.collaboration) throw new Error("An offer has already been accepted.");
+      var offer = workflow.offers.find(function (item) { return item.id === offerId; });
+      if (!offer) throw new Error("That offer is no longer available.");
+      var acceptedAt = new Date();
+      var deadline = new Date(acceptedAt);
+      deadline.setDate(deadline.getDate() + offer.days);
+      workflow.collaboration = {
+        offer: Object.assign({}, offer),
+        acceptedAt: acceptedAt.toISOString(),
+        deliveryDue: deadline.toISOString(),
+        shootDate: "",
+        shootLocation: campaign.shootLocation || "",
+        stage: "in_progress",
+        deliveryUrl: "",
+        changesRequested: 0,
+        reviewNote: ""
+      };
+    });
+  }
+
+  function updateCollaboration(campaignId, action, input) {
+    return changeWorkflow(campaignId, function (workflow) {
+      var collaboration = workflow.collaboration;
+      if (!collaboration) throw new Error("Accept an offer before updating the collaboration.");
+      if (action === "schedule" && collaboration.stage !== "approved") {
+        collaboration.shootDate = input.date;
+        collaboration.shootLocation = input.location;
+      } else if (action === "deliver" && (collaboration.stage === "in_progress" || collaboration.stage === "changes")) {
+        var url = safeWebUrl(input.url);
+        if (!url) throw new Error("Enter a valid http or https link for the delivery.");
+        collaboration.deliveryUrl = url;
+        collaboration.stage = "review";
+      } else if (action === "approve" && collaboration.stage === "review") {
+        collaboration.stage = "approved";
+        collaboration.reviewNote = "";
+      } else if (action === "changes" && collaboration.stage === "review" &&
+          collaboration.changesRequested < collaboration.offer.revisions && input.note) {
+        collaboration.stage = "changes";
+        collaboration.changesRequested++;
+        collaboration.reviewNote = input.note;
+      } else {
+        throw new Error("This action isn't available at the current stage.");
+      }
+    });
+  }
+
+  function formatPrice(bani) {
+    return moneyFormat.format(bani / 100);
+  }
+
+  function formatRights(offer) {
+    var label = RIGHTS[offer.rights];
+    if (offer.rights === "post_only") return label;
+    return label + " for " + offer.rightsDays + (offer.rightsDays === 1 ? " day" : " days") +
+      (offer.rights === "organic" ? "; paid ads not included" : "");
   }
 
   function escapeHtml(value) {
@@ -246,11 +405,24 @@
   window.KollabriCampaigns = {
     PLATFORM_ICONS: PLATFORM_ICONS,
     PLATFORM_LABELS: PLATFORM_LABELS,
+    DEMO_ID: DEMO_ID,
+    TYPES: TYPES,
+    RIGHTS: RIGHTS,
+    COLLABORATION_STAGES: COLLABORATION_STAGES,
+    WORKFLOW_KEY: WORKFLOW_KEY,
+    campaignType: campaignType,
+    campaignUrl: campaignUrl,
     getAll: getAll,
     getById: getById,
     add: add,
-    saveApplication: saveApplication,
-    getApplication: getApplication,
+    getLegacyApplication: getLegacyApplication,
+    getWorkflow: getWorkflow,
+    submitOffer: submitOffer,
+    acceptOffer: acceptOffer,
+    updateCollaboration: updateCollaboration,
+    formatPrice: formatPrice,
+    formatRights: formatRights,
+    safeWebUrl: safeWebUrl,
     escapeHtml: escapeHtml,
     renderPlatformBadges: renderPlatformBadges
   };

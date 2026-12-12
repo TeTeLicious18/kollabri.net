@@ -13,10 +13,10 @@
       <a class="logo" href="index.html#top">Kollabri</a>
       <ul class="nav-links">
         <li><a href="index.html#top">Home</a></li>
-        <li><a href="creators.html">My creator profile</a></li>
-        <li><a href="messages.html?role=creator">Messages</a></li>
-        <li><a href="#campaign-listings">Announcements</a></li>
-        <li><a href="creators.html#how-it-works">How it works</a></li>
+        <li><a id="campaigns-workspace-link" href="creators.html">My creator profile</a></li>
+        <li class="member-only" hidden><a id="campaigns-messages-link" href="messages.html?role=creator">Messages</a></li>
+        <li class="member-only" hidden><a href="#campaign-listings">Announcements</a></li>
+        <li><a id="campaigns-guide-link" href="creators.html#how-it-works">How it works</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
         <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
@@ -24,42 +24,84 @@
   </header>
 
   <main>
-    <section class="page-hero creator-hero container reveal">
-      <span class="showcase-eyebrow creator-theme">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Live Marketplace
-      </span>
-      <h1>Open <span class="showcase-accent-text creator-gradient">campaigns</span> from brands</h1>
-      <p class="subtitle">
-        Click any campaign announcement below to preview deliverables, target audience,
-        and compensation — or open the full campaign page to express interest.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#campaign-listings">Explore briefs</a>
-        <a class="btn btn-secondary" href="creators.html">Back to creator profile</a>
+    <section class="page-hero has-art creator-hero container reveal">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow creator-theme">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Campaign Marketplace
+        </span>
+        <h1 id="campaigns-heading">Browse <span class="showcase-accent-text creator-gradient">brand campaigns</span></h1>
+        <p class="subtitle" id="campaigns-intro">
+          Choose between making content for a brand and publishing on your own channels.
+          Open a brief to send an offer with clear pricing and terms.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary member-only" id="campaigns-primary-link" href="#campaign-listings" hidden>Explore briefs</a>
+          <a class="btn btn-secondary member-only" id="campaigns-role-link" href="campaigns.html?view=brand" hidden>Brand preview</a>
+          <a class="btn btn-primary guest-only" href="login.html">Log in to browse campaigns</a>
+        </div>
+      </div>
+      <figure class="hero-art" aria-hidden="true">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/campaigns-static.svg">
+          <img src="img/illustrations/campaigns.svg" alt="" width="520" height="420" decoding="async">
+        </picture>
+      </figure>
+    </section>
+
+    <section id="auth-required" class="form-section auth-prompt-card container reveal" hidden>
+      <div class="auth-prompt-layout">
+        <div class="auth-prompt-main">
+          <span class="showcase-eyebrow creator-theme">
+            <span class="showcase-dot" aria-hidden="true"></span>
+            Member Access
+          </span>
+          <h2>Sign in to <span class="showcase-accent-text creator-gradient">browse campaigns</span></h2>
+          <p class="section-hint">You need a Kollabri account to browse campaign briefs, compare offers, and manage your collaborations.</p>
+          <div class="section-cta-group">
+            <a class="btn btn-primary" href="login.html">Log in or sign up</a>
+            <a class="btn btn-secondary" href="login.html?tab=register">Create an account</a>
+          </div>
+        </div>
+        <div class="auth-prompt-visual" aria-hidden="true">
+          <div class="auth-orbit-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+        </div>
       </div>
     </section>
 
+    <div id="campaigns-content" hidden>
     <section id="campaign-filters" class="form-section container reveal">
-      <h2>Filter by platform</h2>
-      <p class="section-hint">Narrow announcements by platform, or keep all platforms visible.</p>
-      <div class="chip-group" data-campaign-filter="platform">
-        <button type="button" class="chip is-active" data-filter-value="all">All platforms</button>
-        <button type="button" class="chip" data-filter-value="instagram">Instagram</button>
-        <button type="button" class="chip" data-filter-value="youtube">YouTube</button>
-        <button type="button" class="chip" data-filter-value="tiktok">TikTok</button>
-        <button type="button" class="chip" data-filter-value="facebook">Facebook</button>
+      <h2>Find a brief</h2>
+      <p class="section-hint">Filter by campaign type and platform.</p>
+      <div class="chip-group" data-campaign-filter="type" role="group" aria-label="Campaign type">
+        <button type="button" class="chip is-active" aria-pressed="true" data-filter-value="all">All campaign types</button>
+        <button type="button" class="chip" aria-pressed="false" data-filter-value="content">Content for the brand</button>
+        <button type="button" class="chip" aria-pressed="false" data-filter-value="creator_post">Creator publishes</button>
+      </div>
+      <div class="chip-group workflow-platform-filters" data-campaign-filter="platform" role="group" aria-label="Platform">
+        <button type="button" class="chip is-active" aria-pressed="true" data-filter-value="all">All platforms</button>
+        <button type="button" class="chip" aria-pressed="false" data-filter-value="instagram">Instagram</button>
+        <button type="button" class="chip" aria-pressed="false" data-filter-value="youtube">YouTube</button>
+        <button type="button" class="chip" aria-pressed="false" data-filter-value="tiktok">TikTok</button>
+        <button type="button" class="chip" aria-pressed="false" data-filter-value="facebook">Facebook</button>
       </div>
     </section>
 
     <section id="campaign-listings" class="form-section container reveal">
-      <h2>Active announcements</h2>
-      <p class="section-hint" id="campaign-count">Loading campaigns…</p>
+      <h2 id="campaign-list-heading">Campaign announcements</h2>
+      <p class="section-hint" id="campaign-count" role="status">Loading campaigns…</p>
+      <p class="form-error" id="campaign-list-error" role="alert" hidden></p>
       <div class="campaign-list" id="campaign-list"></div>
       <p class="empty-state" id="campaign-empty" hidden>
-        No open campaigns match that platform filter right now.
+        No campaigns match the current filters.
       </p>
     </section>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -68,6 +110,7 @@
     </div>
   </footer>
 
+  <script src="js/bg.js"></script>
   <script src="js/site.js"></script>
   <script src="js/campaigns-data.js"></script>
   <script src="js/campaigns.js"></script>

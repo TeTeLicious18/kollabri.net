@@ -13,8 +13,8 @@
       <a class="logo" href="index.html#top">Kollabri</a>
       <ul class="nav-links">
         <li><a href="index.html#top">Home</a></li>
-        <li><a href="campaigns.html">Brand campaigns</a></li>
-        <li><a href="messages.html?role=creator">Messages</a></li>
+        <li class="member-only" hidden><a href="campaigns.html">Brand campaigns</a></li>
+        <li class="member-only" hidden><a href="messages.html?role=creator">Messages</a></li>
         <li><a href="discover-brands.html">Discover brands</a></li>
         <li><a href="#platforms">Platforms</a></li>
         <li><a href="#how-it-works">How it works</a></li>
@@ -25,21 +25,29 @@
   </header>
 
   <main>
-    <section class="page-hero creator-hero container reveal">
-      <span class="showcase-eyebrow creator-theme">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Creator Studio
-      </span>
-      <h1>Build your <span class="showcase-accent-text creator-gradient">creator profile</span></h1>
-      <p class="subtitle">
-        Tell brands who you are, link your platforms, and show the audience and
-        content that make you the right fit for their next campaign.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="campaigns.html">Browse open campaigns</a>
-        <a class="btn btn-secondary" href="messages.html?role=creator">Creator messages</a>
-        <a class="btn btn-secondary" href="#about">Complete my profile</a>
+    <section class="page-hero has-art creator-hero container reveal">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow creator-theme">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Creator Studio
+        </span>
+        <h1>Build your <span class="showcase-accent-text creator-gradient">creator profile</span></h1>
+        <p class="subtitle">
+          Tell brands who you are, link your platforms, and show the audience and
+          content that make you the right fit for their next campaign.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary member-only" href="campaigns.html" hidden>Browse open campaigns</a>
+          <a class="btn btn-secondary member-only" href="messages.html?role=creator" hidden>Creator messages</a>
+          <a class="btn btn-secondary" href="#about">Complete my profile</a>
+        </div>
       </div>
+      <figure class="hero-art" aria-hidden="true">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/creators-static.svg">
+          <img src="img/illustrations/creators.svg" alt="" width="520" height="420" decoding="async">
+        </picture>
+      </figure>
     </section>
 
     <section class="audience-section audience-showcase showcase-creators showcase-reverse container reveal reveal-repeat">
@@ -61,13 +69,14 @@
               <span class="showcase-pill">4 Social Platforms</span>
             </div>
             <div class="section-cta section-cta-group">
-              <a class="btn btn-primary" href="campaigns.html">View brand campaigns</a>
-              <a class="btn btn-secondary" href="messages.html?role=creator">Open messages</a>
+              <a class="btn btn-primary member-only" href="campaigns.html" hidden>View brand campaigns</a>
+              <a class="btn btn-secondary member-only" href="messages.html?role=creator" hidden>Open messages</a>
+              <a class="btn btn-primary guest-only" href="login.html">Log in to view campaigns &amp; messages</a>
             </div>
           </div>
 
           <ul class="showcase-cards feature-list-stagger">
-            <li>
+            <li class="member-only" hidden>
               <a class="showcase-action-card" href="campaigns.html">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -86,7 +95,7 @@
                 </span>
               </a>
             </li>
-            <li>
+            <li class="member-only" hidden>
               <a class="showcase-action-card" href="messages.html?role=creator">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -429,16 +438,16 @@
             </div>
             <h3>Apply &amp; collaborate in Messages</h3>
             <p>
-              Send your pitch note on the campaign page, accept direct invitations from brands in
-              your Creator Inbox, and coordinate deliverables in one place.
+              Send a structured offer with pricing, timing and usage rights. If the brand accepts,
+              open the collaboration sheet for filming, delivery and approval.
             </p>
-            <span class="how-card-meta">One-step pitch &amp; Creator Inbox</span>
+            <span class="how-card-meta">Comparable offers &amp; a shared collaboration sheet</span>
           </article>
         </div>
 
         <div class="how-personalized-cta">
-          <a class="btn btn-primary" href="campaigns.html">Browse open campaigns</a>
-          <a class="btn btn-secondary" href="messages.html?role=creator">Open Creator Inbox</a>
+          <a class="btn btn-primary member-only" href="campaigns.html" hidden>Browse open campaigns</a>
+          <a class="btn btn-secondary member-only" href="messages.html?role=creator" hidden>Open Creator Inbox</a>
           <a class="btn btn-secondary guest-only" href="login.html">Log in or sign up</a>
         </div>
       </div>
@@ -459,6 +468,7 @@
     </div>
   </footer>
 
+  <script src="js/bg.js"></script>
   <script src="js/site.js"></script>
   <script src="js/creators.js"></script>
 </body>

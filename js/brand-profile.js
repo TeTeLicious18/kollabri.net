@@ -64,7 +64,7 @@
     var hintEl = document.getElementById("br-campaigns-hint");
     var matching = campaignsStore
       ? campaignsStore.getAll().filter(function (c) {
-          return c.brandName.toLowerCase() === brand.name.toLowerCase();
+          return !c.repeatOf && c.brandName.toLowerCase() === brand.name.toLowerCase();
         })
       : [];
 

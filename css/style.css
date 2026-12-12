@@ -2914,6 +2914,208 @@ textarea {
   margin-top: 0.75rem;
 }
 
+.workflow-fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0 0 1.65rem;
+  border: 0;
+}
+
+.workflow-fieldset legend {
+  padding: 0;
+  margin-bottom: 0.75rem;
+  font-weight: 650;
+}
+
+.workflow-choice-grid,
+.workflow-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.workflow-option,
+.workflow-offer,
+.workflow-action,
+.workflow-toolbar {
+  background: linear-gradient(145deg, #20264a, var(--color-bg-alt));
+  border: 1px solid #414a77;
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.workflow-option,
+.workflow-toolbar,
+.workflow-offer-header {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.workflow-option {
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.workflow-option:hover,
+.workflow-option:focus-within,
+.workflow-option:has(input:checked),
+.workflow-offer.is-accepted {
+  border-color: #8b9eff;
+  background: linear-gradient(145deg, #242f5b, #251c44);
+}
+
+.workflow-option input {
+  accent-color: #8b9eff;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 1rem;
+  margin: 0.35rem 0 0;
+}
+
+.workflow-option small,
+.workflow-toolbar span {
+  display: block;
+  color: var(--color-muted);
+}
+
+.workflow-select {
+  min-width: 0;
+  max-width: 100%;
+  color-scheme: dark;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  padding: 0.8rem 0.95rem;
+}
+
+.workflow-select:focus-visible,
+.workflow-toolbar a:focus-visible,
+.workflow-actions :is(a, button):focus-visible,
+.workflow-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.workflow-notice,
+.workflow-feedback {
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-primary-soft);
+  overflow-wrap: anywhere;
+}
+
+.workflow-toolbar {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+.workflow-toolbar p,
+.workflow-toolbar .chip-group,
+.workflow-offer-header h3,
+.workflow-offer > h3,
+.workflow-action h3 {
+  margin: 0;
+}
+
+.workflow-toolbar span {
+  font-size: 0.85rem;
+}
+
+.workflow-type {
+  display: inline-flex;
+  border: 1px solid #414a77;
+  background: #232b50;
+  color: #dbe3ff;
+  font-size: 0.78rem;
+  font-weight: 650;
+  border-radius: 999px;
+  padding: 0.23rem 0.7rem;
+}
+
+.workflow-offer,
+.workflow-actions,
+.workflow-action,
+.workflow-facts,
+.workflow-revision {
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+}
+
+.workflow-actions:not(:empty),
+.workflow-platform-filters {
+  margin-top: 1rem;
+}
+
+.workflow-offer .btn,
+.workflow-actions .btn {
+  justify-self: start;
+}
+
+.workflow-offer-header {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 0.3rem;
+  overflow-wrap: anywhere;
+}
+
+.workflow-sheet-grid {
+  margin-top: 1rem;
+}
+
+.workflow-facts {
+  margin: 0;
+}
+
+.workflow-facts > div {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.55rem;
+}
+
+.workflow-facts dd {
+  margin: 0;
+  font-weight: 550;
+}
+
+.workflow-pitch {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.workflow-link {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  justify-self: start;
+}
+
+#collaboration-section,
+#campaign-listings {
+  scroll-margin-top: 8rem;
+}
+
+#campaign-detail :is(.spec-value, h1, .campaign-full-description),
+.campaign-item :is(.campaign-title, .campaign-teaser, .detail-value, .campaign-details-excerpt) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .workflow-choice-grid,
+  .workflow-sheet-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .campaign-list {
   display: grid;
   gap: 1rem;
@@ -3903,5 +4105,235 @@ textarea {
   .showcase-action-card {
     padding: 1rem;
     gap: 0.85rem;
+  }
+}
+
+/* ==========================================================================
+   Illustrated heroes and animated ambient background
+   Original SVG artwork lives in img/illustrations/ (authored for Kollabri, no
+   third-party imagery); the drifting partnership network is drawn by js/bg.js.
+   ========================================================================== */
+
+/* Aurora: four huge soft colour fields drifting slowly behind everything.
+   Only `transform` is animated, so it stays on the compositor. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -22vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42vmax 34vmax at 16% 20%, rgba(155, 92, 246, 0.2), transparent 70%),
+    radial-gradient(36vmax 30vmax at 84% 16%, rgba(91, 157, 255, 0.18), transparent 70%),
+    radial-gradient(44vmax 36vmax at 72% 84%, rgba(139, 158, 255, 0.13), transparent 70%),
+    radial-gradient(34vmax 30vmax at 10% 82%, rgba(124, 58, 237, 0.15), transparent 70%);
+  animation: auroraDrift 46s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes auroraDrift {
+  0% {
+    transform: translate3d(-2%, -1%, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, 2%, 0) rotate(5deg) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-1%, 3%, 0) rotate(-4deg) scale(1.1);
+  }
+}
+
+/* Partnership network canvas (injected by js/bg.js as the first child of <body>). */
+.bg-network {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Hero artwork */
+.hero-art {
+  position: relative;
+  margin: 0;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.hero-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Inner page heroes: copy on the left, artwork on the right */
+.page-hero.has-art {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  column-gap: clamp(1.5rem, 4vw, 3.5rem);
+  text-align: left;
+  padding-top: 3.25rem;
+  padding-bottom: 2.25rem;
+}
+
+.page-hero.has-art .hero-copy {
+  min-width: 0;
+}
+
+.page-hero.has-art h1,
+.page-hero.has-art .subtitle {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.page-hero.has-art .subtitle {
+  margin-bottom: 1.75rem;
+}
+
+.page-hero.has-art .hero-actions,
+.page-hero.has-art .messages-role-bar {
+  justify-content: flex-start;
+}
+
+.page-hero.has-art::before {
+  left: 74%;
+}
+
+.page-hero .hero-art {
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+}
+
+.page-hero.is-visible .hero-art {
+  animation: heroArtIn 1s cubic-bezier(0.16, 1, 0.3, 1) 0.18s forwards;
+}
+
+@keyframes heroArtIn {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Landing page: connection scene under the call-to-action buttons */
+.hero-banner {
+  position: relative;
+  max-width: 920px;
+  margin: 2.25rem auto 0;
+  pointer-events: none;
+}
+
+.hero-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero-animated-art {
+  opacity: 0;
+  transform: translateY(24px) scale(0.985);
+}
+
+.hero.is-visible .hero-animated-art {
+  animation: heroItemRise 1s cubic-bezier(0.16, 1, 0.3, 1) 0.72s forwards;
+}
+
+/* Campaign and profile hero cards: artwork beside the dynamic content */
+.profile-hero-card.has-art,
+.campaign-detail-hero.has-art {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
+  align-items: center;
+  column-gap: 2rem;
+}
+
+.campaign-detail-hero.has-art .hero-copy {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .page-hero.has-art {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.5rem;
+    text-align: center;
+  }
+
+  .page-hero.has-art h1,
+  .page-hero.has-art .subtitle {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .page-hero.has-art .hero-actions,
+  .page-hero.has-art .messages-role-bar {
+    justify-content: center;
+  }
+
+  .page-hero.has-art::before {
+    left: 50%;
+  }
+
+  .page-hero.has-art .hero-art {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .profile-hero-card.has-art,
+  .campaign-detail-hero.has-art {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1rem;
+  }
+
+  .profile-hero-card.has-art .hero-art,
+  .campaign-detail-hero.has-art .hero-art {
+    max-width: 280px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-hero.has-art .hero-art {
+    max-width: 320px;
+  }
+
+  .hero-banner {
+    aspect-ratio: 5 / 4;
+    margin-top: 1.5rem;
+    overflow: hidden;
+    border-radius: 22px;
+  }
+
+  .hero-banner img {
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+
+  .page-hero .hero-art,
+  .page-hero.is-visible .hero-art,
+  .hero-animated-art,
+  .hero.is-visible .hero-animated-art {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
+@media print {
+  .bg-network,
+  body::before {
+    display: none;
   }
 }

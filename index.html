@@ -37,6 +37,12 @@
         <a class="btn btn-primary" href="brands.html">I'm a Brand</a>
         <a class="btn btn-secondary" href="creators.html">I'm a Creator</a>
       </div>
+      <figure class="hero-banner hero-animated-art" aria-hidden="true">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/home-connect-static.svg">
+          <img src="img/illustrations/home-connect.svg" alt="" width="1000" height="300" decoding="async">
+        </picture>
+      </figure>
     </section>
 
     <section class="spotlight-section" aria-label="Featured creators and brands">
@@ -117,7 +123,7 @@
                 </span>
               </a>
             </li>
-            <li>
+            <li class="member-only" hidden>
               <a class="showcase-action-card" href="messages.html?role=brand">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -185,7 +191,7 @@
                 </span>
               </a>
             </li>
-            <li>
+            <li class="member-only" hidden>
               <a class="showcase-action-card" href="campaigns.html">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -204,7 +210,7 @@
                 </span>
               </a>
             </li>
-            <li>
+            <li class="member-only" hidden>
               <a class="showcase-action-card" href="messages.html?role=creator">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -376,7 +382,7 @@
 
           <div class="how-half-footer">
             <a class="btn btn-primary btn-sm" href="creators.html#how-it-works">See full creator guide</a>
-            <a class="btn btn-secondary btn-sm" href="campaigns.html">Browse campaigns</a>
+            <a class="btn btn-secondary btn-sm member-only" href="campaigns.html" hidden>Browse campaigns</a>
           </div>
         </div>
       </div>
@@ -389,6 +395,7 @@
     </div>
   </footer>
 
+  <script src="js/bg.js"></script>
   <script src="js/site.js"></script>
   <script src="js/profiles-data.js"></script>
   <script src="js/spotlight.js"></script>

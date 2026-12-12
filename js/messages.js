@@ -591,7 +591,25 @@
     });
   }
 
-  async function detectInitialRole() {
+  // Only signed-in accounts can view their messages; everyone else sees a sign-in prompt
+  // instead of the inbox (mirrors creators.js's checkAuthAndLoad). The ?role= query param
+  // can still pick which inbox to show, but only once a session is confirmed.
+  async function checkAuthAndInit() {
+    var authRequired = document.getElementById("auth-required");
+    var content = document.getElementById("messages-content");
+    var user;
+    try {
+      var res = await fetch("/api/auth/me", { credentials: "include" });
+      if (!res.ok) {
+        authRequired.hidden = false;
+        return;
+      }
+      user = await res.json();
+    } catch (e) {
+      authRequired.hidden = false;
+      return;
+    }
+
     var params = new URLSearchParams(window.location.search);
     var urlRole = params.get("role");
     var urlFolder = params.get("folder");
@@ -600,23 +618,14 @@
     }
     if (urlRole === "brand" || urlRole === "creator") {
       state.role = urlRole;
-      renderAll();
-      return;
+    } else if (user && (user.role === "brand" || user.role === "creator")) {
+      state.role = user.role;
     }
-    try {
-      var res = await fetch("/api/auth/me", { credentials: "include" });
-      if (res.ok) {
-        var user = await res.json();
-        if (user && (user.role === "brand" || user.role === "creator")) {
-          state.role = user.role;
-        }
-      }
-    } catch (e) {
-      // Keep default brand view when offline/guest.
-    }
+
+    content.hidden = false;
+    setupEvents();
     renderAll();
   }
 
-  setupEvents();
-  detectInitialRole();
+  checkAuthAndInit();
 })();
