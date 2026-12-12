@@ -65,7 +65,7 @@ Open `creator-demo.html` from Discover creators. The page requires no login and 
 
 The catalogue displays round avatars in cards and profile previews, with source links and licensed photo credits. Profiles without a usable photo show the creator's initials in the same circle.
 
-The homepage Featured Spotlight uses two automatically scrolling rows of illustrated creator cards with sample follower counts and brand monograms, sourced from `js/profiles-data.js`. These fictional profiles are separate from the editorial catalogue. Placement is reserved for Premium creators and brands. Pause scrolling to browse manually; reduced-motion visitors get stationary rows.
+The homepage Featured Spotlight uses two automatically scrolling rows of illustrated creator cards with sample follower counts and brand monograms, sourced from `js/profiles-data.js`. These fictional profiles are separate from the editorial catalogue. Placement is reserved for Premium creators and brands. Hovering pauses both rows. The pause control is visible on keyboard focus and on devices without hover. Reduced-motion visitors get stationary rows.
 
 Import JSON objects with `displayName`, `bio` (optional), `niches` (array), and `channels` (array of `platform`, `handle`, `url`, and optional `followers`, `rounded`, `checkedOn`, `sourceUrl`). Do not add unverified metrics or channels. An optional Wikimedia Commons `photo` can include `url`, `credit`, `sourceUrl`, `license`, and `licenseUrl` after verifying reuse rights. Do not import account credentials or private contact information.
 
@@ -73,7 +73,7 @@ Import JSON objects with `displayName`, `bio` (optional), `niches` (array), and 
 
 [Marketplace](marketplace.html) lists creator rates and brand briefs. Creators set a per-spot price and package size; brands set a total budget, requested spot count, and the start and end dates of a new collaboration. The period is visible before applying, does not change through negotiation, and the end date is the delivery deadline. Each listing uses RON or EUR with no currency conversion. The signed-in account determines the profile and inbox; there is no role switch. By default, members see listings from the other side.
 
-Visitors and creators land on active campaigns; brands land on creator rates. The homepage **Browse campaigns** button opens the active campaign view directly for every role. **Browse marketplace** still opens the default view. All listings remains available to everyone. Search by title, format, or profile name and filter by platform or currency without a separate Apply button.
+Visitors and creators land on active campaigns; brands land on creator rates. The homepage **Browse campaigns** button opens the active campaign view directly for every role. **Marketplace** in the navigation opens the default view. All listings remains available to everyone. Search by title, format, or profile name and filter by platform or currency without a separate Apply button.
 
 The top navigation keeps **Marketplace**, **My campaigns** (brands only), and **Messages** (both signed-in roles) visible. Use **Menu** for profile, account, and other page links. **My campaigns** is the private workspace for the signed-in brand's briefs. Switch to **Closed campaigns** to see closed briefs. If the session has expired, log in to return to My campaigns; it never switches to public listings automatically.
 

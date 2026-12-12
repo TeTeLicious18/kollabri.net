@@ -145,14 +145,25 @@
   .marquee-creators { --spotlight-duration: calc(var(--spotlight-creator-count, 8) * 5.5s); }
   .marquee-brands { --spotlight-duration: 52s; }
 
-  .marquee-viewport:hover { --spotlight-play-state: paused; }
-
   .spotlight-card {
     transition: transform var(--transition-fast), border-color var(--transition-fast),
       background var(--transition-fast), box-shadow var(--transition-fast);
   }
 
   .spotlight-card:hover { transform: translateY(-3px); }
+}
+
+@media (hover: hover) {
+  .spotlight-playback:not(:focus-visible) {
+    position: absolute;
+    width: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+  }
+
+  .spotlight-section:hover { --spotlight-play-state: paused; }
 }
 
 @keyframes spotlightScrollLeft {
