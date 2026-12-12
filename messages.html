@@ -39,6 +39,7 @@
         <p id="negotiations-gate-status" role="status">Loading messages...</p>
         <a class="btn btn-primary" id="negotiations-sign-in" href="/login" hidden>Log in to see messages</a>
         <button class="btn btn-secondary" id="negotiations-retry" type="button" hidden>Retry</button>
+        <a class="btn btn-secondary" href="/marketplace?preview=collaboration&amp;role=creator" data-collaboration-preview-link hidden>Preview collaboration</a>
       </div>
       <p class="marketplace-error negotiation-feedback" id="negotiations-list-error" role="alert" hidden></p>
       <div class="messages-shell inbox-shell" id="negotiations-shell" hidden>
@@ -46,6 +47,7 @@
           <div class="thread-sidebar-header inbox-list-header">
             <h1 id="inbox-heading" tabindex="-1">Messages</h1>
             <a href="/marketplace">Browse listings</a>
+            <a href="/marketplace?preview=collaboration&amp;role=creator" data-collaboration-preview-link hidden>Preview collaboration</a>
           </div>
           <div class="thread-list" id="negotiations-list"></div>
           <p class="thread-list-empty" id="negotiations-empty" hidden>No messages yet. Browse listings to start a chat.</p>
@@ -235,5 +237,6 @@
   <script src="js/site.js?v=campaign-applications-1"></script>
   <script src="js/profiles-data.js"></script>
   <script src="js/messages.js?v=profile-apply"></script>
+  <script src="js/collaboration-preview.js?v=video-review-1"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@
     openChat, offerEditor, platformNames, listingPeriod } = window.MarketplaceUI;
   const byId = (id) => document.getElementById(id);
   const grid = byId("marketplace-grid");
+  if (!grid) return;
   const filters = byId("marketplace-filters");
   const includeClosed = byId("marketplace-include-closed");
   const switcher = document.querySelector(".marketplace-switcher");

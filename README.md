@@ -139,6 +139,10 @@ Run `node --test backend\tests\dashboard-trend.test.mjs` to check daily trend ca
 
 Run `node --test backend\tests\creator-channel-links.test.mjs` to check profile link parsing without a database.
 
+Open `/marketplace?preview=collaboration` on localhost, or go to **My campaigns** or **Messages** and select **Preview collaboration**. In Creator view, share one private HTTPS link and optionally attach an MP4 or WebM video up to 100 MB. In Brand view, watch the clip in the sheet or open the link, then approve it or give written feedback and select **Send for modifications**. The creator can resubmit an updated link and optional replacement clip in the same form. Each new submission replaces the previous clip, even if the new one is link-only. Final approval deletes the temporary copy and leaves the private link unchanged. The creator sees **Approved for posting** and publishes separately on the selected platform. The demo in **My campaigns** shows fictional reporting data, not figures for the private material.
+
+The [local video review guide](index.html#how-video-review-works) explains the workflow. The simulation saves progress and, until approval or reset, the current video in IndexedDB for the same browser and localhost origin. It sends no files, API writes or real notifications to either party. Use sample material only. The hosting platform must restrict the external URL to the brand's account; the demo does not verify those permissions. Sharing real uploads between accounts would require a participant-authorized API and private media storage; no IIS or schema changes are needed for this preview.
+
 ## Known gaps
 
 - **Social platform sync is not live.** Handles and links are references, not authorized connections. Real import requires app registration and the relevant permissions, a server-side OAuth flow, and protected token storage. [Instagram Insights](https://developers.facebook.com/documentation/instagram-platform/insights) can return reach for authorized professional accounts. [YouTube Analytics](https://developers.google.com/youtube/analytics/channel_reports) and [TikTok Display API](https://developers.tiktok.com/doc/tiktok-api-v2-get-user-info) have different metrics; do not show views as unique reach. Agree on scope and request/response shapes in [issue #1](https://github.com/TeTeLicious18/kollabri.net/issues/1) before starting this work.
@@ -180,6 +184,8 @@ Run `node --test backend\tests\creator-channel-links.test.mjs` to check profile 
 ## Deploy the site to IIS
 
 There is no build step for the frontend. Publish `index.html`, `brands.html`, `creators.html`, `discover.html`, `discover-brands.html`, `creator-demo.html`, `creator-profile.html`, `brand-profile.html`, `post-campaign.html`, `campaigns.html`, `campaign.html`, `marketplace.html`, `my-campaigns.html`, `messages.html`, `contract.html`, `login.html`, `css/style.css`, `css/spotlight.css`, `css/creator-demo.css`, `css/marketplace-inbox.css`, `css/dashboard.css`, `css/contract.css`, `js/*.js`, `fonts/inter-variable.woff2`, `img/icons/*.svg`, and `img/illustrations/*.svg` from the same revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
+
+Include `css/collaboration-preview.css` with the Marketplace page. The video demo only opens on loopback.
 
 When a new page is incompatible with an earlier script, publish the new assets under separate names before replacing the HTML. Leave the old assets available for cached pages.
 
