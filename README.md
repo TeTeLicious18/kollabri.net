@@ -77,6 +77,8 @@ Import JSON objects with `displayName`, `bio` (optional), `niches` (array), and 
 
 Visitors and creators land on active campaigns; brands land on creator rates. The homepage **Browse campaigns** button opens the active campaign view directly for every role. **Marketplace** in the navigation opens the default view. All listings remains available to everyone. Search by title, format, or profile name and filter by platform or currency without a separate Apply button.
 
+The **Creator deals** tab shows live creator listings and a separate set of fictional Featured Spotlight profiles with sample rates in RON. Search, platform and currency filters also apply to the samples. Samples link to the showcase profiles; they are not API listings and cannot start a negotiation.
+
 The top navigation keeps **Marketplace**, **My campaigns** (brands only), and **Messages** (both signed-in roles) visible. Use **Menu** for profile, account, and other page links. **My campaigns** is the private workspace for the signed-in brand's briefs. Switch to **Closed campaigns** to see closed briefs. If the session has expired, log in to return to My campaigns; it never switches to public listings automatically.
 
 The red **Messages** badge and each conversation's badge count unread messages from the other member, not offers or the member's own replies. They are hidden at zero and show `99+` above 99. The badge updates while the page is visible and clears for a conversation after the member reaches the latest messages.

@@ -42,7 +42,7 @@
         <h2 id="marketplace-board-title">Active campaigns</h2>
         <div class="chip-group marketplace-switcher" role="group" aria-label="Listing type">
           <button type="button" class="chip is-active" data-listings-view="brand" aria-pressed="true">Campaigns</button>
-          <button type="button" class="chip" data-listings-view="creator" aria-pressed="false">Creator rates</button>
+          <button type="button" class="chip" data-listings-view="creator" aria-pressed="false">Creator deals</button>
           <button type="button" class="chip" data-listings-view="all" aria-pressed="false">All listings</button>
           <button type="button" class="chip" data-listings-view="mine" aria-pressed="false" hidden>My listings</button>
         </div>
@@ -82,6 +82,12 @@
       </div>
       <div class="creator-grid marketplace-grid reveal" id="marketplace-grid" data-reveal-grid></div>
       <button type="button" class="btn btn-secondary" id="marketplace-more" hidden>Load more listings</button>
+      <section class="form-section" id="marketplace-sample-deals" aria-labelledby="marketplace-sample-deals-title" hidden>
+        <h2 id="marketplace-sample-deals-title">Sample creator deals</h2>
+        <p class="field-hint">Fictional profiles from Featured Spotlight. Illustrative rates only; these deals cannot be booked.</p>
+        <div class="creator-grid marketplace-grid" id="marketplace-sample-grid"></div>
+        <p class="field-hint" id="marketplace-sample-status" role="status"></p>
+      </section>
     </section>
   </main>
 
@@ -273,6 +279,7 @@
   <script src="js/marketplace-ui.js?v=brand-dashboard-1"></script>
   <script src="js/collaboration-preview-storage.js?v=video-review-1"></script>
   <script src="js/collaboration-preview.js?v=video-review-1"></script>
-  <script src="js/marketplace-campaigns.js?v=video-review-1"></script>
+  <script src="js/profiles-data.js"></script>
+  <script src="js/marketplace-campaigns.js?v=creator-deals-1"></script>
 </body>
 </html>

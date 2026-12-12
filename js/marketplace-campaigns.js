@@ -6,6 +6,9 @@
   const byId = (id) => document.getElementById(id);
   const grid = byId("marketplace-grid");
   if (!grid) return;
+  const sampleDeals = byId("marketplace-sample-deals");
+  const sampleGrid = byId("marketplace-sample-grid");
+  const sampleStatus = byId("marketplace-sample-status");
   const filters = byId("marketplace-filters");
   const includeClosed = byId("marketplace-include-closed");
   const switcher = document.querySelector(".marketplace-switcher");
@@ -24,6 +27,12 @@
   const signIn = byId("marketplace-sign-in");
   const initial = new URLSearchParams(window.location.search);
   const initialRole = initial.get("role");
+  const sampleRates = {
+    "maria-popescu": 220000, "cristian-vasile": 650000, "elena-constantin": 150000,
+    "ana-marin": 240000, "mihai-stan": 520000, "larisa-nistor": 190000,
+    "andrei-dumitrescu": 180000, "simona-dinu": 165000, "robert-toma": 100000, "ioana-radu": 85000
+  };
+  const sampleFormats = { instagram: "Reel", youtube: "integration", tiktok: "video" };
   let view;
   let member = null;
   let nextOffset = 0;
@@ -45,7 +54,8 @@
     includeClosed.closest("label").hidden = !campaigns || !member;
     filters.hidden = mine && !member;
     byId("marketplace-board-title").textContent = mine ? (campaigns ? "My campaigns" : "My listings")
-      : view === "brand" ? "Active campaigns" : view === "creator" ? "Creator rates" : "Browse listings";
+      : view === "brand" ? "Active campaigns" : view === "creator" ? "Creator deals" : "Browse listings";
+    sampleDeals.hidden = view !== "creator";
     signIn.href = mine ? "/login?mine=1" : "/login?post=1";
     signIn.textContent = mine ? "Log in to see your " + (campaigns ? "campaigns" : "listings") : "Log in to post";
     tabs.forEach((tab) => {
@@ -112,6 +122,52 @@
     return card;
   }
 
+  function renderSampleDeals(params) {
+    const profiles = window.KollabriProfiles;
+    sampleGrid.replaceChildren();
+    if (!profiles) {
+      sampleStatus.textContent = "Sample creator profiles are unavailable.";
+      return;
+    }
+    const query = params.get("q")?.trim().toLowerCase();
+    const platformFilter = params.get("platform");
+    const currency = params.get("currency");
+    const cards = [];
+    if (!currency || currency === "RON") {
+      for (const creator of profiles.getFeaturedCreators()) {
+        const channel = creator.channels[0];
+        const rate = sampleRates[creator.id];
+        if (!channel || !sampleFormats[channel.platform] || rate == null ||
+            (platformFilter && platformFilter !== channel.platform)) continue;
+        const platformName = platformNames[channel.platform];
+        const format = sampleFormats[channel.platform];
+        const searchText = [creator.name, channel.handle, creator.niche, platformName, format].join(" ").toLowerCase();
+        if (query && !searchText.includes(query)) continue;
+
+        const card = element("article", "creator-card marketplace-card");
+        const header = element("div", "creator-card-header");
+        const avatar = element("span", "creator-avatar");
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.innerHTML = profiles.creatorAvatarSvg(creator.c1, creator.c2, "deal-" + creator.id);
+        const identity = element("div");
+        identity.append(element("h3", "", creator.name),
+          element("p", "field-hint", creator.niche + " · " + creator.totalFollowers + " sample followers"));
+        header.append(avatar, identity);
+        const pricing = element("div", "marketplace-card-price");
+        pricing.append(element("strong", "", money(rate, "RON") + " per " + platformName + " " + format),
+          element("p", "field-hint", "Sample rate"));
+        const profile = link("View sample profile", "/creator-profile?id=" + encodeURIComponent(creator.id));
+        profile.setAttribute("aria-label", "View sample profile: " + creator.name);
+        const actions = element("div", "marketplace-card-actions");
+        actions.append(profile);
+        card.append(header, pricing, actions);
+        cards.push(card);
+      }
+    }
+    sampleGrid.append(...cards);
+    sampleStatus.textContent = cards.length ? "" : "No sample creator deals match your filters.";
+  }
+
   async function loadListings(append = false) {
     window.clearTimeout(searchTimer);
     const version = ++listVersion;
@@ -132,6 +188,7 @@
     for (const key of ["q", "platform", "currency"]) {
       if (!params.get(key).trim()) params.delete(key);
     }
+    if (view === "creator" && !append) renderSampleDeals(params);
     const activeCampaigns = mine && member.role === "brand" && !includeClosed.checked;
     if (mine) {
       params.set("mine", "true");
@@ -149,9 +206,9 @@
       nextOffset += items.length;
       grid.append(...items.map(renderCard));
       more.hidden = !hasMore;
-      status.textContent = nextOffset ? "Showing " + nextOffset + (nextOffset === 1 ? " listing." : " listings.")
+      status.textContent = nextOffset ? "Showing " + nextOffset + (nextOffset === 1 ? " live listing." : " live listings.")
         : activeCampaigns ? "No active campaigns match your filters."
-          : mine ? "No listings here yet. Post a listing or clear your filters." : "No listings match your filters.";
+          : mine ? "No listings here yet. Post a listing or clear your filters." : "No live listings match your filters.";
     } catch (err) {
       if (version === listVersion) {
         if (mine && err.status === 401) {
