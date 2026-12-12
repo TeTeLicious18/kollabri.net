@@ -14,7 +14,7 @@
       <ul class="nav-links">
         <li><a href="index.html#top">Home</a></li>
         <li><a href="discover.html">Discover creators</a></li>
-        <li><a href="messages.html?role=brand">Messages</a></li>
+        <li class="member-only" hidden><a href="messages.html?role=brand">Messages</a></li>
         <li><a href="brands.html">For Brands</a></li>
         <li><a href="brands.html#how-it-works">How it works</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
@@ -39,7 +39,7 @@
     </div>
 
     <article id="creator-profile-view" hidden>
-      <section class="profile-hero-card reveal">
+      <section class="profile-hero-card has-art reveal">
         <div class="profile-hero-top">
           <div class="profile-hero-avatar" id="cr-avatar"></div>
           <div class="profile-hero-main">
@@ -52,6 +52,12 @@
             <div class="creator-meta campaign-tags" id="cr-primary-tags"></div>
           </div>
         </div>
+        <figure class="hero-art" aria-hidden="true">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/creator-profile-static.svg">
+            <img src="img/illustrations/creator-profile.svg" alt="" width="520" height="420" decoding="async">
+          </picture>
+        </figure>
       </section>
 
       <section class="form-section reveal">
@@ -135,6 +141,7 @@
     </div>
   </footer>
 
+  <script src="js/bg.js"></script>
   <script src="js/site.js"></script>
   <script src="js/profiles-data.js"></script>
   <script src="js/creator-profile.js"></script>

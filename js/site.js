@@ -198,7 +198,12 @@
     // Any other "Log in / Sign up" style link outside the nav (e.g. bottom-of-page CTAs)
     // can opt into the same signed-in hiding by using this class instead of nav-guest-only.
     var guestOnlyEls = document.querySelectorAll(".guest-only");
-    if (!guestItems.length && !guestOnlyEls.length) return;
+    // The inverse: links/buttons/nav items that only make sense once signed in (e.g.
+    // "Browse open campaigns", "Messages") start `hidden` in the markup and are revealed
+    // here once a session is confirmed. They stay hidden for guests and if the auth
+    // check fails (including on this local preview, which has no backend to call).
+    var memberOnlyEls = document.querySelectorAll(".member-only");
+    if (!guestItems.length && !guestOnlyEls.length && !memberOnlyEls.length) return;
 
     var user;
     try {
@@ -214,6 +219,9 @@
     });
     guestOnlyEls.forEach(function (el) {
       el.hidden = true;
+    });
+    memberOnlyEls.forEach(function (el) {
+      el.hidden = false;
     });
 
     if (!navLinks) return;

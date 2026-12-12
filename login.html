@@ -20,13 +20,21 @@
   </header>
 
   <main>
-    <section class="page-hero container reveal">
-      <span class="showcase-eyebrow">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Unified Account
-      </span>
-      <h1>Log in or <span class="showcase-accent-text">create your account</span></h1>
-      <p class="subtitle">One account works for both brands and creators on Kollabri.</p>
+    <section class="page-hero has-art container reveal">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Unified Account
+        </span>
+        <h1>Log in or <span class="showcase-accent-text">create your account</span></h1>
+        <p class="subtitle">One account works for both brands and creators on Kollabri.</p>
+      </div>
+      <figure class="hero-art" aria-hidden="true">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/login-static.svg">
+          <img src="img/illustrations/login.svg" alt="" width="520" height="420" decoding="async">
+        </picture>
+      </figure>
     </section>
 
     <section class="form-section auth-card-section container reveal">
@@ -108,6 +116,7 @@
     </div>
   </footer>
 
+  <script src="js/bg.js"></script>
   <script src="js/site.js"></script>
   <script src="js/auth.js"></script>
 </body>

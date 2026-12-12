@@ -15,7 +15,8 @@
         <li><a href="index.html#top">Home</a></li>
         <li><a href="brands.html">For Brands</a></li>
         <li><a href="discover.html">Discover creators</a></li>
-        <li><a href="messages.html?role=brand">Messages</a></li>
+        <li class="member-only" hidden><a href="campaigns.html?view=brand">Manage campaigns</a></li>
+        <li class="member-only" hidden><a href="messages.html?role=brand">Messages</a></li>
         <li><a href="brands.html#how-it-works">How it works</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
         <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
@@ -24,19 +25,27 @@
   </header>
 
   <main>
-    <section class="page-hero container reveal">
-      <span class="showcase-eyebrow">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Campaign Publisher
-      </span>
-      <h1>Post a <span class="showcase-accent-text">brand campaign</span></h1>
-      <p class="subtitle">
-        Fill in your brand details and campaign brief to publish an announcement
-        that creators can browse, inspect, and apply to.
-      </p>
+    <section class="page-hero has-art container reveal">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Campaign Publisher
+        </span>
+        <h1>Post a <span class="showcase-accent-text">brand campaign</span></h1>
+        <p class="subtitle">
+          Fill in your brand details and campaign brief to publish an announcement
+          that creators can browse, inspect, and apply to.
+        </p>
+      </div>
+      <figure class="hero-art" aria-hidden="true">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/post-campaign-static.svg">
+          <img src="img/illustrations/post-campaign.svg" alt="" width="520" height="420" decoding="async">
+        </picture>
+      </figure>
     </section>
 
-    <form id="post-campaign-form" novalidate>
+    <form id="post-campaign-form">
       <section id="brand-details" class="form-section container reveal">
         <div class="form-section-step-row">
           <span class="how-step-pill">Step 01</span>
@@ -69,6 +78,20 @@
         </div>
         <h2>Campaign announcement</h2>
         <p class="section-hint">Describe what you're launching, what creators will deliver, and what you offer.</p>
+        <p class="workflow-notice" id="campaign-repeat-notice" hidden></p>
+        <fieldset class="workflow-fieldset">
+          <legend>What do you need?</legend>
+          <div class="workflow-choice-grid">
+            <label class="workflow-option">
+              <input type="radio" name="campaign-type" value="content" required>
+              <span><strong>Content for my brand</strong><small>Get clips or photos for your own channels. Choose based on creative style and portfolio, not follower count.</small></span>
+            </label>
+            <label class="workflow-option">
+              <input type="radio" name="campaign-type" value="creator_post" required>
+              <span><strong>Creator publishes</strong><small>Have the creator post on their account. Look at where their followers live, not just how many they have.</small></span>
+            </label>
+          </div>
+        </fieldset>
         <div class="field-grid">
           <div class="field field-wide">
             <label for="campaign-title">Campaign title *</label>
@@ -84,15 +107,28 @@
           </div>
           <div class="field">
             <label for="campaign-deliverables">Expected deliverables *</label>
-            <input type="text" id="campaign-deliverables" required placeholder="e.g. 1 Reel / TikTok + 2 Story frames">
+            <input type="text" id="campaign-deliverables" required placeholder="e.g. Two edited vertical clips">
           </div>
           <div class="field">
             <label for="campaign-budget">Compensation / budget *</label>
-            <input type="text" id="campaign-budget" required placeholder="e.g. €400 – €800 + product kit">
+            <input type="text" id="campaign-budget" required placeholder="e.g. 500–800 RON">
           </div>
           <div class="field">
             <label for="campaign-deadline">Application deadline</label>
             <input type="date" id="campaign-deadline">
+          </div>
+          <div class="field">
+            <label for="campaign-shoot-location">Filming location</label>
+            <input type="text" id="campaign-shoot-location" maxlength="180" placeholder="e.g. Bucharest, on-site or remote">
+          </div>
+          <div class="field field-wide">
+            <label for="campaign-rights">Requested usage rights *</label>
+            <select id="campaign-rights" class="workflow-select" required>
+              <option value="">Select the intended use</option>
+              <option value="post_only">Creator post only; no brand reuse</option>
+              <option value="organic">Brand's organic channels only</option>
+              <option value="paid">Brand's organic channels and paid ads</option>
+            </select>
           </div>
         </div>
       </section>
@@ -102,7 +138,15 @@
           <span class="how-step-pill">Step 03</span>
         </div>
         <h2>Creator fit</h2>
-        <p class="section-hint">Select the niches, audience tiers, and platforms this campaign targets.</p>
+        <p class="section-hint" id="campaign-fit-hint">Select the niches and channels that fit this campaign.</p>
+        <div class="field targeting-block" id="campaign-content-fit" hidden>
+          <label for="campaign-style">Preferred creative style *</label>
+          <input type="text" id="campaign-style" maxlength="220" placeholder="e.g. Natural lighting, warm tones and quick recipe close-ups" disabled>
+        </div>
+        <div class="field targeting-block" id="campaign-post-fit" hidden>
+          <label for="campaign-audience-location">Target audience location *</label>
+          <input type="text" id="campaign-audience-location" maxlength="140" placeholder="e.g. Bucharest and Ilfov, Romania" disabled>
+        </div>
 
         <div class="targeting-block">
           <p class="targeting-label">Target niches</p>
@@ -131,7 +175,7 @@
           </div>
         </div>
 
-        <div class="targeting-block">
+        <div class="targeting-block" id="campaign-audience-block" hidden>
           <p class="targeting-label">Audience size</p>
           <div class="chip-group" data-chip-group="campaign-audience">
             <button type="button" class="chip" aria-pressed="false" data-value="Nano">Nano (1K–10K)</button>
@@ -143,7 +187,7 @@
         </div>
 
         <div class="targeting-block">
-          <p class="targeting-label">Platforms</p>
+          <p class="targeting-label" id="campaign-platform-label">Platforms</p>
           <div class="chip-group" data-chip-group="campaign-platforms">
             <button type="button" class="chip is-active" aria-pressed="true" data-value="instagram">Instagram</button>
             <button type="button" class="chip" aria-pressed="false" data-value="youtube">YouTube</button>
@@ -165,8 +209,8 @@
           <h3 id="published-title">Campaign published</h3>
           <p class="section-hint" id="published-summary"></p>
           <div class="section-cta-group">
-            <a class="btn btn-primary btn-sm" id="published-view-link" href="campaigns.html">Open campaign page</a>
-            <a class="btn btn-secondary btn-sm" href="campaigns.html">See all campaigns</a>
+            <a class="btn btn-primary btn-sm" id="published-view-link" href="campaigns.html?view=brand">Manage offers</a>
+            <a class="btn btn-secondary btn-sm" id="published-creator-link" href="campaigns.html">Open creator preview</a>
           </div>
         </div>
       </section>
@@ -179,6 +223,7 @@
     </div>
   </footer>
 
+  <script src="js/bg.js"></script>
   <script src="js/site.js"></script>
   <script src="js/campaigns-data.js"></script>
   <script src="js/post-campaign.js"></script>

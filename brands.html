@@ -15,7 +15,8 @@
         <li><a href="index.html#top">Home</a></li>
         <li><a href="discover.html">Discover creators</a></li>
         <li><a href="post-campaign.html">Post a campaign</a></li>
-        <li><a href="messages.html?role=brand">Messages</a></li>
+        <li class="member-only" hidden><a href="campaigns.html?view=brand">Manage campaigns</a></li>
+        <li class="member-only" hidden><a href="messages.html?role=brand">Messages</a></li>
         <li><a href="#how-it-works">How it works</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
         <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
@@ -24,21 +25,29 @@
   </header>
 
   <main>
-    <section class="page-hero container reveal">
-      <span class="showcase-eyebrow">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Brand Workspace
-      </span>
-      <h1>Find the right <span class="showcase-accent-text">creators</span> for your brand</h1>
-      <p class="subtitle">
-        Browse creator profiles by niche and audience size, or post a campaign
-        announcement and collect interest from matching creators.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="discover.html">Discover creators</a>
-        <a class="btn btn-secondary" href="post-campaign.html">Post a campaign</a>
-        <a class="btn btn-secondary" href="messages.html?role=brand">Brand messages</a>
+    <section class="page-hero has-art container reveal">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Brand Workspace
+        </span>
+        <h1>Find the right <span class="showcase-accent-text">creators</span> for your brand</h1>
+        <p class="subtitle">
+          Browse creator profiles by niche and audience size, or post a campaign
+          announcement and collect interest from matching creators.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="discover.html">Discover creators</a>
+          <a class="btn btn-secondary" href="post-campaign.html">Post a campaign</a>
+          <a class="btn btn-secondary member-only" href="messages.html?role=brand" hidden>Brand messages</a>
+        </div>
       </div>
+      <figure class="hero-art" aria-hidden="true">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/brands-static.svg">
+          <img src="img/illustrations/brands.svg" alt="" width="520" height="420" decoding="async">
+        </picture>
+      </figure>
     </section>
 
     <section class="audience-section audience-showcase showcase-brands container reveal reveal-repeat">
@@ -93,8 +102,8 @@
                   </svg>
                 </span>
                 <span class="showcase-item-copy">
-                  <span class="showcase-item-title">Post campaigns and collect interest from creators</span>
-                  <span class="showcase-item-desc">Publish structured campaign briefs with deliverables, timelines, and budgets.</span>
+                  <span class="showcase-item-title">Post a brief and compare creator offers</span>
+                  <span class="showcase-item-desc">Choose who publishes, then compare pricing, deliverables and usage rights.</span>
                 </span>
                 <span class="showcase-item-arrow" aria-hidden="true">
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -103,7 +112,7 @@
                 </span>
               </a>
             </li>
-            <li>
+            <li class="member-only" hidden>
               <a class="showcase-action-card" href="messages.html?role=brand">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -204,11 +213,6 @@
           </article>
         </div>
 
-        <div class="how-personalized-cta">
-          <a class="btn btn-primary" href="discover.html">Discover creators</a>
-          <a class="btn btn-secondary" href="post-campaign.html">Post your first campaign</a>
-          <a class="btn btn-secondary" href="messages.html?role=brand">Open Brand Inbox</a>
-        </div>
       </div>
     </section>
   </main>
@@ -219,6 +223,7 @@
     </div>
   </footer>
 
+  <script src="js/bg.js"></script>
   <script src="js/site.js"></script>
 </body>
 </html>

@@ -13,10 +13,10 @@
       <a class="logo" href="index.html#top">Kollabri</a>
       <ul class="nav-links">
         <li><a href="index.html#top">Home</a></li>
-        <li><a href="campaigns.html">All campaigns</a></li>
-        <li><a href="messages.html?role=creator">Messages</a></li>
-        <li><a href="creators.html">My creator profile</a></li>
-        <li><a href="creators.html#how-it-works">How it works</a></li>
+        <li class="member-only" hidden><a id="detail-campaigns-link" href="campaigns.html">All campaigns</a></li>
+        <li class="member-only" hidden><a id="detail-messages-link" href="messages.html?role=creator">Messages</a></li>
+        <li><a id="detail-workspace-link" href="creators.html">My creator profile</a></li>
+        <li><a id="detail-guide-link" href="creators.html#how-it-works">How it works</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
         <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
@@ -25,32 +25,52 @@
 
   <main class="container">
     <p class="back-link-row">
-      <a href="campaigns.html">&larr; Back to all campaigns</a>
+      <a id="campaign-back" href="campaigns.html">&larr; Back to all campaigns</a>
     </p>
 
     <div id="campaign-not-found" class="empty-state" hidden>
       <h2>Campaign not found</h2>
       <p>This campaign listing does not exist or may have been removed from your local preview.</p>
       <p class="section-cta">
-        <a class="btn btn-primary btn-sm" href="campaigns.html">Browse open campaigns</a>
+        <a class="btn btn-primary btn-sm member-only" href="campaigns.html" hidden>Browse open campaigns</a>
+        <a class="btn btn-primary btn-sm guest-only" href="login.html">Log in to browse campaigns</a>
       </p>
     </div>
 
     <article id="campaign-detail" hidden>
-      <section class="campaign-detail-hero reveal">
-        <span class="showcase-eyebrow creator-theme">
-          <span class="showcase-dot" aria-hidden="true"></span>
-          Campaign Brief
-        </span>
-        <div class="campaign-brand-row">
-          <span class="campaign-brand" id="detail-brand"></span>
-          <a class="brand-site-link" id="detail-website" href="#" target="_blank" rel="noopener noreferrer" hidden>Visit brand website</a>
+      <section class="campaign-detail-hero has-art reveal">
+        <div class="hero-copy">
+          <span class="showcase-eyebrow creator-theme">
+            <span class="showcase-dot" aria-hidden="true"></span>
+            Campaign Brief
+          </span>
+          <div class="campaign-brand-row">
+            <span class="campaign-brand" id="detail-brand"></span>
+            <a class="brand-site-link" id="detail-website" href="#" target="_blank" rel="noopener noreferrer" hidden>Visit brand website</a>
+          </div>
+          <h1 id="detail-title"></h1>
+          <p class="subtitle" id="detail-summary"></p>
+          <div class="creator-meta campaign-tags" id="detail-tags"></div>
+          <p class="workflow-type" id="detail-type"></p>
+          <div class="creator-platforms" id="detail-platforms"></div>
         </div>
-        <h1 id="detail-title"></h1>
-        <p class="subtitle" id="detail-summary"></p>
-        <div class="creator-meta campaign-tags" id="detail-tags"></div>
-        <div class="creator-platforms" id="detail-platforms"></div>
+        <figure class="hero-art" aria-hidden="true">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/campaign-detail-static.svg">
+            <img src="img/illustrations/campaign-detail.svg" alt="" width="520" height="420" decoding="async">
+          </picture>
+        </figure>
       </section>
+
+      <nav class="workflow-toolbar" aria-label="Campaign preview roles">
+        <p><strong>Browser preview</strong><span>Both roles use this browser only. Use sample data, not private details.</span></p>
+        <div class="chip-group">
+          <a class="chip" id="creator-preview-link" href="#">Creator view</a>
+          <a class="chip" id="brand-preview-link" href="#">Brand view</a>
+        </div>
+      </nav>
+      <p class="form-error workflow-feedback" id="workflow-error" role="alert" hidden></p>
+      <p class="workflow-feedback" id="workflow-feedback" role="status" tabindex="-1" hidden></p>
 
       <section class="form-section reveal">
         <h2>Campaign overview</h2>
@@ -67,52 +87,107 @@
             <span class="spec-value" id="detail-deliverables"></span>
           </div>
           <div class="stat-card spec-card">
-            <span class="detail-label">Target audience &amp; deadline</span>
-            <span class="spec-value" id="detail-audience-deadline"></span>
+            <span class="detail-label" id="detail-fit-label">Campaign fit</span>
+            <span class="spec-value" id="detail-fit"></span>
+          </div>
+          <div class="stat-card spec-card">
+            <span class="detail-label">Application deadline</span>
+            <span class="spec-value" id="detail-deadline"></span>
+          </div>
+          <div class="stat-card spec-card">
+            <span class="detail-label">Filming location</span>
+            <span class="spec-value" id="detail-location"></span>
+          </div>
+          <div class="stat-card spec-card">
+            <span class="detail-label">Requested usage rights</span>
+            <span class="spec-value" id="detail-rights"></span>
           </div>
         </div>
       </section>
 
-      <section id="apply-section" class="form-section reveal">
-        <h2>Apply to this campaign</h2>
+      <section id="apply-section" class="form-section" hidden>
+        <h2>Make a creator offer</h2>
         <p class="section-hint">
-          Share your creator details and a short pitch so the brand can review your interest.
+          Quote a total price for the deliverables and rights you are offering. Resubmitting with the same email updates your pending offer.
         </p>
+        <p class="workflow-notice" id="repeat-creator-notice" hidden></p>
+        <p class="workflow-notice" id="legacy-application-notice" hidden>Your earlier application is still saved. Add pricing and terms below to turn it into a comparable offer.</p>
+        <p class="workflow-notice" id="application-confirmed" role="status" hidden></p>
 
-        <form id="campaign-apply-form" novalidate>
+        <form id="campaign-apply-form">
           <div class="field-grid">
             <div class="field">
               <label for="applicant-name">Your name or handle *</label>
-              <input type="text" id="applicant-name" required placeholder="e.g. @mariapopescu">
+              <input type="text" id="applicant-name" required maxlength="100" placeholder="e.g. @coffeeclips">
             </div>
             <div class="field">
               <label for="applicant-email">Contact email *</label>
               <input type="email" id="applicant-email" required placeholder="you@example.com">
             </div>
             <div class="field field-wide">
-              <label for="applicant-portfolio">Primary channel or portfolio URL *</label>
-              <input type="url" id="applicant-portfolio" required placeholder="https://instagram.com/yourhandle">
+              <label for="applicant-portfolio" id="applicant-portfolio-label">Primary channel or portfolio URL *</label>
+              <input type="url" id="applicant-portfolio" required maxlength="500" placeholder="https://example.com/portfolio">
+            </div>
+            <div class="field field-wide" id="applicant-audience-field" hidden>
+              <label for="applicant-audience">Where most of your audience lives *</label>
+              <input type="text" id="applicant-audience" maxlength="140" placeholder="e.g. Bucharest and Ilfov, Romania" disabled>
+              <span class="field-hint">Use the top location shown in your platform insights. This is self-reported in the preview.</span>
             </div>
             <div class="field field-wide">
-              <label for="applicant-note">Why you're a great fit *</label>
-              <textarea id="applicant-note" required placeholder="Mention your audience, relevant past content, and your idea for this campaign."></textarea>
+              <label for="applicant-note">Short pitch *</label>
+              <textarea id="applicant-note" required maxlength="1000" placeholder="Describe your idea and why you're a good fit."></textarea>
+            </div>
+            <div class="field field-wide">
+              <label for="offer-deliverables">What you'll deliver *</label>
+              <input type="text" id="offer-deliverables" required maxlength="240" placeholder="e.g. Two edited 20-second videos">
+            </div>
+            <div class="field">
+              <label for="offer-price">Total price in RON *</label>
+              <input type="number" id="offer-price" required min="0.01" max="1000000" step="0.01" placeholder="e.g. 600">
+            </div>
+            <div class="field">
+              <label for="offer-days">Delivery days after acceptance *</label>
+              <input type="number" id="offer-days" required min="1" max="365" step="1" placeholder="e.g. 5">
+            </div>
+            <div class="field">
+              <label for="offer-revisions">Included revision rounds *</label>
+              <input type="number" id="offer-revisions" required min="0" max="20" step="1" placeholder="e.g. 1">
+            </div>
+            <div class="field">
+              <label for="offer-rights">Usage rights included *</label>
+              <select id="offer-rights" class="workflow-select" required>
+                <option value="">Select the included rights</option>
+                <option value="post_only">Creator post only; no brand reuse</option>
+                <option value="organic">Brand's organic channels only</option>
+                <option value="paid">Brand's organic channels and paid ads</option>
+              </select>
+            </div>
+            <div class="field" id="offer-rights-days-field" hidden>
+              <label for="offer-rights-days">Days of brand usage after approval *</label>
+              <input type="number" id="offer-rights-days" min="1" max="3650" step="1" placeholder="e.g. 30" disabled>
             </div>
           </div>
 
-          <p class="form-error" id="apply-form-error" role="alert" hidden></p>
           <div class="section-cta">
-            <button type="submit" class="btn btn-primary">Express interest</button>
+            <button type="submit" class="btn btn-primary">Submit offer</button>
           </div>
           <p class="field-hint submit-hint">
-            Applications are stored locally in your browser until the backend API is connected.
+            The offer stays in this browser. It does not send an email, take payment, or create a binding contract.
           </p>
         </form>
 
-        <div class="preview-card" id="application-confirmed" hidden>
-          <span class="status-badge connected">Interest submitted</span>
-          <h3>You've applied to this campaign</h3>
-          <p class="section-hint" id="application-summary"></p>
-        </div>
+      </section>
+
+      <section id="offers-section" class="form-section" hidden>
+        <h2>Compare creator offers</h2>
+        <p class="section-hint" id="offer-count"></p>
+        <div id="offer-comparison"></div>
+      </section>
+
+      <section id="collaboration-section" class="form-section" hidden>
+        <h2 id="collaboration-heading" tabindex="-1">Collaboration sheet</h2>
+        <p class="section-hint">The accepted terms and the next action are visible from both preview roles.</p>
+        <div id="collaboration-sheet"></div>
       </section>
     </article>
   </main>
@@ -123,6 +198,7 @@
     </div>
   </footer>
 
+  <script src="js/bg.js"></script>
   <script src="js/site.js"></script>
   <script src="js/campaigns-data.js"></script>
   <script src="js/campaign-detail.js"></script>

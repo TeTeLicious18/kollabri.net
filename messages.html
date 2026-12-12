@@ -25,23 +25,60 @@
   </header>
 
   <main>
-    <section class="page-hero messages-hero container reveal">
-      <span class="showcase-eyebrow">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Unified Partnership Inbox
-      </span>
-      <div class="messages-role-bar">
-        <div class="chip-group tab-switcher" id="messages-role-switcher" role="tablist" aria-label="Workspace view">
-          <button type="button" class="chip is-active" data-role-view="brand" aria-pressed="true">Brand inbox</button>
-          <button type="button" class="chip" data-role-view="creator" aria-pressed="false">Creator inbox</button>
+    <section class="page-hero has-art messages-hero container reveal">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Unified Partnership Inbox
+        </span>
+        <div class="messages-role-bar member-only" hidden>
+          <div class="chip-group tab-switcher" id="messages-role-switcher" role="tablist" aria-label="Workspace view">
+            <button type="button" class="chip is-active" data-role-view="brand" aria-pressed="true">Brand inbox</button>
+            <button type="button" class="chip" data-role-view="creator" aria-pressed="false">Creator inbox</button>
+          </div>
+        </div>
+        <h1 id="messages-heading">Keep all brand communication in one place</h1>
+        <p class="subtitle" id="messages-subtitle">
+          Review incoming creator pitches in Request messages, coordinate deliverables in Messages, and manage Blocked accounts.
+        </p>
+        <div class="hero-actions guest-only">
+          <a class="btn btn-primary" href="login.html">Log in to view messages</a>
         </div>
       </div>
-      <h1 id="messages-heading">Keep all brand communication in one place</h1>
-      <p class="subtitle" id="messages-subtitle">
-        Review incoming creator pitches in Request messages, coordinate deliverables in Messages, and manage Blocked accounts.
-      </p>
+      <figure class="hero-art" aria-hidden="true">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/messages-static.svg">
+          <img src="img/illustrations/messages.svg" alt="" width="520" height="420" decoding="async">
+        </picture>
+      </figure>
     </section>
 
+    <section id="auth-required" class="form-section auth-prompt-card container reveal" hidden>
+      <div class="auth-prompt-layout">
+        <div class="auth-prompt-main">
+          <span class="showcase-eyebrow">
+            <span class="showcase-dot" aria-hidden="true"></span>
+            Member Access
+          </span>
+          <h2>Sign in to <span class="showcase-accent-text">view messages</span></h2>
+          <p class="section-hint">You need a Kollabri account to view and reply to your partnership messages.</p>
+          <div class="section-cta-group">
+            <a class="btn btn-primary" href="login.html">Log in or sign up</a>
+            <a class="btn btn-secondary" href="login.html?tab=register">Create an account</a>
+          </div>
+        </div>
+        <div class="auth-prompt-visual" aria-hidden="true">
+          <div class="auth-orbit-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="messages-content" hidden>
     <section class="container messages-workspace-section reveal">
       <div class="messages-folder-bar" role="tablist" aria-label="Message folders">
         <button type="button" class="folder-tab is-active" data-folder="requests" role="tab" aria-selected="true">
@@ -135,6 +172,7 @@
         Inbox conversations and folder actions are saved locally in your browser until Kollabri's real-time messaging API is added.
       </p>
     </section>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -143,6 +181,7 @@
     </div>
   </footer>
 
+  <script src="js/bg.js"></script>
   <script src="js/site.js"></script>
   <script src="js/profiles-data.js"></script>
   <script src="js/messages.js"></script>

@@ -13,8 +13,8 @@
       <a class="logo" href="index.html#top">Kollabri</a>
       <ul class="nav-links">
         <li><a href="index.html#top">Home</a></li>
-        <li><a href="campaigns.html">Brand campaigns</a></li>
-        <li><a href="messages.html?role=creator">Messages</a></li>
+        <li class="member-only" hidden><a href="campaigns.html">Brand campaigns</a></li>
+        <li class="member-only" hidden><a href="messages.html?role=creator">Messages</a></li>
         <li><a href="creators.html">I'm a Creator</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
         <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
@@ -23,19 +23,28 @@
   </header>
 
   <main>
-    <section class="page-hero creator-hero container reveal">
-      <span class="showcase-eyebrow creator-theme">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Brand Directory
-      </span>
-      <h1>Discover <span class="showcase-accent-text creator-gradient">brands</span> on Kollabri</h1>
-      <p class="subtitle">
-        Browse brands that have signed up and are looking for creator partnerships.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="campaigns.html">Browse open campaigns</a>
-        <a class="btn btn-secondary" href="creators.html">My creator profile</a>
+    <section class="page-hero has-art creator-hero container reveal">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow creator-theme">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Brand Directory
+        </span>
+        <h1>Discover <span class="showcase-accent-text creator-gradient">brands</span> on Kollabri</h1>
+        <p class="subtitle">
+          Browse brands that have signed up and are looking for creator partnerships.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary member-only" href="campaigns.html" hidden>Browse open campaigns</a>
+          <a class="btn btn-secondary" href="creators.html">My creator profile</a>
+          <a class="btn btn-primary guest-only" href="login.html">Log in to browse campaigns</a>
+        </div>
       </div>
+      <figure class="hero-art" aria-hidden="true">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/discover-brands-static.svg">
+          <img src="img/illustrations/discover-brands.svg" alt="" width="520" height="420" decoding="async">
+        </picture>
+      </figure>
     </section>
 
     <section id="results" class="form-section container reveal">
@@ -52,6 +61,7 @@
     </div>
   </footer>
 
+  <script src="js/bg.js"></script>
   <script src="js/site.js"></script>
   <script src="js/discover-brands.js"></script>
 </body>
