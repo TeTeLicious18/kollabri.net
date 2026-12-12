@@ -56,9 +56,10 @@
     return (totalMinor % spotCount ? "~" : "") + money(totalMinor / spotCount, currency);
   }
 
-  function validTerms(totalMinor, spotCount) {
+  function validTerms(totalMinor, spotCount, allowZero = false) {
     return Number.isSafeInteger(totalMinor) && Number.isInteger(spotCount)
-      && spotCount >= 1 && spotCount <= MAX_SPOTS && totalMinor >= spotCount && totalMinor <= MAX_TOTAL_MINOR;
+      && spotCount >= 1 && spotCount <= MAX_SPOTS
+      && (allowZero ? totalMinor >= 0 : totalMinor >= spotCount) && totalMinor <= MAX_TOTAL_MINOR;
   }
 
   function calendarDate(value) {
@@ -125,8 +126,10 @@
     const fieldset = form.querySelector("fieldset");
     const error = form.querySelector("[role=alert]");
     const currency = baseline.currency;
-    const startingMax = Math.min(MAX_TOTAL_MINOR, Math.max(20000, baseline.totalMinor * 2));
-    form.querySelector("[data-currency]").textContent = "(" + currency + ")";
+    const allowZero = baseline.compensationType === "barter";
+    const startingMax = Math.min(MAX_TOTAL_MINOR, Math.max(20000, (baseline.totalMinor || 10000) * 2));
+    slider.min = allowZero ? "0" : "1";
+    form.querySelector("[data-currency]").textContent = "(" + currency + (allowZero ? " · 0 allowed for barter" : "") + ")";
     form.querySelector("[type=submit]").textContent = label;
 
     function setAmount(totalMinor) {
@@ -138,12 +141,12 @@
       const count = Number(spots.value);
       const summary = form.querySelector("[data-terms]");
       const difference = form.querySelector("[data-difference]");
-      if (Number.isSafeInteger(total) && total >= 1 && total <= MAX_TOTAL_MINOR) {
+      if (Number.isSafeInteger(total) && total >= (allowZero ? 0 : 1) && total <= MAX_TOTAL_MINOR) {
         slider.max = String(Math.max(Number(slider.max), total));
         slider.value = String(total);
       }
       slider.setAttribute("aria-valuetext", money(Number(slider.value), currency));
-      if (!validTerms(total, count)) {
+      if (!validTerms(total, count, allowZero)) {
         summary.replaceChildren();
         difference.textContent = "Enter a valid total for 1-100 spots.";
         return;
@@ -190,8 +193,8 @@
       if (fieldset.disabled) return;
       const totalMinor = parseMoney(amount.value);
       const spotCount = Number(spots.value);
-      if (!validTerms(totalMinor, spotCount)) {
-        showError(error, "Enter at least 0.01 per spot and at most 1,000,000 total, using up to two decimal places.");
+      if (!validTerms(totalMinor, spotCount, allowZero)) {
+        showError(error, "Enter at least 0.01 per spot (or 0.00 for barter) and at most 1,000,000 total, using up to two decimal places.");
         return;
       }
       showError(error, "");

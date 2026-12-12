@@ -46,9 +46,10 @@ public static class CampaignDashboard
         if (offset is < 0 || view is not (null or "all" or "your_turn"))
             return Results.BadRequest(new { error = "The offer filter or offset is invalid." });
 
-        var currency = await OwnedCampaigns(db, brandId).Where(x => x.Id == campaignId)
-            .Select(x => x.Currency).SingleOrDefaultAsync(ct);
-        if (currency is null) return Results.NotFound(new { error = "Campaign not found." });
+        var campaignMeta = await OwnedCampaigns(db, brandId).Where(x => x.Id == campaignId)
+            .Select(x => new { x.Currency, x.Platform, x.ProductValueMinor, x.DeliveryMode, x.CompensationType }).SingleOrDefaultAsync(ct);
+        if (campaignMeta is null) return Results.NotFound(new { error = "Campaign not found." });
+        var currency = campaignMeta.Currency;
 
         var query = OwnedNegotiations(db, brandId, campaignId);
         if (view == "your_turn")
@@ -82,13 +83,23 @@ public static class CampaignDashboard
                 {
                     id = creator?.Id, name = creator?.DisplayName ?? thread.InitiatorName,
                     bio = creator?.Bio,
+                    offersUgc = creator?.OffersUgc ?? false,
                     niches = creator?.Niches ?? [], ageGroups = creator?.AgeGroups ?? [],
                     channels = OfferChannels(creator)
                 },
                 offer = terms
             };
         });
-        return Results.Ok(new { items, currency, hasMore = threads.Count > OfferPageSize });
+        return Results.Ok(new
+        {
+            items,
+            currency,
+            platform = campaignMeta.Platform,
+            productValueMinor = campaignMeta.ProductValueMinor,
+            deliveryMode = campaignMeta.DeliveryMode,
+            compensationType = campaignMeta.CompensationType,
+            hasMore = threads.Count > OfferPageSize
+        });
     }
 
     private static List<OfferChannel> OfferChannels(Creator? creator)

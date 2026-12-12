@@ -13,6 +13,15 @@ public sealed class MarketplaceListing
     public required string Currency { get; init; }
     public int SpotCount { get; init; }
     public long TotalMinor { get; init; }
+    public string DeliveryMode { get; init; } = "creator_post";
+    public string CompensationType { get; init; } = "paid";
+    public string? GiftedProduct { get; init; }
+    public long? ProductValueMinor { get; init; }
+    public string? BriefHook { get; init; }
+    public string? BriefDos { get; init; }
+    public string? BriefDonts { get; init; }
+    public string? BriefMandatoryTags { get; init; }
+    public string UsageRights { get; init; } = "none";
     public DateOnly? StartDate { get; init; }
     public DateOnly? EndDate { get; init; }
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
@@ -52,4 +61,30 @@ public sealed class MarketplaceEntry
     public int? SpotCount { get; init; }
     public Guid? OfferId { get; init; }
     public DateTimeOffset CreatedAt { get; init; }
+}
+
+public sealed class BrandShortlistItem
+{
+    public Guid Id { get; init; } = Guid.NewGuid();
+    public Guid BrandUserId { get; init; }
+    public Guid CreatorId { get; init; }
+    public Guid? CampaignId { get; set; }
+    public string? Note { get; set; }
+    public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
+}
+
+public sealed class CollaborationReview
+{
+    public Guid Id { get; init; } = Guid.NewGuid();
+    public Guid NegotiationId { get; init; }
+    public Guid AuthorUserId { get; init; }
+    public Guid TargetUserId { get; init; }
+    public required string AuthorName { get; init; }
+    public required string AuthorRole { get; init; }
+    public required string CampaignTitle { get; init; }
+    public int Rating { get; init; }
+    public bool OnTime { get; init; } = true;
+    public bool WouldCollaborateAgain { get; init; } = true;
+    public required string Comment { get; init; }
+    public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
 }

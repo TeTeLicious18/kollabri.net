@@ -14,6 +14,8 @@ public class KollabriDbContext(DbContextOptions<KollabriDbContext> options) : Db
     public DbSet<MarketplaceEntry> MarketplaceEntries => Set<MarketplaceEntry>();
     public DbSet<CampaignPostMetric> CampaignPostMetrics => Set<CampaignPostMetric>();
     public DbSet<CampaignPostSnapshot> CampaignPostSnapshots => Set<CampaignPostSnapshot>();
+    public DbSet<BrandShortlistItem> BrandShortlistItems => Set<BrandShortlistItem>();
+    public DbSet<CollaborationReview> CollaborationReviews => Set<CollaborationReview>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -77,6 +79,20 @@ public class KollabriDbContext(DbContextOptions<KollabriDbContext> options) : Db
             entity.Property(x => x.PostUrl).HasMaxLength(500);
             entity.HasOne(x => x.Post).WithMany().HasForeignKey(x => new { x.NegotiationId, x.PostUrl })
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<BrandShortlistItem>(entity =>
+        {
+            entity.HasOne<User>().WithMany().HasForeignKey(x => x.BrandUserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Creator>().WithMany().HasForeignKey(x => x.CreatorId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(x => new { x.BrandUserId, x.CreatorId, x.CampaignId });
+        });
+
+        modelBuilder.Entity<CollaborationReview>(entity =>
+        {
+            entity.HasOne<MarketplaceNegotiation>().WithMany().HasForeignKey(x => x.NegotiationId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(x => new { x.NegotiationId, x.AuthorUserId }).IsUnique();
+            entity.HasIndex(x => new { x.TargetUserId, x.CreatedAt });
         });
     }
 }

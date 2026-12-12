@@ -9,8 +9,10 @@
   const campaign = get("campaign");
   const creator = get("creator");
   const offerFilter = get("offer-filter");
+  const offerSort = get("offer-sort");
   const moreOffers = get("offers-more");
   const viewButtons = get("views-switch").querySelectorAll("[data-campaign-view]");
+  const growth = window.KollabriGrowth;
   const params = new URLSearchParams(location.search);
   const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const demo = isLocal && params.get("demo") === "1";
@@ -21,8 +23,11 @@
   const trend = window.KollabriDashboardTrend.mount(get("trend"));
   const guidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
   const offerStatus = { your_turn: "Needs review", waiting: "Waiting for creator", agreed: "Accepted", open: "No active offer" };
-  let view = demo || params.get("view") === "performance" ? "performance" : "offers";
+  const initialView = params.get("view");
+  let view = demo ? "performance" : ["performance", "shortlist"].includes(initialView) ? initialView : "offers";
   let campaigns = [];
+  let cachedOffers = [];
+  let cachedOfferMeta = { currency: "RON", platform: "", productValueMinor: 0 };
   let report = null;
   let reportRequest;
   let revision = 0;
@@ -139,17 +144,45 @@
     return value == null ? "\u2014" : number.format(value);
   }
 
-  function offerCard({ negotiationId, status, creator, offer }, currency) {
-    const card = element("article", "creator-card campaign-offer");
+  function offerCard(annotated, currency) {
+    const { item: { negotiationId, status, creator, offer }, cpm, isBestCpm } = annotated;
+    const card = element("article", "creator-card campaign-offer" + (isBestCpm ? " is-best-cpm" : ""));
     const heading = element("div", "campaign-offer-heading");
+    const titleWrap = element("div", "campaign-offer-title-wrap");
+    if (creator.id) {
+      const profileLink = element("a", "discover-card-title-link", creator.name);
+      profileLink.href = "/creator-profile?id=" + encodeURIComponent(creator.id);
+      const h3 = element("h3");
+      h3.append(profileLink);
+      titleWrap.append(h3);
+    } else {
+      titleWrap.append(element("h3", "", creator.name));
+    }
     const badge = element("span", "campaign-offer-status", offerStatus[status]);
     badge.dataset.status = status;
-    heading.append(element("h3", "", creator.name), badge);
+    heading.append(titleWrap, badge);
     card.append(heading);
+
+    const trustBadges = element("div", "trust-badges-row offer-trust-row");
+    if (isBestCpm) trustBadges.append(element("span", "trust-badge is-emerald", "Best Est. CPM"));
+    if (creator.offersUgc) trustBadges.append(element("span", "trust-badge is-cyan", "UGC Ready"));
+    if (creator.trustSummary?.averageRating) {
+      trustBadges.append(element("span", "trust-badge is-violet", creator.trustSummary.averageRating.toFixed(1) + "★"));
+    }
+    if (trustBadges.childElementCount) card.append(trustBadges);
+
     if (offer) {
       const count = offer.spotCount;
       card.append(element("p", "campaign-offer-price",
         `${money(offer.totalMinor, currency)} total \u00b7 ${count} ${count === 1 ? "spot" : "spots"}`));
+      const cpmLine = element("p", "offer-cpm-pill");
+      if (cpm) {
+        cpmLine.textContent = `Est. CPM: ${money(cpm.cpmMinor, currency)} / 1K reach (${platformNames[cpm.platform] || cpm.platform}${cpm.usesBarterValue ? " \u00b7 barter value" : ""})`;
+      } else {
+        cpmLine.textContent = "Est. CPM: Reach not reported yet";
+        cpmLine.classList.add("is-muted");
+      }
+      card.append(cpmLine);
     }
     if (creator.niches.length || creator.ageGroups.length) {
       const profile = [creator.niches.length ? "Niches: " + creator.niches.join(", ") : "",
@@ -196,17 +229,37 @@
     return card;
   }
 
+  function renderCachedOffers() {
+    const annotated = growth
+      ? growth.annotateAndSortOffers(cachedOffers, {
+          campaignPlatform: cachedOfferMeta.platform,
+          sortBy: offerSort ? offerSort.value : "default",
+          productValueMinor: cachedOfferMeta.productValueMinor
+        })
+      : cachedOffers.map((item, idx) => ({ originalIndex: idx, item, cpm: null, isBestCpm: false }));
+    get("offers-list").replaceChildren(...annotated.map((entry) => offerCard(entry, cachedOfferMeta.currency)));
+  }
+
   async function loadOffers(id, current) {
     moreOffers.disabled = true;
     showError(get("offers-error"), "");
-    if (!offerOffset) get("offers-status").textContent = "Loading offers...";
+    if (!offerOffset) {
+      cachedOffers = [];
+      get("offers-status").textContent = "Loading offers...";
+    }
     const query = new URLSearchParams({ view: offerFilter.value, offset: String(offerOffset) });
     try {
       const page = await request(base + encodeURIComponent(id) + "/offers?" + query, { signal: reportRequest.signal });
       if (revision !== current) return;
       if (!Array.isArray(page.items) || (page.hasMore && !page.items.length))
         throw new Error("The offer list could not be loaded.");
-      get("offers-list").append(...page.items.map((item) => offerCard(item, page.currency)));
+      cachedOfferMeta = {
+        currency: page.currency,
+        platform: page.platform || "",
+        productValueMinor: page.productValueMinor || 0
+      };
+      cachedOffers.push(...page.items);
+      renderCachedOffers();
       offerOffset += page.items.length;
       moreOffers.hidden = !page.hasMore;
       get("offers-status").textContent = offerOffset ? "" : offerFilter.value === "your_turn"
@@ -220,6 +273,144 @@
       }
     } finally {
       if (revision === current) moreOffers.disabled = false;
+    }
+  }
+
+  async function loadShortlist(id, current) {
+    const statusEl = get("shortlist-status");
+    const errorEl = get("shortlist-error");
+    const wrapEl = get("shortlist-wrap");
+    const rowsEl = get("shortlist-rows");
+    showError(errorEl, "");
+    wrapEl.hidden = true;
+    rowsEl.replaceChildren();
+    statusEl.textContent = "Loading saved creators...";
+
+    const brief = campaigns.find((item) => item.id === id);
+    try {
+      const data = await request("/shortlists?campaignId=" + encodeURIComponent(id), { signal: reportRequest.signal });
+      if (revision !== current) return;
+      const items = Array.isArray(data.items) ? data.items : [];
+      if (!items.length) {
+        statusEl.textContent = "No creators shortlisted yet. Save candidates from Discover creators, My brand profile suggestions, or any Creator Media Kit.";
+        return;
+      }
+      statusEl.textContent = "";
+      wrapEl.hidden = false;
+
+      const computed = items.map((entry) => {
+        const c = entry.creator;
+        const cpm = brief && growth
+          ? growth.calculateEstimatedCpm(brief.totalMinor, c.channels || [], brief.platform, brief.productValueMinor || 0)
+          : null;
+        return { entry, c, cpm };
+      });
+      const validCpms = computed.filter((x) => x.cpm && x.cpm.cpmMinor > 0);
+      const lowestCpm = validCpms.length >= 2 ? Math.min(...validCpms.map((x) => x.cpm.cpmMinor)) : null;
+
+      rowsEl.replaceChildren(...computed.map(({ entry, c, cpm }) => {
+        const tr = element("tr");
+
+        const nameTd = element("td");
+        const link = element("a", "discover-card-title-link", c.displayName);
+        link.href = "/creator-profile?id=" + encodeURIComponent(c.id);
+        nameTd.append(element("strong", "", ""));
+        nameTd.firstChild.append(link);
+        if (entry.note) nameTd.append(element("div", "field-hint", entry.note));
+        else if (c.niches?.length) nameTd.append(element("div", "field-hint", c.niches.slice(0, 2).join(" \u00b7 ")));
+
+        const reachTd = element("td");
+        const bestCh = growth ? (c.channels || []).find((ch) => ch.platform === brief?.platform && ch.reach30d) || (c.channels || []).find((ch) => ch.reach30d) : null;
+        if (bestCh && bestCh.reach30d) {
+          reachTd.append(element("strong", "", number.format(bestCh.reach30d)),
+            element("div", "field-hint", (platformNames[bestCh.platform] || bestCh.platform) + " (30d)"));
+        } else {
+          reachTd.textContent = "Not reported";
+        }
+
+        const trustTd = element("td");
+        const pills = element("div", "trust-badges-row");
+        if (c.trustSummary?.averageRating) pills.append(element("span", "trust-badge is-violet", c.trustSummary.averageRating.toFixed(1) + "★"));
+        if (c.trustSummary?.completedCount) pills.append(element("span", "trust-badge is-blue", c.trustSummary.completedCount + " collabs"));
+        if (c.offersUgc) pills.append(element("span", "trust-badge is-cyan", "UGC Ready"));
+        if (!pills.childElementCount) pills.textContent = "New creator";
+        trustTd.append(pills);
+
+        const rateTd = element("td");
+        if (c.lowestRate) {
+          rateTd.append(element("strong", "", money(c.lowestRate.totalMinor, c.lowestRate.currency)),
+            element("div", "field-hint", c.lowestRate.format));
+        } else {
+          rateTd.textContent = "Custom per brief";
+        }
+
+        const cpmTd = element("td");
+        if (cpm && brief) {
+          cpmTd.append(element("strong", "", money(cpm.cpmMinor, brief.currency) + " / 1K"));
+          if (lowestCpm !== null && cpm.cpmMinor === lowestCpm) {
+            cpmTd.append(element("div", "", ""));
+            cpmTd.lastChild.append(element("span", "trust-badge is-emerald", "Best CPM"));
+          }
+        } else {
+          cpmTd.textContent = "\u2014";
+        }
+
+        const actionsTd = element("td");
+        const actionGroup = element("div", "shortlist-row-actions");
+        if (brief && brief.status === "open") {
+          const inviteBtn = element("button", "btn btn-primary btn-sm", "Invite to brief");
+          inviteBtn.type = "button";
+          inviteBtn.addEventListener("click", async () => {
+            inviteBtn.disabled = true;
+            inviteBtn.textContent = "Inviting...";
+            showError(errorEl, "");
+            try {
+              const thread = await request("/listings/" + encodeURIComponent(brief.id) + "/invite", {
+                method: "POST",
+                body: {
+                  creatorId: c.id,
+                  totalMinor: brief.totalMinor,
+                  spotCount: brief.spotCount,
+                  note: "Hi " + c.displayName + "! We shortlisted your profile for " + brief.title + " and would love to collaborate."
+                }
+              });
+              window.location.href = openChat(thread.id);
+            } catch (err) {
+              if (err.status === 409 && err.data?.negotiationId) {
+                window.location.href = openChat(err.data.negotiationId);
+                return;
+              }
+              showError(errorEl, err.message);
+              inviteBtn.disabled = false;
+              inviteBtn.textContent = "Invite to brief";
+            }
+          });
+          actionGroup.append(inviteBtn);
+        }
+        const removeBtn = element("button", "btn btn-secondary btn-sm", "Remove");
+        removeBtn.type = "button";
+        removeBtn.addEventListener("click", async () => {
+          removeBtn.disabled = true;
+          try {
+            await request("/shortlists/" + encodeURIComponent(c.id), { method: "DELETE" });
+            loadShortlist(id, current);
+          } catch (err) {
+            showError(errorEl, err.message);
+            removeBtn.disabled = false;
+          }
+        });
+        actionGroup.append(removeBtn);
+        actionsTd.append(actionGroup);
+
+        tr.append(nameTd, reachTd, trustTd, rateTd, cpmTd, actionsTd);
+        return tr;
+      }));
+    } catch (error) {
+      if (revision !== current || error.name === "AbortError") return;
+      if (!handleAccess(error)) {
+        statusEl.textContent = "";
+        showError(errorEl, "Could not load shortlist. " + error.message);
+      }
     }
   }
 
@@ -367,6 +558,7 @@
     report = null;
     get("report").hidden = true;
     get("offers").hidden = true;
+    get("shortlist").hidden = true;
     get("offers-list").replaceChildren();
     moreOffers.hidden = true;
     offerOffset = 0;
@@ -384,14 +576,16 @@
     if (!demo) {
       const url = new URL(location.href);
       url.searchParams.set("campaign", id);
-      if (view === "performance") url.searchParams.set("view", view);
+      if (view === "performance" || view === "shortlist") url.searchParams.set("view", view);
       else url.searchParams.delete("view");
       history.replaceState(history.state, "", url);
       updateLogin();
       const brief = campaigns.find((item) => item.id === id);
       get("brief").href = "/marketplace?listing=" + encodeURIComponent(id);
       get("brief").hidden = false;
-      get("brief-summary").textContent = [platformNames[brief.platform], money(brief.totalMinor, brief.currency),
+      const modeText = brief.deliveryMode === "ugc_only" ? "UGC only" : brief.deliveryMode === "hybrid" ? "Post + UGC" : "";
+      const priceText = brief.compensationType === "barter" ? "Barter (" + (brief.giftedProduct || "Product") + ")" : money(brief.totalMinor, brief.currency);
+      get("brief-summary").textContent = [platformNames[brief.platform], modeText, priceText,
         listingPeriod(brief)].filter(Boolean).join(" \u00b7 ");
       get("brief-summary").hidden = false;
     }
@@ -405,6 +599,12 @@
       get("feedback").textContent = "";
       get("offers").hidden = false;
       await loadOffers(id, current);
+      return;
+    }
+    if (view === "shortlist") {
+      get("feedback").textContent = "";
+      get("shortlist").hidden = false;
+      await loadShortlist(id, current);
       return;
     }
     get("feedback").textContent = "Loading campaign report...";
@@ -455,6 +655,7 @@
     changeCampaign();
   }));
   offerFilter.addEventListener("change", changeCampaign);
+  if (offerSort) offerSort.addEventListener("change", renderCachedOffers);
   moreOffers.addEventListener("click", () => loadOffers(campaign.value, revision));
   creator.addEventListener("change", () => {
     resetEntry();

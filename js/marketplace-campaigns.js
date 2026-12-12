@@ -3,6 +3,7 @@
 
   const { element, showError, request, money, parseMoney, perSpot, validTerms, terms,
     openChat, offerEditor, platformNames, listingPeriod } = window.MarketplaceUI;
+  const growth = window.KollabriGrowth;
   const byId = (id) => document.getElementById(id);
   const grid = byId("marketplace-grid");
   if (!grid) return;
@@ -82,15 +83,26 @@
     const card = element("article", "creator-card marketplace-card");
     const badges = element("div", "marketplace-card-header");
     badges.append(roleBadge(listing), element("span", "marketplace-badge", platformNames[listing.platform]));
+    if (listing.deliveryMode === "ugc_only") badges.append(element("span", "trust-badge is-cyan", "UGC only"));
+    else if (listing.deliveryMode === "hybrid") badges.append(element("span", "trust-badge is-violet", "Post + UGC"));
+    if (listing.compensationType === "barter") badges.append(element("span", "trust-badge is-emerald", "Barter / Gifted"));
+    else if (listing.compensationType === "barter_plus_fee") badges.append(element("span", "trust-badge is-blue", "Product + Fee"));
     if (listing.status === "closed") badges.append(element("span", "marketplace-badge", "Closed"));
 
     const creator = listing.ownerRole === "creator";
     const pricing = element("div", "marketplace-card-price");
+    const priceHeadline = listing.compensationType === "barter"
+      ? "Barter" + (listing.productValueMinor ? " (val. " + money(listing.productValueMinor, listing.currency) + ")" : "")
+      : creator
+        ? perSpot(listing.totalMinor, listing.spotCount, listing.currency) + " per spot"
+        : money(listing.totalMinor, listing.currency) + (listing.compensationType === "barter_plus_fee" ? " + Product" : " total");
     pricing.append(
-      element("strong", "", creator ? perSpot(listing.totalMinor, listing.spotCount, listing.currency) + " per spot"
-        : money(listing.totalMinor, listing.currency) + " total"),
+      element("strong", "", priceHeadline),
       element("p", "field-hint", spots(listing.spotCount) + " / " + listing.format)
     );
+    if (listing.giftedProduct) {
+      pricing.append(element("p", "field-hint", "Includes: " + listing.giftedProduct));
+    }
     const period = listingPeriod(listing);
     if (period) pricing.append(element("p", "field-hint", period));
     const details = link("View listing", "/marketplace?listing=" + encodeURIComponent(listing.id));
@@ -129,8 +141,8 @@
     }
 
     const params = new URLSearchParams(new FormData(filters));
-    for (const key of ["q", "platform", "currency"]) {
-      if (!params.get(key).trim()) params.delete(key);
+    for (const key of ["q", "platform", "currency", "deliveryMode", "compensationType"]) {
+      if (!params.get(key)?.trim()) params.delete(key);
     }
     const activeCampaigns = mine && member.role === "brand" && !includeClosed.checked;
     if (mine) {
@@ -227,15 +239,48 @@
     field.focus();
   }
 
+  function renderStructuredBriefBox(listing) {
+    if (!growth || !growth.hasStructuredBrief(listing)) return null;
+    const box = element("div", "structured-brief-card");
+    box.append(element("h3", "structured-brief-heading", "Structured brief & collaboration mode"));
+    const dl = element("dl", "structured-brief-dl");
+    const addRow = (dtText, ddText) => {
+      if (!ddText) return;
+      const row = element("div");
+      row.append(element("dt", "", dtText), element("dd", "", ddText));
+      dl.append(row);
+    };
+    addRow("Delivery mode", growth.DELIVERY_MODE_DESCRIPTIONS[listing.deliveryMode || "creator_post"]);
+    if (listing.giftedProduct) {
+      addRow("Gifted product", listing.giftedProduct + (listing.productValueMinor ? " (est. " + money(listing.productValueMinor, listing.currency) + ")" : ""));
+    }
+    addRow("Creative hook", listing.briefHook);
+    addRow("Do's", listing.briefDos);
+    addRow("Don'ts", listing.briefDonts);
+    addRow("Mandatory tags", listing.briefMandatoryTags);
+    if (listing.usageRights && listing.usageRights !== "none") {
+      addRow("Usage rights", growth.USAGE_RIGHTS_LABELS[listing.usageRights] || listing.usageRights);
+    }
+    box.append(dl);
+    return box;
+  }
+
   function renderListing(listing, version) {
     byId("listing-dialog-title").textContent = listing.title;
     const intro = element("div", "marketplace-card-header");
     intro.append(roleBadge(listing), element("span", "field-hint", listing.ownerName + " / "
       + platformNames[listing.platform] + " / " + listing.format));
+    if (listing.deliveryMode === "ugc_only") intro.append(element("span", "trust-badge is-cyan", "UGC only"));
+    else if (listing.deliveryMode === "hybrid") intro.append(element("span", "trust-badge is-violet", "Post + UGC"));
+    if (listing.compensationType === "barter") intro.append(element("span", "trust-badge is-emerald", "Barter / Gifted"));
+    else if (listing.compensationType === "barter_plus_fee") intro.append(element("span", "trust-badge is-blue", "Product + Fee"));
+
     listingContent.replaceChildren(intro, element("p", "marketplace-description", listing.description),
       terms(listing.totalMinor, listing.spotCount, listing.currency));
     const period = listingPeriod(listing);
     if (period) listingContent.append(element("p", "field-hint", "Collaboration period: " + period));
+    const briefBox = renderStructuredBriefBox(listing);
+    if (briefBox) listingContent.append(briefBox);
 
     if (listing.status === "closed") {
       listingContent.append(element("p", "field-hint", "Closed to new offers. Existing conversations can continue."));
@@ -294,18 +339,45 @@
     }
   }
 
+  function syncPostCompensationFields() {
+    const comp = postForm.elements.namedItem("compensationType")?.value || "paid";
+    const barterBox = byId("post-listing-barter");
+    const priceInput = postForm.elements.namedItem("price");
+    const giftedInput = postForm.elements.namedItem("giftedProduct");
+    const needsProduct = comp === "barter" || comp === "barter_plus_fee";
+    if (barterBox) {
+      barterBox.hidden = !needsProduct;
+      barterBox.disabled = !needsProduct;
+    }
+    if (giftedInput) giftedInput.required = needsProduct;
+    if (priceInput) {
+      if (comp === "barter") {
+        priceInput.value = "0.00";
+        priceInput.readOnly = true;
+      } else {
+        priceInput.readOnly = false;
+      }
+    }
+  }
+
   function postTerms() {
     const data = new FormData(postForm);
-    const price = parseMoney(data.get("price"));
+    const comp = data.get("compensationType") || "paid";
+    const price = comp === "barter" ? 0 : parseMoney(data.get("price"));
     const spotCount = Number(data.get("spotCount"));
     return {
-      price, spotCount, currency: data.get("currency"),
-      totalMinor: member.role === "creator" ? price * spotCount : price
+      comp, price, spotCount, currency: data.get("currency"),
+      totalMinor: comp === "barter" ? 0 : (member?.role === "creator" ? price * spotCount : price)
     };
   }
 
   function previewPost() {
-    const { totalMinor, spotCount, currency } = postTerms();
+    syncPostCompensationFields();
+    const { comp, totalMinor, spotCount, currency } = postTerms();
+    if (comp === "barter") {
+      byId("post-listing-preview").textContent = "Product barter collaboration (" + spotCount + (spotCount === 1 ? " spot" : " spots") + " · " + money(0, currency) + " cash fee)";
+      return;
+    }
     byId("post-listing-preview").textContent = validTerms(totalMinor, spotCount)
       ? money(totalMinor, currency) + " total / " + perSpot(totalMinor, spotCount, currency) + " per spot"
       : "Enter a valid amount and number of spots.";
@@ -373,16 +445,31 @@
     const fieldset = postForm.querySelector("fieldset");
     if (fieldset.disabled) return;
     const error = byId("post-listing-error");
-    const { price, totalMinor, spotCount, currency } = postTerms();
-    if (!validTerms(totalMinor, spotCount)) {
-      showError(error, "Enter at least 0.01 per spot and at most 1,000,000 total, using up to two decimal places.");
+    const { comp, price, totalMinor, spotCount, currency } = postTerms();
+    if (!validTerms(totalMinor, spotCount, comp === "barter")) {
+      showError(error, "Enter at least 0.01 per spot (or choose Barter) and at most 1,000,000 total, using up to two decimal places.");
       return;
     }
     const data = new FormData(postForm);
+    const rawProdVal = String(data.get("productValue") || "").trim();
+    const productValueMinor = rawProdVal ? parseMoney(rawProdVal) : null;
+    if (rawProdVal && !Number.isFinite(productValueMinor)) {
+      showError(error, "Enter a valid estimated product value using up to two decimal places.");
+      return;
+    }
     const body = {
       title: data.get("title"), description: data.get("description"), format: data.get("format"),
       platform: data.get("platform"), currency, spotCount,
-      ...(member.role === "creator" ? { pricePerSpotMinor: price }
+      deliveryMode: data.get("deliveryMode") || "creator_post",
+      compensationType: comp,
+      giftedProduct: data.get("giftedProduct") || null,
+      productValueMinor,
+      briefHook: data.get("briefHook") || null,
+      briefDos: data.get("briefDos") || null,
+      briefDonts: data.get("briefDonts") || null,
+      briefMandatoryTags: data.get("briefMandatoryTags") || null,
+      usageRights: data.get("usageRights") || "none",
+      ...(member.role === "creator" ? (comp === "barter" ? {} : { pricePerSpotMinor: price })
         : { totalMinor, startDate: data.get("startDate"), endDate: data.get("endDate") })
     };
     showError(error, "");

@@ -13,6 +13,7 @@
   byId("negotiations-workspace").hidden = false;
 
   const { element, request, showError, offerEditor, money, perSpot, calendarDate, listingPeriod } = window.MarketplaceUI;
+  const growth = window.KollabriGrowth;
   const list = byId("negotiations-list");
   const chat = byId("negotiation-chat");
   const placeholder = byId("negotiation-placeholder");
@@ -136,6 +137,10 @@
     return data.id + ":" + (data.agreement ? "agreed" : data.currentOffer?.id || "open");
   }
 
+  function dealRenderKey(data) {
+    return offerKey(data) + ":" + (data.collaboration ? data.collaboration.status + ":" + Boolean(data.collaboration.myReview) : "none");
+  }
+
   function showEditor() {
     const baseline = thread.currentOffer || thread.listing;
     const countering = Boolean(thread.currentOffer);
@@ -181,12 +186,18 @@
     const deal = byId("negotiation-deal");
     const offer = thread.agreement || thread.currentOffer;
     const summary = element("div");
+    const modeRow = element("div", "trust-badges-row offer-trust-row");
+    if (thread.listing.deliveryMode === "ugc_only") modeRow.append(element("span", "trust-badge is-cyan", "UGC only"));
+    else if (thread.listing.deliveryMode === "hybrid") modeRow.append(element("span", "trust-badge is-violet", "Post + UGC"));
+    if (thread.listing.compensationType === "barter") modeRow.append(element("span", "trust-badge is-emerald", "Barter"));
+    else if (thread.listing.compensationType === "barter_plus_fee") modeRow.append(element("span", "trust-badge is-blue", "Product + Fee"));
     summary.append(element("p", "negotiation-deal-label", thread.agreement ? "Agreed terms"
       : offer?.isMine ? "Offer sent" : offer ? "Offer received" : "Listed terms"), offerPrice(offer || thread.listing));
+    if (modeRow.childElementCount) summary.append(modeRow);
     const period = listingPeriod(thread.listing);
     if (period) summary.append(element("p", "field-hint", period));
     if (thread.agreement) summary.append(element("p", "field-hint", "No payment was made."));
-    if (offer && thread.fee) {
+    if (offer && thread.fee && offer.totalMinor > 0) {
       const fees = action("Kollabri fees: " + thread.fee.rateBps / 100 + "% per side", () => reviewFees(offer));
       fees.className = "negotiation-fee-link";
       fees.setAttribute("aria-haspopup", "dialog");
@@ -195,7 +206,12 @@
     deal.replaceChildren(summary);
     const buttons = element("div", "marketplace-offer-actions");
     if (thread.agreement) {
-      if (thread.collaboration) buttons.append(action("Collaboration", openCollaboration));
+      if (thread.collaboration) {
+        const collabLabel = thread.collaboration.status === "approved" && !thread.collaboration.myReview
+          ? "Collaboration · Leave review"
+          : "Collaboration";
+        buttons.append(action(collabLabel, openCollaboration, thread.collaboration.status === "approved" && !thread.collaboration.myReview));
+      }
       const contract = element("a", "btn btn-primary btn-sm", "Sign contract");
       contract.href = contractUrl();
       buttons.append(contract);
@@ -269,7 +285,7 @@
   }
 
   function renderCollaboration() {
-    const { status, dueDate, deliveryUrl, revisionNote, version } = thread.collaboration;
+    const { status, dueDate, deliveryUrl, revisionNote, version, myReview, partnerReview } = thread.collaboration;
     const isBrand = thread.listing.isMine ? thread.listing.ownerRole === "brand" : thread.listing.ownerRole === "creator";
     collaborationVersion = version;
     showError(collaborationError, "");
@@ -296,6 +312,28 @@
     delivery.append(element("dt", "", "Delivery"), deliveryValue);
     details.append(deadline, delivery);
     collaborationContent.replaceChildren(details);
+
+    if (growth && growth.hasStructuredBrief(thread.listing)) {
+      const briefDetails = element("details", "collaboration-brief-box");
+      briefDetails.open = status !== "approved";
+      briefDetails.append(element("summary", "", "Agreed creative brief & mode"));
+      const dl = element("dl", "structured-brief-dl");
+      const addItem = (k, v) => {
+        if (!v) return;
+        const r = element("div");
+        r.append(element("dt", "", k), element("dd", "", v));
+        dl.append(r);
+      };
+      addItem("Mode", growth.DELIVERY_MODE_DESCRIPTIONS[thread.listing.deliveryMode || "creator_post"]);
+      if (thread.listing.giftedProduct) addItem("Product", thread.listing.giftedProduct);
+      addItem("Hook", thread.listing.briefHook);
+      addItem("Do's", thread.listing.briefDos);
+      addItem("Don'ts", thread.listing.briefDonts);
+      addItem("Tags", thread.listing.briefMandatoryTags);
+      briefDetails.append(dl);
+      collaborationContent.append(briefDetails);
+    }
+
     if (revisionNote) {
       const note = element("p", "collaboration-note");
       note.append(element("strong", "", "Revision requested: "), revisionNote);
@@ -327,6 +365,85 @@
       note.rows = 3;
       note.maxLength = 500;
       collaborationContent.append(approve, collaborationForm("request_revision", "What needs to change?", note, "Request revision"));
+    } else if (status === "approved") {
+      const reviewSection = element("section", "collaboration-review-panel");
+      reviewSection.append(element("h3", "", "Verified collaboration reviews"));
+      const starsFn = growth ? growth.formatStars : (r) => r + "/5";
+
+      if (partnerReview) {
+        const partnerBox = element("div", "verified-review-card is-compact");
+        partnerBox.append(
+          element("strong", "", thread.partnerName + " rated you " + starsFn(partnerReview.rating)),
+          element("p", "verified-review-comment", "\u201c" + partnerReview.comment + "\u201d")
+        );
+        reviewSection.append(partnerBox);
+      }
+
+      if (myReview) {
+        const myBox = element("div", "verified-review-card is-compact");
+        myBox.append(
+          element("strong", "", "Your verified review: " + starsFn(myReview.rating)),
+          element("p", "verified-review-comment", "\u201c" + myReview.comment + "\u201d")
+        );
+        reviewSection.append(myBox);
+      } else {
+        const revForm = element("form", "collaboration-form review-submit-form");
+        const ratingLabel = element("label", "field");
+        ratingLabel.append(element("span", "", "Rating for " + thread.partnerName));
+        const ratingSelect = element("select");
+        ratingSelect.name = "rating";
+        [
+          ["5", "5 \u2605 \u2014 Exceptional collaboration"],
+          ["4", "4 \u2605 \u2014 Great collaboration"],
+          ["3", "3 \u2605 \u2014 Good, minor friction"],
+          ["2", "2 \u2605 \u2014 Below expectations"],
+          ["1", "1 \u2605 \u2014 Poor experience"]
+        ].forEach(([val, txt]) => ratingSelect.append(new Option(txt, val)));
+        ratingLabel.append(ratingSelect);
+
+        const onTimeWrap = element("label", "portfolio-ugc-check");
+        const onTimeCheck = element("input");
+        onTimeCheck.type = "checkbox";
+        onTimeCheck.checked = true;
+        onTimeWrap.append(onTimeCheck, element("span", "", isBrand ? "Delivered on or before agreed deadline" : "Clear brief & timely review"));
+
+        const commentLabel = element("label", "field");
+        commentLabel.append(element("span", "", "Short public feedback"));
+        const commentBox = element("textarea");
+        commentBox.rows = 3;
+        commentBox.maxLength = 400;
+        commentBox.required = true;
+        commentBox.placeholder = isBrand
+          ? "e.g. Delivered crisp hooks ahead of schedule and followed every brief requirement."
+          : "e.g. Super clear brief, smooth communication, and fast approval.";
+        commentLabel.append(commentBox);
+
+        const submitRev = element("button", "btn btn-primary btn-sm", "Publish verified review");
+        submitRev.type = "submit";
+        revForm.append(ratingLabel, onTimeWrap, commentLabel, submitRev);
+        revForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          showError(collaborationError, "");
+          submitRev.disabled = true;
+          try {
+            const saved = await mutate("/reviews", {
+              rating: Number(ratingSelect.value),
+              onTime: onTimeCheck.checked,
+              wouldCollaborateAgain: Number(ratingSelect.value) >= 4,
+              comment: commentBox.value.trim()
+            });
+            if (saved && collaborationDialog.open) {
+              renderCollaboration();
+            }
+          } catch (err) {
+            showError(collaborationError, err.message);
+          } finally {
+            submitRev.disabled = false;
+          }
+        });
+        reviewSection.append(revForm);
+      }
+      collaborationContent.append(reviewSection);
     }
   }
 
@@ -392,7 +509,9 @@
         const label = thread.agreement?.id === entry.id ? "Accepted" : thread.currentOffer?.id === entry.id ? "Active"
           : declined.has(entry.id) ? "Declined" : "Replaced";
         const previousOffer = byEntryId.get(entry.offerId);
-        const offerTitle = entry.sequence === 1 && thread.listing.ownerRole === "brand" ? "Application"
+        const brandSentFirst = thread.listing.ownerRole === "brand" && (thread.listing.isMine === entry.isMine);
+        const offerTitle = entry.sequence === 1 && thread.listing.ownerRole === "brand"
+          ? (brandSentFirst ? "Campaign invite" : "Application")
           : !entry.offerId ? "Offer"
             : previousOffer && previousOffer.isMine !== entry.isMine ? "Counteroffer" : "Updated offer";
         const heading = element("div", "negotiation-offer-heading");
@@ -412,9 +531,9 @@
   }
 
   function applyThread(latest) {
-    if (latest.id !== selected || (thread && latest.revision <= thread.revision)) return;
+    if (latest.id !== selected || (thread && latest.revision < thread.revision)) return;
     const openingChat = !thread;
-    const oldKey = thread && offerKey(thread);
+    const oldDealKey = thread && dealRenderKey(thread);
     if (!thread || latest.entries[0]?.sequence > thread.revision + 1) {
       entries.clear();
       hasEarlier = latest.hasMore;
@@ -430,7 +549,7 @@
     chat.hidden = false;
     placeholder.hidden = true;
     document.body.classList.add("inbox-has-thread");
-    if (oldKey !== offerKey(thread)) renderDeal();
+    if (oldDealKey !== dealRenderKey(thread)) renderDeal();
     if (editor.open && editorKey !== offerKey(thread)) {
       showError(editorNotice, "Terms changed while you were editing. Close this draft and respond to the latest offer.");
     }

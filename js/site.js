@@ -366,7 +366,7 @@
     setupMessageBadge(messagesItem.firstElementChild);
 
     var profileHref = user.role === "brand" ? "/brands" : "/creators";
-    var profileLabel = user.role === "brand" ? "My brand profile" : "My profile";
+    var profileLabel = user.role === "brand" ? "My brand profile" : "My creator profile";
     var existingProfile = dropdown.querySelector('a[href="' + profileHref + '"]');
     if (existingProfile) existingProfile.parentElement.remove();
     dropdown.prepend(navLink(profileLabel, profileHref));

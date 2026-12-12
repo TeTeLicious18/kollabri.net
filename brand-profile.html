@@ -6,7 +6,7 @@
   <title>Kollabri — Brand Profile</title>
   <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Explore brand details, creator partnership preferences, and active campaign announcements on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=message-unread-1">
+  <link rel="stylesheet" href="css/style.css?v=profile-match-1">
   <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
@@ -29,14 +29,24 @@
     <p class="back-link-row">
       <a href="/#top">&larr; Back to home</a>
       <span class="back-sep">·</span>
+      <a href="/discover-brands">All brands</a>
+      <span class="back-sep">·</span>
       <a href="/marketplace?role=brand">All open campaigns</a>
     </p>
 
+    <div id="brand-preview-banner" class="public-preview-banner" hidden>
+      <div class="public-preview-banner-copy">
+        <span class="public-preview-pill">Public view</span>
+        <p id="brand-preview-banner-text">This is how creators and visitors see your brand profile on Kollabri.</p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="/brands">Back to edit profile</a>
+    </div>
+
     <div id="brand-not-found" class="empty-state" hidden>
-      <h2>Brand profile not found</h2>
-      <p>We couldn't find that brand in the sample directory.</p>
+      <h2 id="brand-not-found-title">Brand profile not found</h2>
+      <p id="brand-not-found-text">We couldn't find that brand in the directory.</p>
       <p class="section-cta">
-        <a class="btn btn-primary btn-sm" href="/marketplace?role=brand">Browse open campaigns</a>
+        <a class="btn btn-primary btn-sm" id="brand-not-found-cta" href="/discover-brands">Browse brands</a>
       </p>
     </div>
 
@@ -53,6 +63,7 @@
             <h1 id="br-name"></h1>
             <p class="profile-location" id="br-location"></p>
             <p class="profile-bio" id="br-bio"></p>
+            <div class="trust-badges-row" id="br-trust-badges" hidden></div>
           </div>
         </div>
         <picture class="hero-art" aria-hidden="true">
@@ -83,6 +94,17 @@
         <div class="preview-tags" id="br-niches"></div>
       </section>
 
+      <section class="form-section reveal" id="br-reviews-section">
+        <div class="section-split-head">
+          <div>
+            <h2>Verified creator reviews</h2>
+            <p class="section-hint" id="br-reviews-subtitle">Feedback from creators after completed collaborations on Kollabri.</p>
+          </div>
+          <div class="reviews-kpi-pill" id="br-reviews-kpi" hidden></div>
+        </div>
+        <div class="verified-reviews-grid" id="br-reviews-list"></div>
+      </section>
+
       <section class="form-section reveal">
         <h2>Campaign announcements from this brand</h2>
         <p class="section-hint" id="br-campaigns-hint"></p>
@@ -100,9 +122,11 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=campaign-applications-1"></script>
+  <script src="js/site.js?v=profile-match-1"></script>
   <script src="js/campaigns-data.js"></script>
-  <script src="js/profiles-data.js"></script>
-  <script src="js/brand-profile.js?v=clean-urls-1"></script>
+  <script src="js/profiles-data.js?v=profile-match-1"></script>
+  <script src="js/kollabri-growth.js?v=growth-1"></script>
+  <script src="js/profile-matching.js?v=growth-1"></script>
+  <script src="js/brand-profile.js?v=growth-1"></script>
 </body>
 </html>
