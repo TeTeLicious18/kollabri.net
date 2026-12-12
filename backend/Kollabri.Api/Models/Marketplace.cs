@@ -1,0 +1,48 @@
+namespace Kollabri.Api.Models;
+
+public sealed class MarketplaceListing
+{
+    public Guid Id { get; init; } = Guid.NewGuid();
+    public Guid OwnerId { get; init; }
+    public required string OwnerName { get; init; }
+    public required string OwnerRole { get; init; }
+    public required string Title { get; init; }
+    public required string Description { get; init; }
+    public required string Platform { get; init; }
+    public required string Format { get; init; }
+    public required string Currency { get; init; }
+    public int SpotCount { get; init; }
+    public long TotalMinor { get; init; }
+    public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? ClosedAt { get; set; }
+}
+
+public sealed class MarketplaceNegotiation
+{
+    public Guid Id { get; init; } = Guid.NewGuid();
+    public Guid ListingId { get; init; }
+    public MarketplaceListing Listing { get; init; } = null!;
+    public Guid InitiatorId { get; init; }
+    public required string InitiatorName { get; init; }
+    public Guid? ActiveOfferId { get; set; }
+    public Guid? AcceptedOfferId { get; set; }
+    public int Revision { get; set; }
+    public int InitiatorReadSequence { get; set; }
+    public int OwnerReadSequence { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+    public List<MarketplaceEntry> Entries { get; } = [];
+}
+
+public sealed class MarketplaceEntry
+{
+    public Guid Id { get; init; } = Guid.NewGuid();
+    public Guid NegotiationId { get; init; }
+    public Guid AuthorId { get; init; }
+    public int Sequence { get; init; }
+    public required string Kind { get; init; }
+    public string? Text { get; init; }
+    public long? TotalMinor { get; init; }
+    public int? SpotCount { get; init; }
+    public Guid? OfferId { get; init; }
+    public DateTimeOffset CreatedAt { get; init; }
+}

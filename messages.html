@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>Kollabri — Messages</title>
-  <meta name="description" content="Manage partnership message requests, active campaign conversations, and blocked contacts in one place on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=glass-1">
+  <meta name="description" content="Chat privately, negotiate partnership offers, and review agreed terms on Kollabri.">
+  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/marketplace-inbox.css?v=inbox-1">
 </head>
 <body>
   <header class="site-header">
@@ -13,11 +14,12 @@
       <a class="logo" href="index.html#top">Kollabri</a>
       <ul class="nav-links" id="messages-nav-links">
         <li><a href="index.html#top">Home</a></li>
-        <li data-nav-role="brand"><a href="brands.html">For Brands</a></li>
-        <li data-nav-role="brand"><a href="discover.html">Discover creators</a></li>
-        <li data-nav-role="brand"><a href="post-campaign.html">Post a campaign</a></li>
+        <li><a href="marketplace.html">Marketplace</a></li>
+        <li data-nav-role="brand" hidden><a href="brands.html">For Brands</a></li>
+        <li data-nav-role="brand" hidden><a href="discover.html">Discover creators</a></li>
+        <li data-nav-role="brand" hidden><a href="marketplace.html?post=1">Post a campaign</a></li>
         <li data-nav-role="creator" hidden><a href="creators.html">My creator profile</a></li>
-        <li data-nav-role="creator" hidden><a href="campaigns.html">Brand campaigns</a></li>
+        <li data-nav-role="creator" hidden><a href="marketplace.html?role=brand">Brand campaigns</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
         <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
@@ -25,24 +27,75 @@
   </header>
 
   <main>
-    <section class="page-hero messages-hero container reveal">
+    <section class="container inbox-workspace" id="negotiations-workspace" aria-label="Messages" hidden>
+      <div class="chat-empty-placeholder" id="negotiations-gate">
+        <h1>Messages</h1>
+        <p id="negotiations-gate-status" role="status">Loading messages...</p>
+        <a class="btn btn-primary" id="negotiations-sign-in" href="login.html" hidden>Log in to see messages</a>
+        <button class="btn btn-secondary" id="negotiations-retry" type="button" hidden>Retry</button>
+      </div>
+      <p class="marketplace-error negotiation-feedback" id="negotiations-list-error" role="alert" hidden></p>
+      <div class="messages-shell inbox-shell" id="negotiations-shell" hidden>
+        <aside class="thread-sidebar negotiation-sidebar" aria-label="Conversations">
+          <div class="thread-sidebar-header inbox-list-header">
+            <h1 id="inbox-heading" tabindex="-1">Messages</h1>
+            <a href="marketplace.html">Browse listings</a>
+          </div>
+          <div class="thread-list" id="negotiations-list"></div>
+          <p class="thread-list-empty" id="negotiations-empty" hidden>No messages yet. Browse listings to start a chat.</p>
+        </aside>
+        <section class="chat-pane negotiation-pane" aria-label="Selected conversation">
+          <div class="chat-empty-placeholder" id="negotiation-placeholder">
+            <h2 id="negotiation-placeholder-title">Select a conversation</h2>
+          </div>
+          <div class="chat-active" id="negotiation-chat" hidden>
+            <header class="chat-header">
+              <button class="btn btn-secondary btn-sm inbox-back" id="negotiation-back" type="button" aria-label="Back to messages">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m12 19-7-7 7-7M5 12h14"/>
+                </svg>
+              </button>
+              <div class="chat-partner-info">
+                <div class="chat-partner-avatar negotiation-avatar" id="negotiation-avatar" aria-hidden="true"></div>
+                <div class="negotiation-partner-details">
+                  <h2 id="negotiation-partner" tabindex="-1"></h2>
+                  <a class="chat-campaign-context" id="negotiation-listing"></a>
+                </div>
+              </div>
+            </header>
+            <section class="negotiation-deal" id="negotiation-deal" aria-label="Offer summary"></section>
+            <p class="marketplace-error negotiation-feedback" id="negotiation-error" role="alert" hidden></p>
+            <button type="button" class="btn btn-secondary btn-sm negotiation-previous" id="negotiation-earlier" hidden>Load earlier messages</button>
+            <div class="chat-messages-stream negotiation-timeline" id="negotiation-log" role="log" aria-label="Conversation history"></div>
+            <form class="chat-composer" id="negotiation-message-form">
+              <input type="text" name="text" aria-label="Message" maxlength="1200" placeholder="Write a message..." autocomplete="off" required>
+              <button type="submit" class="btn btn-primary btn-sm">Send</button>
+            </form>
+          </div>
+        </section>
+      </div>
+      <dialog class="glass-dialog marketplace-dialog" id="negotiation-editor" aria-labelledby="negotiation-editor-title">
+        <div class="marketplace-dialog-header">
+          <h2 id="negotiation-editor-title"></h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="negotiation-editor-close">Close</button>
+        </div>
+        <p class="marketplace-error" id="negotiation-editor-notice" role="alert" hidden></p>
+        <div id="negotiation-offer-form"></div>
+      </dialog>
+    </section>
+
+    <section class="page-hero messages-hero container reveal" id="demo-inbox-hero" hidden>
       <span class="showcase-eyebrow">
         <span class="showcase-dot" aria-hidden="true"></span>
-        Unified Partnership Inbox
+        Demo Partnership Inbox
       </span>
-      <div class="messages-role-bar">
-        <div class="chip-group tab-switcher" id="messages-role-switcher" role="tablist" aria-label="Workspace view">
-          <button type="button" class="chip is-active" data-role-view="brand" aria-pressed="true">Brand inbox</button>
-          <button type="button" class="chip" data-role-view="creator" aria-pressed="false">Creator inbox</button>
-        </div>
-      </div>
       <h1 id="messages-heading">Keep all brand communication in one place</h1>
       <p class="subtitle" id="messages-subtitle">
         Review incoming creator pitches in Request messages, coordinate deliverables in Messages, and manage Blocked accounts.
       </p>
     </section>
 
-    <section class="container messages-workspace-section reveal">
+    <section class="container messages-workspace-section reveal" id="demo-inbox-workspace" hidden>
       <div class="messages-folder-bar" role="tablist" aria-label="Message folders">
         <button type="button" class="folder-tab is-active" data-folder="requests" role="tab" aria-selected="true">
           <span class="folder-tab-icon" aria-hidden="true">
@@ -132,7 +185,7 @@
       </div>
 
       <p class="field-hint submit-hint">
-        Inbox conversations and folder actions are saved locally in your browser until Kollabri's real-time messaging API is added.
+        This demo inbox is saved only in your browser. Use <a href="messages.html">Messages</a> for private conversations with other members.
       </p>
     </section>
   </main>
@@ -143,8 +196,10 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=glass-1"></script>
+  <script src="js/marketplace-ui.js"></script>
+  <script src="js/inbox.js?v=unread-1"></script>
+  <script src="js/site.js?v=compact-nav-1"></script>
   <script src="js/profiles-data.js"></script>
-  <script src="js/messages.js"></script>
+  <script src="js/messages.js?v=profile-apply"></script>
 </body>
 </html>

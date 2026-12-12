@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  if (document.getElementById("demo-inbox-workspace").hidden) return;
+
   var STORAGE_KEY = "kollabri_messages_v1";
   var profiles = window.KollabriProfiles;
 
@@ -346,12 +348,6 @@
 
   function updateRoleHeaderAndNav() {
     var isBrand = state.role === "brand";
-    document.querySelectorAll("#messages-role-switcher .chip").forEach(function (btn) {
-      var active = btn.getAttribute("data-role-view") === state.role;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-pressed", String(active));
-    });
-
     document.querySelectorAll("[data-nav-role]").forEach(function (li) {
       li.hidden = li.getAttribute("data-nav-role") !== state.role;
     });
@@ -529,19 +525,6 @@
   }
 
   function setupEvents() {
-    document.getElementById("messages-role-switcher").addEventListener("click", function (event) {
-      var chip = event.target.closest(".chip");
-      if (!chip) return;
-      var nextRole = chip.getAttribute("data-role-view");
-      if (!nextRole || nextRole === state.role) return;
-      state.role = nextRole;
-      state.selectedId = null;
-      var url = new URL(window.location.href);
-      url.searchParams.set("role", nextRole);
-      window.history.replaceState({}, "", url.toString());
-      renderAll();
-    });
-
     document.querySelector(".messages-folder-bar").addEventListener("click", function (event) {
       var tab = event.target.closest(".folder-tab");
       if (!tab) return;
@@ -600,8 +583,6 @@
     }
     if (urlRole === "brand" || urlRole === "creator") {
       state.role = urlRole;
-      renderAll();
-      return;
     }
     try {
       var res = await fetch("/api/auth/me", { credentials: "include" });
@@ -612,7 +593,7 @@
         }
       }
     } catch (e) {
-      // Keep default brand view when offline/guest.
+      console.warn("Could not verify the account for the demo inbox.", e);
     }
     renderAll();
   }

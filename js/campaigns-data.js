@@ -1,11 +1,8 @@
 (function () {
   "use strict";
 
-  // Shared sample campaigns and browser-local storage helpers used across
-  // post-campaign.html, campaigns.html, and campaign.html until the PostgreSQL
-  // schema and backend API exist (see "Known gaps" in README).
+  // Browser-local sample campaigns, separate from the live marketplace.
   var STORAGE_KEY = "kollabri_demo_campaigns_v1";
-  var APPLICATIONS_KEY = "kollabri_demo_applications_v1";
 
   var PLATFORM_ICONS = {
     instagram:
@@ -109,7 +106,6 @@
   ];
 
   var memoryFallback = [];
-  var memoryApplications = {};
 
   function readStoredCampaigns() {
     try {
@@ -181,42 +177,6 @@
     return campaign;
   }
 
-  function readApplications() {
-    try {
-      var raw = window.localStorage.getItem(APPLICATIONS_KEY);
-      if (!raw) {
-        return memoryApplications;
-      }
-      var parsed = JSON.parse(raw);
-      return parsed && typeof parsed === "object" ? parsed : {};
-    } catch (e) {
-      return memoryApplications;
-    }
-  }
-
-  function saveApplication(campaignId, application) {
-    var all = readApplications();
-    all[campaignId] = {
-      creatorName: application.creatorName,
-      creatorEmail: application.creatorEmail,
-      portfolioUrl: application.portfolioUrl,
-      note: application.note,
-      submittedAt: new Date().toISOString()
-    };
-    memoryApplications = all;
-    try {
-      window.localStorage.setItem(APPLICATIONS_KEY, JSON.stringify(all));
-    } catch (e) {
-      // Ignore storage errors in restricted modes.
-    }
-    return all[campaignId];
-  }
-
-  function getApplication(campaignId) {
-    var all = readApplications();
-    return all[campaignId] || null;
-  }
-
   function escapeHtml(value) {
     var div = document.createElement("div");
     div.textContent = value == null ? "" : String(value);
@@ -249,8 +209,6 @@
     getAll: getAll,
     getById: getById,
     add: add,
-    saveApplication: saveApplication,
-    getApplication: getApplication,
     escapeHtml: escapeHtml,
     renderPlatformBadges: renderPlatformBadges
   };

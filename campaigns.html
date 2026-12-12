@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kollabri — Open Brand Campaigns</title>
-  <meta name="description" content="Explore open brand campaign announcements on Kollabri, preview deliverables and compensation, and open any listing to apply.">
-  <link rel="stylesheet" href="css/style.css?v=glass-1">
+  <title>Kollabri — Sample Brand Campaigns</title>
+  <meta name="description" content="Preview sample campaign briefs and visit the live Kollabri marketplace to apply.">
+  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
 </head>
 <body>
   <header class="site-header">
@@ -14,7 +14,7 @@
       <ul class="nav-links">
         <li><a href="index.html#top">Home</a></li>
         <li><a href="creators.html">My creator profile</a></li>
-        <li><a href="messages.html?role=creator">Messages</a></li>
+        <li><a href="messages.html">Messages</a></li>
         <li><a href="#campaign-listings">Announcements</a></li>
         <li><a href="creators.html#how-it-works">How it works</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
@@ -27,15 +27,14 @@
     <section class="page-hero creator-hero container reveal">
       <span class="showcase-eyebrow creator-theme">
         <span class="showcase-dot" aria-hidden="true"></span>
-        Live Marketplace
+        Campaign Examples
       </span>
-      <h1>Open <span class="showcase-accent-text creator-gradient">campaigns</span> from brands</h1>
+      <h1>Sample <span class="showcase-accent-text creator-gradient">campaigns</span></h1>
       <p class="subtitle">
-        Click any campaign announcement below to preview deliverables, target audience,
-        and compensation — or open the full campaign page to express interest.
+        Preview example deliverables, audiences, and budgets. To apply with your creator profile, open a live campaign.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#campaign-listings">Explore briefs</a>
+        <a class="btn btn-primary" href="marketplace.html?role=brand">Browse live campaigns</a>
         <a class="btn btn-secondary" href="creators.html">Back to creator profile</a>
       </div>
     </section>
@@ -53,9 +52,9 @@
     </section>
 
     <section id="campaign-listings" class="form-section container reveal">
-      <h2>Active announcements</h2>
+      <h2>Example announcements</h2>
       <p class="section-hint" id="campaign-count">Loading campaigns…</p>
-      <div class="campaign-list" id="campaign-list"></div>
+      <div class="campaign-list" id="campaign-list" data-reveal-grid></div>
       <p class="empty-state" id="campaign-empty" hidden>
         No open campaigns match that platform filter right now.
       </p>
@@ -68,7 +67,7 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=glass-1"></script>
+  <script src="js/site.js?v=compact-nav-1"></script>
   <script src="js/campaigns-data.js"></script>
   <script src="js/campaigns.js"></script>
 </body>

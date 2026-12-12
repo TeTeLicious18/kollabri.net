@@ -86,9 +86,6 @@
 
     var view = document.getElementById("creator-profile-view");
     view.hidden = false;
-    view.querySelectorAll(".reveal").forEach(function (el) {
-      el.classList.add("is-visible");
-    });
 
     var form = document.getElementById("invite-creator-form");
     var errorEl = document.getElementById("invite-error");

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Creator Profile</title>
   <meta name="description" content="View creator profile, connected social channels, audience reach, and partnership interests on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=glass-1">
+  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
 </head>
 <body>
   <header class="site-header">
@@ -14,7 +14,7 @@
       <ul class="nav-links">
         <li><a href="index.html#top">Home</a></li>
         <li><a href="discover.html">Discover creators</a></li>
-        <li><a href="messages.html?role=brand">Messages</a></li>
+        <li><a href="messages.html">Messages</a></li>
         <li><a href="brands.html">For Brands</a></li>
         <li><a href="brands.html#how-it-works">How it works</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
@@ -39,7 +39,7 @@
     </div>
 
     <article id="creator-profile-view" hidden>
-      <section class="profile-hero-card reveal">
+      <section class="profile-hero-card detail-hero reveal">
         <div class="profile-hero-top">
           <div class="profile-hero-avatar" id="cr-avatar"></div>
           <div class="profile-hero-main">
@@ -72,7 +72,7 @@
           </div>
         </div>
 
-        <div class="channel-breakdown-grid" id="cr-channels"></div>
+        <div class="channel-breakdown-grid" id="cr-channels" data-reveal-grid></div>
       </section>
 
       <section class="form-section reveal">
@@ -135,7 +135,7 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=glass-1"></script>
+  <script src="js/site.js?v=compact-nav-1"></script>
   <script src="js/profiles-data.js"></script>
   <script src="js/creator-profile.js"></script>
 </body>

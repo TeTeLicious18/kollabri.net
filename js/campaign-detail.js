@@ -11,23 +11,6 @@
     return params.get("id") || "";
   }
 
-  function showExistingApplication(campaignId) {
-    var existing = store.getApplication(campaignId);
-    var confirmedCard = document.getElementById("application-confirmed");
-    var summaryEl = document.getElementById("application-summary");
-    if (!existing || !confirmedCard || !summaryEl) {
-      return;
-    }
-    summaryEl.textContent =
-      "Submitted as " +
-      existing.creatorName +
-      " (" +
-      existing.creatorEmail +
-      ") — " +
-      existing.note;
-    confirmedCard.hidden = false;
-  }
-
   function init() {
     var id = getCampaignIdFromUrl();
     var campaign = store.getById(id);
@@ -79,41 +62,6 @@
       audienceText + " · Deadline: " + deadlineText;
 
     detailEl.hidden = false;
-    detailEl.querySelectorAll(".reveal").forEach(function (el) {
-      el.classList.add("is-visible");
-    });
-
-    showExistingApplication(campaign.id);
-
-    var form = document.getElementById("campaign-apply-form");
-    var errorEl = document.getElementById("apply-form-error");
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-      var creatorName = document.getElementById("applicant-name").value.trim();
-      var creatorEmail = document.getElementById("applicant-email").value.trim();
-      var portfolioUrl = document.getElementById("applicant-portfolio").value.trim();
-      var note = document.getElementById("applicant-note").value.trim();
-
-      if (!creatorName || !creatorEmail || !portfolioUrl || !note) {
-        errorEl.textContent = "Please fill in all required (*) fields before submitting.";
-        errorEl.hidden = false;
-        return;
-      }
-
-      errorEl.hidden = true;
-      store.saveApplication(campaign.id, {
-        creatorName: creatorName,
-        creatorEmail: creatorEmail,
-        portfolioUrl: portfolioUrl,
-        note: note
-      });
-      form.reset();
-      showExistingApplication(campaign.id);
-      document.getElementById("application-confirmed").scrollIntoView({
-        behavior: "smooth",
-        block: "nearest"
-      });
-    });
   }
 
   init();

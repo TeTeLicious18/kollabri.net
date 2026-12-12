@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Azure.Identity;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
+using Kollabri.Api;
 using Kollabri.Api.Data;
 using Kollabri.Api.Models;
 using Microsoft.AspNetCore.Authentication;
@@ -34,7 +35,8 @@ builder.Services
             return Task.CompletedTask;
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+    options.AddPolicy("MarketplaceMember", policy => policy.RequireRole("brand", "creator")));
 
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
@@ -79,6 +81,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapCreatorDemo();
+app.MapMarketplace();
 
 // Paths here are relative to this app's IIS mount point (/api); IIS/ANCM strips
 // the "/api" prefix before forwarding, so browsers call "/api/..." but routes below omit it.

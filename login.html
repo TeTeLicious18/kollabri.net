@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Log In or Sign Up</title>
   <meta name="description" content="Log in to your Kollabri account or sign up as a brand or creator.">
-  <link rel="stylesheet" href="css/style.css?v=glass-1">
+  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
 </head>
 <body>
   <header class="site-header">
@@ -56,13 +56,11 @@
 
       <form id="register-form" class="field-grid" hidden>
         <div class="field field-wide">
-          <label>I'm signing up as</label>
-          <div class="chip-group" data-chip-group="register-role">
-            <button type="button" class="chip is-active" data-role="creator" aria-pressed="true">I'm a Creator</button>
-            <button type="button" class="chip" data-role="creator" aria-pressed="false">I work for a creator</button>
-            <button type="button" class="chip" data-role="brand" aria-pressed="false">I'm a Brand</button>
-            <button type="button" class="chip" data-role="brand" aria-pressed="false">I work for a brand</button>
-          </div>
+          <label for="register-role">Account type</label>
+          <select id="register-role" name="role">
+            <option value="creator">Creator</option>
+            <option value="brand">Brand</option>
+          </select>
         </div>
         <div class="field field-wide">
           <label for="register-name" id="register-name-label">Name or creator handle</label>
@@ -97,6 +95,7 @@
       <div id="signed-in-panel" class="preview-card" hidden>
         <h3 id="signed-in-email">—</h3>
         <p id="signed-in-role" class="preview-label"></p>
+        <a class="btn btn-primary btn-sm" id="signed-in-continue" href="marketplace.html">Continue</a>
         <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Log out</button>
       </div>
     </section>
@@ -108,7 +107,7 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=glass-1"></script>
-  <script src="js/auth.js"></script>
+  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/auth.js?v=compact-nav-1"></script>
 </body>
 </html>

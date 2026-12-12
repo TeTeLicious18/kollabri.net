@@ -102,9 +102,6 @@
 
     var view = document.getElementById("brand-profile-view");
     view.hidden = false;
-    view.querySelectorAll(".reveal").forEach(function (el) {
-      el.classList.add("is-visible");
-    });
   }
 
   init();

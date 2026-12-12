@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Brand Profile</title>
   <meta name="description" content="Explore brand details, creator partnership preferences, and active campaign announcements on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=glass-1">
+  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
 </head>
 <body>
   <header class="site-header">
@@ -13,8 +13,8 @@
       <a class="logo" href="index.html#top">Kollabri</a>
       <ul class="nav-links">
         <li><a href="index.html#top">Home</a></li>
-        <li><a href="campaigns.html">Open campaigns</a></li>
-        <li><a href="messages.html?role=creator">Messages</a></li>
+        <li><a href="marketplace.html?role=brand">Open campaigns</a></li>
+        <li><a href="messages.html">Messages</a></li>
         <li><a href="creators.html">For Creators</a></li>
         <li><a href="creators.html#how-it-works">How it works</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
@@ -27,19 +27,19 @@
     <p class="back-link-row">
       <a href="index.html#top">&larr; Back to home</a>
       <span class="back-sep">·</span>
-      <a href="campaigns.html">All open campaigns</a>
+      <a href="marketplace.html?role=brand">All open campaigns</a>
     </p>
 
     <div id="brand-not-found" class="empty-state" hidden>
       <h2>Brand profile not found</h2>
       <p>We couldn't find that brand in the sample directory.</p>
       <p class="section-cta">
-        <a class="btn btn-primary btn-sm" href="campaigns.html">Browse open campaigns</a>
+        <a class="btn btn-primary btn-sm" href="marketplace.html?role=brand">Browse open campaigns</a>
       </p>
     </div>
 
     <article id="brand-profile-view" hidden>
-      <section class="profile-hero-card reveal">
+      <section class="profile-hero-card detail-hero reveal">
         <div class="profile-hero-top">
           <div class="profile-hero-avatar" id="br-avatar"></div>
           <div class="profile-hero-main">
@@ -80,9 +80,9 @@
       <section class="form-section reveal">
         <h2>Campaign announcements from this brand</h2>
         <p class="section-hint" id="br-campaigns-hint"></p>
-        <div class="campaign-list" id="br-campaigns-list"></div>
+        <div class="campaign-list" id="br-campaigns-list" data-reveal-grid></div>
         <div class="section-cta">
-          <a class="btn btn-secondary btn-sm" href="campaigns.html">See all brand campaigns</a>
+          <a class="btn btn-secondary btn-sm" href="marketplace.html?role=brand">See live campaigns</a>
         </div>
       </section>
     </article>
@@ -94,7 +94,7 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=glass-1"></script>
+  <script src="js/site.js?v=compact-nav-1"></script>
   <script src="js/campaigns-data.js"></script>
   <script src="js/profiles-data.js"></script>
   <script src="js/brand-profile.js"></script>

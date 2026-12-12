@@ -1,18 +1,17 @@
 (function () {
   "use strict";
 
-  var allAnimatedEls = Array.prototype.slice.call(
-    document.querySelectorAll(".reveal, .reveal-repeat")
-  );
+  var revealSelector = ".reveal, .reveal-repeat";
+  var cardSelector = ".creator-card, .campaign-item, .platform-card, .stat-card, .channel-stat-card";
+  var allAnimatedEls = Array.from(document.querySelectorAll(revealSelector));
 
   if (!allAnimatedEls.length) {
     return;
   }
 
-  var prefersReduced =
-    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (!("IntersectionObserver" in window) || prefersReduced) {
+  if (!("IntersectionObserver" in window)) {
     allAnimatedEls.forEach(function (el) {
       el.classList.add("is-visible");
     });
@@ -20,49 +19,62 @@
   }
 
   var initialLoadPending = true;
+  var revealFrame = 0;
 
   function isHeroElement(el) {
-    return el.hasAttribute("data-reveal-hero") || el.classList.contains("page-hero");
+    return el.matches("[data-reveal-hero], .page-hero, .detail-hero");
   }
 
   function isEffectivelyHidden(el) {
     return Boolean(el.closest("[hidden]"));
   }
 
-  function staggerGridChildren(sectionEl) {
-    var cards = sectionEl.querySelectorAll(
-      ".creator-card, .campaign-item, .platform-card, .stat-card, .channel-stat-card"
-    );
+  function staggerCards(cards) {
+    if (!cards.length || motionPreference.matches) return;
+    var replaying = cards.some(function (card) {
+      return card.classList.contains("card-pop-in");
+    });
+    if (replaying) {
+      cards.forEach(function (card) {
+        card.classList.remove("card-pop-in");
+      });
+      void cards[0].offsetWidth;
+    }
     cards.forEach(function (card, idx) {
       card.style.animationDelay = Math.min(idx * 0.07, 0.45) + "s";
-      card.classList.remove("card-pop-in");
-      void card.offsetWidth;
       card.classList.add("card-pop-in");
     });
   }
 
+  function showSection(el) {
+    if (isEffectivelyHidden(el)) return;
+    el.classList.add("is-visible");
+    staggerCards(Array.from(el.querySelectorAll(cardSelector)));
+  }
+
   function revealElement(el, delayMs) {
-    if (el.classList.contains("is-visible")) {
-      return;
-    }
-    if (delayMs && delayMs > 0) {
+    if (el.classList.contains("is-visible")) return;
+    if (delayMs > 0) {
       if (el._revealTimer) return;
       el._revealTimer = window.setTimeout(function () {
         el._revealTimer = null;
-        el.classList.add("is-visible");
-        staggerGridChildren(el);
+        showSection(el);
       }, delayMs);
     } else {
-      el.classList.add("is-visible");
-      staggerGridChildren(el);
+      clearRevealTimer(el);
+      showSection(el);
     }
   }
 
-  function resetElement(el) {
+  function clearRevealTimer(el) {
     if (el._revealTimer) {
       window.clearTimeout(el._revealTimer);
       el._revealTimer = null;
     }
+  }
+
+  function resetElement(el) {
+    clearRevealTimer(el);
     // Never hide a form section while the user is actively typing inside it
     if (el.matches && el.matches(":focus-within")) {
       return;
@@ -71,6 +83,7 @@
   }
 
   function syncAllReveals() {
+    if (motionPreference.matches) return;
     var vh = window.innerHeight || document.documentElement.clientHeight;
     var scrollY = window.scrollY || window.pageYOffset || 0;
     var visibleOrder = 0;
@@ -83,7 +96,7 @@
       var rect = el.getBoundingClientRect();
 
       if (isHeroElement(el)) {
-        if (rect.bottom <= 24) {
+        if (rect.bottom <= 24 || rect.top >= vh * 0.97) {
           resetElement(el);
         } else if (rect.bottom >= vh * 0.15 && rect.top <= vh * 0.88) {
           revealElement(el, 0);
@@ -111,7 +124,15 @@
     });
   }
 
-  var boundaryObserver = new IntersectionObserver(syncAllReveals, {
+  function scheduleReveals() {
+    if (revealFrame || motionPreference.matches) return;
+    revealFrame = window.requestAnimationFrame(function () {
+      revealFrame = 0;
+      syncAllReveals();
+    });
+  }
+
+  var boundaryObserver = new IntersectionObserver(scheduleReveals, {
     rootMargin: "0px 0px -8% 0px",
     threshold: [0, 0.05, 0.15, 0.3]
   });
@@ -120,43 +141,33 @@
     boundaryObserver.observe(el);
   });
 
-  // Watch async [hidden] toggles (e.g. #auth-required, #profile-content, #campaign-detail)
-  // and dynamically rendered card lists (#creator-grid, #brand-grid, #campaign-list)
+  // Replay newly shown sections and only the cards added to an already visible grid.
   var domObserver = new MutationObserver(function (mutations) {
-    var needsSync = false;
+    if (motionPreference.matches) return;
+    var changed = false;
+    var addedCards = new Map();
     mutations.forEach(function (m) {
-      if (m.type === "attributes" && m.attributeName === "hidden") {
-        var target = m.target;
-        if (target && !target.hidden) {
-          if (target.classList && target.classList.contains("reveal")) {
-            target.classList.remove("is-visible");
+      var target = m.target;
+      if (m.type === "attributes") {
+        if (target.matches(revealSelector)) resetElement(target);
+        target.querySelectorAll(revealSelector).forEach(resetElement);
+        changed = true;
+      } else if (target.matches("[data-reveal-grid]")) {
+        var section = target.closest(revealSelector);
+        if (isEffectivelyHidden(target) || (section && !section.classList.contains("is-visible"))) return;
+        if (!addedCards.has(target)) addedCards.set(target, new Set());
+        var cards = addedCards.get(target);
+        m.addedNodes.forEach(function (node) {
+          if (node.nodeType === Node.ELEMENT_NODE && node.parentElement === target && node.matches(cardSelector)) {
+            cards.add(node);
           }
-          target.querySelectorAll(".reveal, .reveal-repeat").forEach(function (child) {
-            child.classList.remove("is-visible");
-          });
-          needsSync = true;
-        }
-      } else if (m.type === "childList" && m.addedNodes.length) {
-        var container = m.target;
-        if (
-          container &&
-          container.id &&
-          (container.id === "creator-grid" ||
-            container.id === "brand-grid" ||
-            container.id === "campaign-list")
-        ) {
-          Array.prototype.slice.call(container.children).forEach(function (card, idx) {
-            card.style.animationDelay = Math.min(idx * 0.065, 0.45) + "s";
-            card.classList.remove("card-pop-in");
-            void card.offsetWidth;
-            card.classList.add("card-pop-in");
-          });
-        }
+        });
       }
     });
-    if (needsSync) {
-      window.requestAnimationFrame(syncAllReveals);
-    }
+    addedCards.forEach(function (cards) {
+      staggerCards(Array.from(cards));
+    });
+    if (changed) scheduleReveals();
   });
 
   domObserver.observe(document.body, {
@@ -166,13 +177,18 @@
     subtree: true
   });
 
-  window.addEventListener("scroll", syncAllReveals, { passive: true });
-  window.addEventListener("resize", syncAllReveals, { passive: true });
+  window.addEventListener("scroll", scheduleReveals, { passive: true });
+  window.addEventListener("resize", scheduleReveals, { passive: true });
+  motionPreference.addEventListener("change", scheduleReveals);
+  document.addEventListener("focusin", function (event) {
+    var section = event.target.closest(revealSelector);
+    if (section && !motionPreference.matches) revealElement(section, 0);
+  });
 
   // Defer initial non-hero reveal by one paint frame so above-the-fold panels
   // visibly animate in right after navigation rather than snapping immediately.
   allAnimatedEls.forEach(function (el) {
-    if (isHeroElement(el) && !isEffectivelyHidden(el)) {
+    if (!motionPreference.matches && isHeroElement(el) && !isEffectivelyHidden(el)) {
       el.classList.add("is-visible");
     }
   });
@@ -187,72 +203,147 @@
   });
 })();
 
-// Replaces the Log in / Sign up nav links with a "My Profile" account menu once signed in.
-// Runs on every page (this script is included site-wide), so the nav stays consistent everywhere.
 (function () {
   "use strict";
 
+  function navLink(label, href) {
+    var item = document.createElement("li");
+    var link = document.createElement("a");
+    link.textContent = label;
+    link.href = href;
+    item.appendChild(link);
+    return item;
+  }
+
+  function setupNavMenu(navLinks) {
+    var marketplace = navLinks.querySelector('a[href="marketplace.html"]');
+    var marketplaceItem = marketplace ? marketplace.parentElement : navLink("Marketplace", "marketplace.html");
+    var signIn = navLinks.querySelector('.nav-guest-only a[href="login.html"]');
+    var menu = document.createElement("li");
+    menu.className = "account-menu";
+    menu.innerHTML =
+      '<button type="button" class="account-menu-trigger" aria-expanded="false" aria-controls="site-menu-links">Menu</button>' +
+      '<ul class="account-menu-dropdown" id="site-menu-links" hidden></ul>';
+    var trigger = menu.firstElementChild;
+    var dropdown = menu.lastElementChild;
+
+    Array.from(navLinks.children).forEach(function (item) {
+      if (item === marketplaceItem || item === signIn?.parentElement) return;
+      if (item.querySelector('a[href="index.html#top"]')) item.remove();
+      else dropdown.appendChild(item);
+    });
+    navLinks.prepend(marketplaceItem);
+    navLinks.appendChild(menu);
+
+    function setOpen(open) {
+      if (dropdown.hidden === !open) return;
+      dropdown.hidden = !open;
+      trigger.setAttribute("aria-expanded", String(open));
+    }
+
+    trigger.addEventListener("click", function () {
+      setOpen(dropdown.hidden);
+    });
+    document.addEventListener("click", function (event) {
+      if (!menu.contains(event.target) || event.target.closest(".account-menu-dropdown a")) setOpen(false);
+    });
+    menu.addEventListener("focusout", function (event) {
+      if (event.relatedTarget && !menu.contains(event.relatedTarget)) setOpen(false);
+    });
+    menu.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || dropdown.hidden) return;
+      setOpen(false);
+      trigger.focus();
+    });
+    return dropdown;
+  }
+
+  function setupMessageBadge(link) {
+    var badge = document.createElement("span");
+    badge.className = "folder-badge";
+    badge.hidden = true;
+    badge.setAttribute("aria-hidden", "true");
+    link.append("\u00a0", badge);
+    var requestVersion = 0;
+
+    async function refreshUnread() {
+      if (document.visibilityState !== "visible") return;
+      var version = ++requestVersion;
+      try {
+        var response = await fetch("/api/negotiations/unread", { credentials: "same-origin", cache: "no-store" });
+        if (response.status !== 401 && !response.ok) throw new Error("HTTP " + response.status);
+        var count = response.status === 401 ? 0 : (await response.json()).count;
+        if (!Number.isInteger(count) || count < 0) throw new Error("Invalid unread count.");
+        if (version !== requestVersion) return;
+        badge.hidden = count === 0;
+        badge.textContent = count > 99 ? "99+" : String(count);
+        if (count > 0) link.setAttribute("aria-label", "Messages, " + count + (count === 1 ? " unread message" : " unread messages"));
+        else link.removeAttribute("aria-label");
+      } catch (error) {
+        console.error("Could not refresh unread messages.", error);
+      }
+    }
+
+    document.addEventListener("visibilitychange", refreshUnread);
+    document.addEventListener("kollabri:messages-read", refreshUnread);
+    window.setInterval(refreshUnread, 5000);
+    refreshUnread();
+  }
+
   async function setupAccountNav() {
     var navLinks = document.querySelector(".nav-links");
-    var guestItems = navLinks ? navLinks.querySelectorAll(".nav-guest-only") : [];
-    // Any other "Log in / Sign up" style link outside the nav (e.g. bottom-of-page CTAs)
-    // can opt into the same signed-in hiding by using this class instead of nav-guest-only.
-    var guestOnlyEls = document.querySelectorAll(".guest-only");
-    if (!guestItems.length && !guestOnlyEls.length) return;
+    var dropdown = navLinks ? setupNavMenu(navLinks) : null;
+    var guestOnlyEls = document.querySelectorAll(".nav-links .nav-guest-only, .guest-only");
+    if (!dropdown && !guestOnlyEls.length) return;
 
     var user;
     try {
-      var response = await fetch("/api/auth/me", { credentials: "include" });
-      if (!response.ok) return;
+      var response = await fetch("/api/auth/me", { credentials: "include", cache: "no-store" });
+      if (response.status === 401) return;
+      if (!response.ok) throw new Error("HTTP " + response.status);
       user = await response.json();
     } catch (err) {
+      console.error("Could not verify your account for navigation.", err);
       return;
     }
 
-    guestItems.forEach(function (li) {
-      li.hidden = true;
-    });
     guestOnlyEls.forEach(function (el) {
       el.hidden = true;
     });
 
-    if (!navLinks) return;
+    if (!dropdown) return;
+
+    var messagesLink = dropdown.querySelector('a[href="messages.html"], a[href="messages.html?view=negotiations"]');
+    var messagesItem = messagesLink ? messagesLink.parentElement : navLink("Messages", "messages.html");
+    dropdown.parentElement.before(messagesItem);
+    if (user.role === "brand") {
+      messagesItem.before(navLink("My campaigns", "marketplace.html?mine=1"));
+    }
+    setupMessageBadge(messagesItem.firstElementChild);
 
     var profileHref = user.role === "brand" ? "brands.html" : "creators.html";
-    var profileLabel = user.role === "brand" ? "Complete my brand profile" : "Complete my profile";
-    var messagesHref = "messages.html?role=" + encodeURIComponent(user.role === "brand" ? "brand" : "creator");
+    var profileLabel = user.role === "brand" ? "My brand profile" : "My profile";
+    var existingProfile = dropdown.querySelector('a[href="' + profileHref + '"]');
+    if (existingProfile) existingProfile.parentElement.remove();
+    dropdown.prepend(navLink(profileLabel, profileHref));
 
-    var li = document.createElement("li");
-    li.className = "account-menu";
-    li.innerHTML =
-      '<button type="button" class="account-menu-trigger" aria-expanded="false">My Profile</button>' +
-      '<div class="account-menu-dropdown" hidden>' +
-      '<a href="' + profileHref + '">' + profileLabel + "</a>" +
-      '<a href="' + messagesHref + '">Messages</a>' +
-      '<button type="button" class="account-menu-signout">Sign out</button>' +
-      "</div>";
-    navLinks.appendChild(li);
-
-    var trigger = li.querySelector(".account-menu-trigger");
-    var dropdown = li.querySelector(".account-menu-dropdown");
-
-    trigger.addEventListener("click", function (event) {
-      event.stopPropagation();
-      var willOpen = dropdown.hidden;
-      dropdown.hidden = !willOpen;
-      trigger.setAttribute("aria-expanded", String(willOpen));
-      li.setAttribute("data-open", String(willOpen));
-    });
-
-    document.addEventListener("click", function () {
-      dropdown.hidden = true;
-      trigger.setAttribute("aria-expanded", "false");
-      li.removeAttribute("data-open");
-    });
-
-    li.querySelector(".account-menu-signout").addEventListener("click", async function () {
-      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
-      window.location.reload();
+    var signOutItem = document.createElement("li");
+    var signOut = document.createElement("button");
+    signOut.type = "button";
+    signOut.textContent = "Sign out";
+    signOutItem.appendChild(signOut);
+    dropdown.appendChild(signOutItem);
+    signOut.addEventListener("click", async function () {
+      signOut.disabled = true;
+      try {
+        var response = await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        window.location.reload();
+      } catch (error) {
+        signOut.disabled = false;
+        console.error("Could not sign out.", error);
+        window.alert("Could not sign out. Please try again.");
+      }
     });
   }
 

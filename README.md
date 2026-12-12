@@ -13,7 +13,7 @@ The frontend is static HTML, CSS, and vanilla JS: a public landing page (`index.
 - ~~Agree on the API contract before connecting the frontend to the database.~~ Done for auth, creators, and brands — see "Backend".
 - Integrate real reach data from Instagram, YouTube, TikTok, and Facebook (tracked separately; see "Known gaps" below).
 
-The planned hosting environment is an Azure Windows Server VM running IIS, with `kollabri.me` as the domain. Keep PostgreSQL private; only the application should connect to it.
+Kollabri runs on an Azure Windows Server VM with IIS at [kollabri.net](https://kollabri.net/). Keep PostgreSQL private; only the application should connect to it.
 
 ## Working together
 
@@ -27,6 +27,8 @@ Both contributors can use Copilot in VS Code. Shared project guidance lives in [
 ### Shared design language
 
 The merged [landing page](index.html), [creator profile page](creators.html), and [stylesheet](css/style.css) are the design reference for both contributors and their Copilot sessions: a dark purple theme (see the color tokens in `:root`), the self-hosted Inter font, rounded cards and pill-shaped chips, and smooth hover/scroll animations (see `.reveal` in the stylesheet and `js/site.js`). Reuse these tokens and components rather than creating a parallel theme. Keep public copy in plain English for brands and creators unless the team agrees to localize it.
+
+Use `.page-hero` for page introductions, `.detail-hero` on profile and campaign hero cards, `.form-section` for glass panels, and `.glass-dialog` for native dialogs. Mark sections with `.reveal` to play their entrance on scroll and mark dynamic card grids with `data-reveal-grid` to stagger newly added cards. Content stays visible when visitors prefer reduced motion. The Featured spotlight carousel stays on the homepage.
 
 If either contributor wants to change the visual direction or copy language, agree in the issue first and update the shared reference in the same pull request. Design decisions in the repo apply to both contributors regardless of who or which Copilot originally proposed them.
 
@@ -63,22 +65,52 @@ The homepage Featured spotlight uses the same read-only catalogue, shows reporte
 
 Import JSON objects with `displayName`, `bio` (optional), `niches` (array), and `channels` (array of `platform`, `handle`, `url`, and optional `followers`, `rounded`, `checkedOn`, `sourceUrl`). Do not add unverified metrics or channels. An optional Wikimedia Commons `photo` can include `url`, `credit`, `sourceUrl`, `license`, and `licenseUrl` after verifying reuse rights. Do not import account credentials or private contact information.
 
+### Marketplace and negotiations
+
+[Marketplace](marketplace.html) lists creator rates and brand briefs. Creators set a per-spot price and package size; brands set a total budget and requested spot count. Each listing uses RON or EUR with no currency conversion. The signed-in account determines the profile and inbox; there is no role switch. By default, members see listings from the other side.
+
+The All listings tab remains available to every visitor. Search by title, format, or profile name and narrow results by platform and currency.
+
+The top navigation keeps **Marketplace**, **My campaigns** (brands only), and **Messages** (both signed-in roles) visible. Use **Menu** for profile, account, and other page links. **My campaigns** shows only open briefs owned by the signed-in brand. Use **Include closed campaigns** to see that brand's closed briefs too. If the session has expired, log in to return to My campaigns; it never switches to public listings automatically.
+
+The **Messages** badge and each conversation's badge count unread messages from the other member, not offers or the member's own replies. The badge updates while the page is visible and clears for a conversation after the member reaches the latest messages.
+
+Use **Apply & chat** on a live brand brief card, or **Start chat** on a creator rate card, to open [Messages](messages.html) without opening the listing details. The first offer uses the listed total and spot count. If you've already applied to the listing, the same button reopens that chat without sending another offer. The API uses your signed-in profile; no contact form is required.
+
+Messages keeps the conversation list beside the chat on desktop. On mobile, the chat fills the screen and Back returns to the list. The current offer is below the conversation header; the sender can edit it and the recipient can accept, decline, or counter. Use the slider, exact amount, percentage buttons, and spot controls in the offer editor. Earlier offers stay in the timeline. Acceptance records an agreement without moving money; the chat stays open. Closing a listing stops new negotiations but does not cancel existing ones.
+
+The API uses whole minor units (`12345` = `123.45`) and supports 1–100 spots. `GET /api/listings` returns `{ items, hasMore }` and accepts `role`, `platform`, `currency`, `q`, `offset`, and `mine`. `POST /api/listings` takes `title`, `description`, `platform`, `format`, `currency`, `spotCount`, plus `pricePerSpotMinor` (creator) or `totalMinor` (brand). `GET /api/listings/{id}` returns details; owners close listings with `PATCH /api/listings/{id}` and `{ "status": "closed" }`.
+
+Use `GET /api/listings?mine=true&status=open` to return only the signed-in member's open listings. `GET /api/negotiations/unread` returns `{ count }`, and each conversation summary includes `unreadCount`. `POST /api/negotiations/{id}/read` advances the signed-in member's read position through `{ throughSequence }` and returns `{ lastReadSequence }`. Apply the updated Marketplace schema before deploying this API: it adds the two participant read positions, marks existing history as read once, and preserves those positions on later runs.
+
+`POST /api/listings/{id}/negotiations` starts a conversation with `{ totalMinor, spotCount, note }`; the Apply button sends the listed terms without a note. Each member can start at most one conversation per listing. `GET /api/negotiations` lists the signed-in member's conversations; `GET /api/negotiations/{id}` returns the current offer, agreement, revision and timeline. Use `?before=<sequence>` to read older activity. Send `{ text }` to `/api/negotiations/{id}/messages`, or `{ totalMinor, spotCount, note, replacesOfferId }` to `/api/negotiations/{id}/offers`. `replacesOfferId` is the pending offer's ID when editing or countering, otherwise null. Send `{ action: "accept" | "decline" }` to `/api/negotiations/{id}/offers/{offerId}/decision`. Successful writes return the updated conversation; stale offers return HTTP 409. The inbox refreshes while visible.
+
+Sample campaign details cannot accept applications; they link to the live board instead. Demo posting and the explicitly opened [Demo inbox](messages.html?view=demo) still use browser-local data.
+
 ### Local development
 
-There's no local PostgreSQL or `.env` workflow yet since the database is private (VNet-only) and the API currently only runs where it was published (the IIS VM). To change the API, edit `backend/Kollabri.Api`, then rebuild and republish on the VM (the VM has the .NET 8 SDK and ASP.NET Core Hosting Bundle installed). Stop the `KollabriApiPool` app pool before `dotnet publish` (it locks the running DLL), then start it again.
+The deployed PostgreSQL server is private (VNet-only). Use a disposable local PostgreSQL database for testing. Set `ConnectionStrings__KollabriDb` to the local connection string in the API process only. For tests that do not use avatar uploads, set `BlobStorage__ServiceUri` to `https://unused-for-marketplace.invalid`. Start the API with .NET 8:
+
+```powershell
+dotnet run --project backend\Kollabri.Api --urls http://127.0.0.1:5080
+$env:KOLLABRI_TEST_API = 'http://127.0.0.1:5080'
+node --test backend\tests\marketplace.test.mjs
+```
+
+Run the test command in a second terminal with Node.js 20.11+; it creates synthetic accounts, listings and conversations. To open the UI against that API, use a same-origin local server with the static files at `/` and `/api` forwarded to the API with the prefix stripped. `EnsureCreated()` bootstraps an empty database. For an existing database, apply [the Marketplace schema](backend/marketplace.sql) first.
 
 ## Known gaps
 
 - **Social platform connections are not live.** The "Connect" buttons on `creators.html` only show a status message; they do not call Instagram, YouTube, or TikTok. Real reach data requires registering an app with each platform, getting it approved (Meta App Review, Google OAuth verification, TikTok developer approval), and storing tokens server-side (in PostgreSQL, never in the repo or client-side). Agree on scope and request/response shapes in an issue before starting this work (tracked in issue #4).
-- **No cache-busting for static assets.** IIS/browsers can cache `css/style.css` and the `js/*.js` files, so a repeat visitor may not see a deployed update until the cache expires or they hard-refresh. New visitors always get the latest files. Consider versioned filenames or query strings if this becomes a problem.
-- **HTTPS and `kollabri.me` are still pending.** The site is only served over `http://135.225.128.10/` for now (see "Deploy the site to IIS").
-- **Signed-in sessions don't survive an app pool restart.** ASP.NET Core's Data Protection keys (used to protect the auth cookie) are only kept in memory/on-disk per app pool instance; every `KollabriApiPool` restart (which every deployment currently does) invalidates all existing session cookies and signs everyone out. Fix by persisting the Data Protection keys (e.g. to a file path outside the app folder, or a blob container) and registering them explicitly in `Program.cs`.
-- **Campaign announcements, partnership messages, and Facebook handle persistence are browser-local for now.** Submitting a campaign on `post-campaign.html`, applying on `campaign.html`, or managing conversations on `messages.html` stores data in `localStorage` (`js/campaigns-data.js`, `js/messages.js`), and `facebookHandle` on `creators.html` is saved in `localStorage` until the corresponding PostgreSQL migrations are introduced.
+- **Static asset caching.** The shared navigation and Marketplace assets use versioned URLs. Update their version query strings when publishing changes to those assets. Unversioned assets may remain cached until the cache expires or the visitor hard-refreshes.
+- **HTTP does not redirect to HTTPS yet.** Use [the HTTPS address](https://kollabri.net/), especially when signing in.
+- **Signed-in sessions don't survive an app pool restart.** ASP.NET Core's Data Protection keys (used to protect the auth cookie) are only kept in memory/on-disk per app pool instance; every `KollabriApiPool` restart (including API deployments) invalidates all existing session cookies and signs everyone out. Fix by persisting the Data Protection keys (e.g. to a file path outside the app folder, or a blob container) and registering them explicitly in `Program.cs`.
+- **Demo campaigns, Demo inbox, and Facebook handle persistence are browser-local.** Demo campaign creation and Demo inbox conversations store data in `localStorage`. Real Marketplace listings and negotiations use PostgreSQL. `facebookHandle` on `creators.html` remains in `localStorage`.
 
 ## Progress log
 
 - **Public landing page** (`index.html`, `css/style.css`) — static, framework-free, responsive page explaining Kollabri to brands and creators. Addresses issue #2. No auth or database access. Verified at desktop and mobile widths.
-  - Hosted at `http://135.225.128.10/` pending DNS cutover to `kollabri.me`.
+  - Hosted at [kollabri.net](https://kollabri.net/).
   - Future pages/components should reuse the existing design tokens and layout patterns in `css/style.css` (colors, spacing, container width, button/card styles) to keep the site visually consistent as new sections are added.
 - **Discover creators page** (`discover.html`, `js/discover.js`, plus additions to `css/style.css`) — brand-facing page linked from the "Discover creators by niche and audience" item on the landing page and the main nav. A niche filter and an audience-age-group filter (built from the existing `.chip`/`.chip-group` styles) filter a grid of creator cards (`.creator-card`) shown below. Originally shipped with hardcoded sample data; now fetches `GET /api/creators` (see "Backend"). Verified at desktop and mobile widths; matches the dark-purple theme and Inter font from the shared design language below.
 - **Backend, login/sign-up, and live discovery** (`backend/Kollabri.Api`, `login.html`, `js/auth.js`, `discover-brands.html`, `js/discover-brands.js`) — real PostgreSQL-backed register/login/logout/me, and both discovery pages now read live data instead of samples. See "Backend" for the architecture and "Known gaps" for what's intentionally not wired up yet.
@@ -102,8 +134,18 @@ There's no local PostgreSQL or `.env` workflow yet since the database is private
 
 ## Deploy the site to IIS
 
-There is no build step for the frontend. Publish `index.html`, `brands.html`, `creators.html`, `discover.html`, `discover-brands.html`, `creator-profile.html`, `brand-profile.html`, `post-campaign.html`, `campaigns.html`, `campaign.html`, `messages.html`, `login.html`, `css/style.css`, `js/*.js`, `fonts/inter-variable.woff2`, and `img/icons/*.svg` from the same `main` revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
+There is no build step for the frontend. Publish `index.html`, `brands.html`, `creators.html`, `discover.html`, `discover-brands.html`, `creator-demo.html`, `creator-profile.html`, `brand-profile.html`, `post-campaign.html`, `campaigns.html`, `campaign.html`, `marketplace.html`, `messages.html`, `login.html`, `css/style.css`, `css/creator-demo.css`, `css/marketplace-inbox.css`, `js/*.js`, `fonts/inter-variable.woff2`, and `img/icons/*.svg` from the same `main` revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
 
-Make sure IIS has Static Content enabled (including a MIME type for `.woff2`) and serves `index.html` as a default document. Verify `/`, `/brands.html`, `/creators.html`, `/discover.html`, `/discover-brands.html`, `/creator-profile.html`, `/brand-profile.html`, `/post-campaign.html`, `/campaigns.html`, `/campaign.html`, `/messages.html`, `/login.html`, `/css/style.css`, and `/fonts/inter-variable.woff2` return HTTP 200. The domain's DNS must point to the VM's static public IP, and IIS needs a valid HTTPS binding for `kollabri.me` before using the domain over HTTPS.
+When a new page is incompatible with an earlier script, publish the new assets under separate names before replacing the HTML. Leave the old assets available for cached pages.
+
+Make sure IIS has Static Content enabled (including a MIME type for `.woff2`) and serves `index.html` as a default document. Verify `/`, `/brands.html`, `/creators.html`, `/discover.html`, `/discover-brands.html`, `/creator-demo.html`, `/creator-profile.html`, `/brand-profile.html`, `/post-campaign.html`, `/campaigns.html`, `/campaign.html`, `/marketplace.html`, `/messages.html`, `/login.html`, `/css/style.css`, and `/fonts/inter-variable.woff2` return HTTP 200.
+
+`kollabri.net` is registered through Azure App Service Domains. The Azure DNS zone's apex `A` alias points to the `vm-kollabri-web-ip` static public IP resource in Sweden Central. IIS uses the dedicated SNI binding `*:443:kollabri.net` with a Let's Encrypt certificate.
+
+The [Azure hostname](https://kollabri.swedencentral.cloudapp.azure.com/) remains available with its own SNI binding and certificate. The IP URL uses a separate [Let's Encrypt IP certificate](https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability/) on `*:443:` without SNI. Sign in again when switching addresses; session cookies are scoped to the original host.
+
+The simple-acme task runs as `SYSTEM` daily and after VM startup; its IIS plugin updates each certificate's binding on renewal. Keep port 80 available for ACME HTTP-01, and check [API health over HTTPS](https://kollabri.net/api/health) after prolonged VM downtime. Port 443 is allowed only to the web VM. The private demo listener on `127.0.0.1:8443` is unchanged.
 
 For the API, the VM needs the **.NET 8 SDK** and the **ASP.NET Core 8.0 Hosting Bundle** installed (the hosting bundle registers the ASP.NET Core Module with IIS; a plain IIS install doesn't have it). Publish `backend/Kollabri.Api` with `dotnet publish -c Release -o <folder>` and point the `/api` IIS Application (its own app pool, "No Managed Code") at that folder. Verify `/api/health` returns `{"status":"ok"}`.
+
+Before publishing Marketplace, back up the database, then apply [the additive Marketplace schema](backend/marketplace.sql) to the existing database from the private network. Publish the API to a new directory and preserve the existing IIS configuration and app pool settings on the VM. Wait for `KollabriApiPool` to reach `Stopped` before switching `/api` to the new directory, then start it and verify `/api/health` and `/api/listings` before replacing the public frontend. Keep the previous API directory and static file backup for rollback. Verify application, offer and message delivery with temporary test accounts over HTTPS.

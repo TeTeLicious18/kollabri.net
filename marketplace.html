@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kollabri - Marketplace</title>
+  <meta name="description" content="Browse creator rates and brand briefs, then negotiate a partnership on Kollabri.">
+  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/marketplace-inbox.css?v=inbox-1">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container nav">
+      <a class="logo" href="index.html">Kollabri</a>
+      <ul class="nav-links">
+        <li><a href="brands.html">For Brands</a></li>
+        <li><a href="creators.html">For Creators</a></li>
+        <li><a href="marketplace.html" aria-current="page">Marketplace</a></li>
+        <li><a href="messages.html?view=negotiations">Messages</a></li>
+        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
+        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero container reveal">
+      <span class="showcase-eyebrow"><span class="showcase-dot" aria-hidden="true"></span> Partnership Marketplace</span>
+      <h1>Find a brief. <span class="showcase-accent-text">Set your rate.</span></h1>
+      <p class="subtitle">Start a private chat right from a listing. Your first offer uses the listed price and number of spots, and you can adjust both in chat.</p>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary" id="marketplace-post" hidden>Post a listing</button>
+        <a class="btn btn-primary" id="marketplace-sign-in" href="login.html?post=1" hidden>Log in to post</a>
+        <a class="btn btn-secondary" href="messages.html?view=negotiations">Open messages</a>
+      </div>
+      <p class="marketplace-error" id="marketplace-session-error" role="alert" hidden></p>
+    </section>
+
+    <section class="container marketplace-board" aria-labelledby="marketplace-board-title">
+      <div class="form-section reveal">
+        <h2 id="marketplace-board-title">Browse listings</h2>
+        <div class="chip-group marketplace-switcher" role="group" aria-label="Listing type">
+          <button type="button" class="chip is-active" data-listings-view="all" aria-pressed="true">All listings</button>
+          <button type="button" class="chip" data-listings-view="creator" aria-pressed="false">Creator rates</button>
+          <button type="button" class="chip" data-listings-view="brand" aria-pressed="false">Brand briefs</button>
+          <button type="button" class="chip" data-listings-view="mine" aria-pressed="false" hidden>My listings</button>
+        </div>
+        <form class="marketplace-filters" id="marketplace-filters" role="search" aria-label="Filter listings">
+          <label class="field marketplace-search">
+            <span>Search</span>
+            <span class="marketplace-search-input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="6"></circle>
+                <path d="m16 16 4 4"></path>
+              </svg>
+              <input type="search" name="q" maxlength="100" placeholder="Title, format or profile name">
+            </span>
+          </label>
+          <label class="field">
+            <span>Platform</span>
+            <select name="platform">
+              <option value="">All platforms</option>
+              <option value="instagram">Instagram</option>
+              <option value="youtube">YouTube</option>
+              <option value="tiktok">TikTok</option>
+              <option value="facebook">Facebook</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Currency</span>
+            <select name="currency">
+              <option value="">All currencies</option>
+              <option>RON</option>
+              <option>EUR</option>
+            </select>
+          </label>
+          <button class="btn btn-secondary" type="submit">Apply filters</button>
+        </form>
+        <label class="field-hint" hidden><input id="marketplace-include-closed" type="checkbox"> Include closed campaigns</label>
+        <p class="field-hint" id="marketplace-status" role="status">Loading listings...</p>
+        <p class="marketplace-error" id="marketplace-error" role="alert" hidden></p>
+      </div>
+      <div class="creator-grid marketplace-grid reveal" id="marketplace-grid" data-reveal-grid></div>
+      <button type="button" class="btn btn-secondary" id="marketplace-more" hidden>Load more listings</button>
+    </section>
+  </main>
+
+  <dialog class="glass-dialog marketplace-dialog" id="listing-dialog" aria-labelledby="listing-dialog-title">
+    <div class="marketplace-dialog-header">
+      <h2 id="listing-dialog-title">Listing details</h2>
+      <button type="button" class="btn btn-secondary btn-sm" data-close-dialog>Close</button>
+    </div>
+    <div id="listing-dialog-content"></div>
+    <p class="marketplace-error" id="listing-dialog-error" role="alert" hidden></p>
+  </dialog>
+
+  <dialog class="glass-dialog marketplace-dialog" id="post-listing-dialog" aria-labelledby="post-listing-title">
+    <div class="marketplace-dialog-header">
+      <h2 id="post-listing-title">Post a listing</h2>
+      <button type="button" class="btn btn-secondary btn-sm" data-close-dialog>Close</button>
+    </div>
+    <form id="post-listing-form">
+      <fieldset>
+        <div class="field-grid">
+          <label class="field field-wide">
+            <span>Title</span>
+            <input name="title" maxlength="100" required placeholder="Give your listing a clear headline">
+          </label>
+          <label class="field field-wide">
+            <span>Description</span>
+            <textarea name="description" rows="4" maxlength="1600" required placeholder="What does the partnership include?"></textarea>
+          </label>
+          <label class="field">
+            <span>Platform</span>
+            <select name="platform" required>
+              <option value="instagram">Instagram</option>
+              <option value="youtube">YouTube</option>
+              <option value="tiktok">TikTok</option>
+              <option value="facebook">Facebook</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Spot format</span>
+            <input name="format" maxlength="80" required placeholder="e.g. Reel or 60s integration">
+          </label>
+          <label class="field">
+            <span id="post-listing-price-label">Price</span>
+            <input name="price" type="text" inputmode="decimal" maxlength="10" required placeholder="e.g. 350.00">
+          </label>
+          <label class="field">
+            <span>Currency</span>
+            <select name="currency" required>
+              <option>RON</option>
+              <option>EUR</option>
+            </select>
+          </label>
+          <label class="field">
+            <span id="post-listing-count-label">Number of spots</span>
+            <input name="spotCount" type="number" min="1" max="100" step="1" value="1" required>
+          </label>
+          <output class="marketplace-price-preview" id="post-listing-preview">Enter an amount to see the package price.</output>
+        </div>
+        <p class="field-hint">The title, description and price are public. Keep contact details in private chat.</p>
+        <p class="marketplace-error" id="post-listing-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary">Publish listing</button>
+      </fieldset>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container"><p>&copy; 2026 Kollabri. All rights reserved.</p></div>
+  </footer>
+  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/marketplace-ui.js"></script>
+  <script src="js/marketplace-campaigns.js?v=compact-nav-1"></script>
+</body>
+</html>

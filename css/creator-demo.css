@@ -1,11 +1,3 @@
-.demo-eyebrow {
-  color: var(--color-accent);
-  font-size: .78rem;
-  font-weight: 750;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
 #demo-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
 }
@@ -15,7 +7,6 @@
   flex-direction: column;
   overflow: hidden;
   padding: 0;
-  background: var(--color-surface);
 }
 
 .demo-portrait {
@@ -123,18 +114,7 @@
 }
 
 .demo-dialog {
-  width: min(600px, calc(100% - 32px));
-  max-height: calc(100% - 32px);
-  padding: clamp(16px, 4vw, 28px);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  color: var(--color-text);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-}
-
-.demo-dialog::backdrop {
-  background: rgb(13 9 23 / 82%);
+  width: min(600px, calc(100% - 2rem));
 }
 
 .demo-dialog form {

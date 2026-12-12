@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Discover Creators</title>
   <meta name="description" content="Browse Kollabri creators by content niche and audience size to find the right fit for your brand's next campaign.">
-  <link rel="stylesheet" href="css/style.css?v=glass-1">
+  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
 </head>
 <body>
   <header class="site-header">
@@ -16,8 +16,8 @@
         <li><a href="brands.html">For Brands</a></li>
         <li><a href="#niche-filter">Niche</a></li>
         <li><a href="#audience-filter">Audience</a></li>
-        <li><a href="post-campaign.html">Post a campaign</a></li>
-        <li><a href="messages.html?role=brand">Messages</a></li>
+        <li><a href="marketplace.html?post=1">Post a campaign</a></li>
+        <li><a href="messages.html">Messages</a></li>
         <li><a href="brands.html#how-it-works">How it works</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
         <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
@@ -37,8 +37,8 @@
         to the creators who fit your next campaign.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="post-campaign.html">Post a campaign</a>
-        <a class="btn btn-secondary" href="messages.html?role=brand">Brand messages</a>
+        <a class="btn btn-primary" href="marketplace.html?post=1">Post a campaign</a>
+        <a class="btn btn-secondary" href="messages.html">Messages</a>
         <a class="btn btn-secondary" href="creator-demo.html">Explore 50 Romanian creators</a>
       </div>
     </section>
@@ -89,7 +89,7 @@
     <section id="results" class="form-section container reveal">
       <h2>Creators</h2>
       <p class="section-hint" id="results-count">Showing all creators.</p>
-      <div class="creator-grid" id="creator-grid"></div>
+      <div class="creator-grid" id="creator-grid" data-reveal-grid></div>
       <p class="empty-state" id="empty-state" hidden>
         No creators match this niche and audience size combination yet.
       </p>
@@ -102,7 +102,7 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=glass-1"></script>
+  <script src="js/site.js?v=compact-nav-1"></script>
   <script src="js/profiles-data.js"></script>
   <script src="js/discover.js"></script>
 </body>

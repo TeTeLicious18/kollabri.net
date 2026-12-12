@@ -2,6 +2,9 @@
   "use strict";
 
   var API_BASE = "/api";
+  var params = new URLSearchParams(window.location.search);
+  var registerRole = document.getElementById("register-role");
+  var guidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
   function setFeedback(message, isError) {
     var el = document.getElementById("feedback");
@@ -19,12 +22,24 @@
     document.getElementById("signed-in-email").textContent = user.email;
     document.getElementById("signed-in-role").textContent =
       "Signed in as " + (user.role === "brand" ? "a brand" : "a creator");
+    document.getElementById("signed-in-continue").href = destinationFor(user);
+  }
+
+  function destinationFor(user) {
+    var listing = params.get("listing");
+    var negotiation = params.get("negotiation");
+    if (guidPattern.test(listing || "")) return "marketplace.html?listing=" + encodeURIComponent(listing);
+    if (params.get("mine") === "1") return "marketplace.html?mine=1";
+    if (params.get("post") === "1") return "marketplace.html?post=1";
+    if (params.get("messages") === "1") {
+      return "messages.html" + (guidPattern.test(negotiation || "") ? "?negotiation=" + encodeURIComponent(negotiation) : "");
+    }
+    return user.role === "brand" ? "discover.html" : "creators.html";
   }
 
   function redirectAfterAuth(user) {
-    var destination = user.role === "brand" ? "discover.html" : "creators.html";
     setTimeout(function () {
-      window.location.href = destination;
+      window.location.href = destinationFor(user);
     }, 600);
   }
 
@@ -54,23 +69,16 @@
     });
   }
 
-  function setupRoleToggle() {
-    var group = document.querySelector('[data-chip-group="register-role"]');
+  function setupAccountType() {
     var nameLabel = document.getElementById("register-name-label");
     var genderField = document.getElementById("register-gender-field");
-    group.addEventListener("click", function (event) {
-      var chip = event.target.closest(".chip");
-      if (!chip) return;
-      group.querySelectorAll(".chip").forEach(function (c) {
-        c.classList.remove("is-active");
-        c.setAttribute("aria-pressed", "false");
-      });
-      chip.classList.add("is-active");
-      chip.setAttribute("aria-pressed", "true");
-      var isCreator = chip.getAttribute("data-role") !== "brand";
+    function render() {
+      var isCreator = registerRole.value === "creator";
       nameLabel.textContent = isCreator ? "Name or creator handle" : "Company name";
       genderField.hidden = !isCreator;
-    });
+    }
+    registerRole.addEventListener("change", render);
+    render();
   }
 
   function setupGenderToggle() {
@@ -94,11 +102,6 @@
   function getActiveGender() {
     var active = document.querySelector('[data-chip-group="register-gender"] .chip.is-active');
     return active ? active.getAttribute("data-gender") : null;
-  }
-
-  function getActiveRole() {
-    var active = document.querySelector('[data-chip-group="register-role"] .chip.is-active');
-    return active ? active.getAttribute("data-role") : "creator";
   }
 
   async function postJson(path, body) {
@@ -129,7 +132,7 @@
           email: document.getElementById("login-email").value,
           password: document.getElementById("login-password").value
         });
-        setFeedback("Signed in. Taking you to your " + (user.role === "brand" ? "brand" : "creator") + " page...");
+        setFeedback("Signed in.");
         showSignedIn(user);
         redirectAfterAuth(user);
       } catch (err) {
@@ -143,7 +146,7 @@
       event.preventDefault();
       setFeedback("Creating your account...");
       try {
-        var role = getActiveRole();
+        var role = registerRole.value;
         var user = await postJson("/auth/register", {
           email: document.getElementById("register-email").value,
           password: document.getElementById("register-password").value,
@@ -151,7 +154,7 @@
           displayName: document.getElementById("register-name").value,
           gender: role === "creator" ? getActiveGender() : null
         });
-        setFeedback("Account created. Taking you to your " + (user.role === "brand" ? "brand" : "creator") + " page...");
+        setFeedback("Account created.");
         showSignedIn(user);
         redirectAfterAuth(user);
       } catch (err) {
@@ -191,14 +194,13 @@
   }
 
   function applyInitialTabFromUrl() {
-    var params = new URLSearchParams(window.location.search);
     if (params.get("tab") === "register") {
       setActiveTab("register");
     }
   }
 
   setupTabs();
-  setupRoleToggle();
+  setupAccountType();
   setupGenderToggle();
   setupPasswordToggles();
   setupLoginForm();

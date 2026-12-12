@@ -8,6 +8,9 @@ public class KollabriDbContext(DbContextOptions<KollabriDbContext> options) : Db
     public DbSet<User> Users => Set<User>();
     public DbSet<Brand> Brands => Set<Brand>();
     public DbSet<Creator> Creators => Set<Creator>();
+    public DbSet<MarketplaceListing> MarketplaceListings => Set<MarketplaceListing>();
+    public DbSet<MarketplaceNegotiation> MarketplaceNegotiations => Set<MarketplaceNegotiation>();
+    public DbSet<MarketplaceEntry> MarketplaceEntries => Set<MarketplaceEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -26,6 +29,28 @@ public class KollabriDbContext(DbContextOptions<KollabriDbContext> options) : Db
         {
             entity.HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
             entity.HasIndex(c => c.UserId).IsUnique();
+        });
+
+        modelBuilder.Entity<MarketplaceListing>(entity =>
+        {
+            entity.HasOne<User>().WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(x => new { x.CreatedAt, x.Id });
+        });
+
+        modelBuilder.Entity<MarketplaceNegotiation>(entity =>
+        {
+            entity.HasOne(x => x.Listing).WithMany().HasForeignKey(x => x.ListingId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<User>().WithMany().HasForeignKey(x => x.InitiatorId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(x => new { x.ListingId, x.InitiatorId }).IsUnique();
+            entity.Property(x => x.Revision).IsConcurrencyToken();
+        });
+
+        modelBuilder.Entity<MarketplaceEntry>(entity =>
+        {
+            entity.HasOne<MarketplaceNegotiation>().WithMany(x => x.Entries)
+                .HasForeignKey(x => x.NegotiationId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<User>().WithMany().HasForeignKey(x => x.AuthorId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(x => new { x.NegotiationId, x.Sequence }).IsUnique();
         });
     }
 }
