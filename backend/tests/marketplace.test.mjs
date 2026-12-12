@@ -134,6 +134,8 @@ test("unread text messages are private and each participant can advance only the
 
   expectStatus(await call("/negotiations/unread"), 401);
   assert.equal(await unread(brand), 0);
+  expectStatus(await post(`${path}/offers/${thread.currentOffer.id}/decision`, brand, { action: "accept" }), 200);
+  assert.equal(await unread(creator), 0);
   const first = expectStatus(await post(path + "/messages", creator, { text: "First question" }), 200);
   const second = expectStatus(await post(path + "/messages", creator, { text: "Second question" }), 200);
   assert.equal(await unread(creator), 0);
@@ -423,9 +425,15 @@ test("creator audience numbers stay private and appear before the owner accepts 
   assert.equal(Object.hasOwn(applicant, "email"), false);
   assert.equal(Object.hasOwn(applicant, "userId"), false);
 
-  expectStatus(await post(`/negotiations/${negotiation.id}/offers/${negotiation.currentOffer.id}/decision`,
-    brand, { action: "accept" }), 200);
+  const thread = `/negotiations/${negotiation.id}`;
+  const counter = expectStatus(await post(thread + "/offers", brand, {
+    totalMinor: 43000, spotCount: 2, replacesOfferId: negotiation.currentOffer.id
+  }), 200);
   assert.deepEqual(expectStatus(await call(path + "?view=your_turn", { cookie: brand }), 200).items, []);
+  const waiting = expectStatus(await call(path, { cookie: brand }), 200).items[0];
+  assert.equal(waiting.status, "waiting");
+  assert.equal(waiting.offer.totalMinor, 43000);
+  expectStatus(await post(`${thread}/offers/${counter.currentOffer.id}/decision`, creator, { action: "accept" }), 200);
   expectStatus(await save({ ...profile, channelMetrics: [] }), 200);
   const updated = expectStatus(await call(path, { cookie: brand }), 200).items[0];
   assert.equal(updated.status, "agreed");

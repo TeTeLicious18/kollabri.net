@@ -1,8 +1,8 @@
 (function () {
   "use strict";
 
-  const { element, showError, request, money, parseMoney, perSpot, validTerms, terms, openChat, platformNames, listingPeriod } =
-    window.MarketplaceUI;
+  const { element, showError, request, money, parseMoney, perSpot, validTerms, terms,
+    openChat, offerEditor, platformNames, listingPeriod } = window.MarketplaceUI;
   const byId = (id) => document.getElementById(id);
   const grid = byId("marketplace-grid");
   const filters = byId("marketplace-filters");
@@ -14,6 +14,7 @@
   const listingDialog = byId("listing-dialog");
   const listingContent = byId("listing-dialog-content");
   const listingError = byId("listing-dialog-error");
+  const applyDialog = byId("apply-listing-dialog");
   const postDialog = byId("post-listing-dialog");
   const postForm = byId("post-listing-form");
   const schedule = byId("post-listing-schedule");
@@ -28,6 +29,7 @@
   let listVersion = 0;
   let detailVersion = 0;
   let searchTimer;
+  let applicationVersion = 0;
 
   function changeUrl(change) {
     const url = new URL(window.location.href);
@@ -163,38 +165,65 @@
     }
   }
 
+  async function startNegotiation(listingId, body, isCurrent) {
+    const id = encodeURIComponent(listingId);
+    try {
+      const thread = await request("/listings/" + id + "/negotiations", { method: "POST", body });
+      if (isCurrent()) window.location.href = openChat(thread.id);
+    } catch (err) {
+      if (!isCurrent()) return;
+      if (err.status === 409 && err.data?.negotiationId) window.location.href = openChat(err.data.negotiationId);
+      else if (err.status === 401) window.location.href = "/login?listing=" + id;
+      else throw err;
+    }
+  }
+
   function chatAction(listing, error, isCurrent = () => true) {
-    if (listing.negotiationId) return link("Open chat", openChat(listing.negotiationId), "btn btn-primary");
-    if (listing.status === "closed" || listing.isMine || member?.role === listing.ownerRole) return null;
     const applying = listing.ownerRole === "brand";
-    const listingPath = "/listings/" + encodeURIComponent(listing.id);
+    if (listing.negotiationId) return link(applying ? "View application" : "Open chat",
+      openChat(listing.negotiationId), "btn btn-primary");
+    if (listing.status === "closed" || listing.isMine || member?.role === listing.ownerRole) return null;
     const login = "/login?listing=" + encodeURIComponent(listing.id);
     if (!member) return link(applying ? "Log in to apply" : "Log in to chat", login, "btn btn-primary");
 
-    const label = applying ? "Apply & chat" : "Start chat";
+    const label = applying ? "Apply" : "Start chat";
     const button = element("button", "btn btn-primary", label);
     button.type = "button";
+    if (applying) {
+      button.setAttribute("aria-haspopup", "dialog");
+      button.addEventListener("click", () => openApplication(listing));
+      return button;
+    }
     button.addEventListener("click", async () => {
       button.disabled = true;
       button.textContent = "Opening chat...";
       showError(error, "");
       try {
-        const thread = await request(listingPath + "/negotiations", {
-          method: "POST",
-          body: { totalMinor: listing.totalMinor, spotCount: listing.spotCount }
-        });
-        if (isCurrent() && button.isConnected) window.location.href = openChat(thread.id);
+        await startNegotiation(listing.id, { totalMinor: listing.totalMinor, spotCount: listing.spotCount },
+          () => isCurrent() && button.isConnected);
       } catch (err) {
-        if (!isCurrent() || !button.isConnected) return;
-        if (err.status === 409 && err.data?.negotiationId) window.location.href = openChat(err.data.negotiationId);
-        else if (err.status === 401) window.location.href = login;
-        else showError(error, err.message);
+        showError(error, err.message);
       } finally {
         button.disabled = false;
         button.textContent = label;
       }
     });
     return button;
+  }
+
+  function openApplication(listing) {
+    const version = ++applicationVersion;
+    byId("apply-listing-title").textContent = "Apply to " + listing.title;
+    const period = listingPeriod(listing);
+    const dates = byId("apply-listing-period");
+    dates.textContent = period ? "Collaboration period: " + period : "";
+    dates.hidden = !period;
+    const field = offerEditor(byId("apply-listing-form"), listing, {
+      label: "Submit application",
+      submit: (body) => startNegotiation(listing.id, body, () => applyDialog.open && version === applicationVersion)
+    });
+    applyDialog.showModal();
+    field.focus();
   }
 
   function renderListing(listing, version) {
@@ -218,7 +247,8 @@
     if (chat) {
       if (member && !listing.negotiationId) {
         listingContent.append(element("p", "field-hint",
-          "Start with the listed terms. You can adjust the price or number of spots in chat."));
+          listing.ownerRole === "brand" ? "Apply at the listed price or propose your own terms."
+            : "Start with the listed terms. You can adjust the price or number of spots in chat."));
       }
       listingContent.append(chat);
     } else if (listing.status === "closed") {

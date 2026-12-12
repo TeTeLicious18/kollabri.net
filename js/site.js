@@ -331,7 +331,8 @@
     var navLinks = document.querySelector(".nav-links");
     var dropdown = navLinks ? setupNavMenu(navLinks) : null;
     var guestOnlyEls = document.querySelectorAll(".nav-links .nav-guest-only, .guest-only");
-    if (!dropdown && !guestOnlyEls.length) return;
+    var roleActions = document.querySelectorAll("[data-member-role]");
+    if (!dropdown && !guestOnlyEls.length && !roleActions.length) return;
 
     var user;
     try {
@@ -339,6 +340,7 @@
       if (response.status === 401) return;
       if (!response.ok) throw new Error("HTTP " + response.status);
       user = await response.json();
+      if (user?.role !== "brand" && user?.role !== "creator") throw new Error("Unexpected account role.");
     } catch (err) {
       console.error("Could not verify your account for navigation.", err);
       return;
@@ -346,6 +348,9 @@
 
     guestOnlyEls.forEach(function (el) {
       el.hidden = true;
+    });
+    roleActions.forEach(function (el) {
+      el.hidden = el.dataset.memberRole !== user.role;
     });
 
     if (!dropdown) return;

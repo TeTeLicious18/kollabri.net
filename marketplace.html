@@ -93,6 +93,16 @@
     <p class="marketplace-error" id="listing-dialog-error" role="alert" hidden></p>
   </dialog>
 
+  <dialog class="glass-dialog marketplace-dialog" id="apply-listing-dialog" aria-labelledby="apply-listing-title" aria-describedby="apply-listing-intro">
+    <div class="marketplace-dialog-header">
+      <h2 id="apply-listing-title">Apply to campaign</h2>
+      <button type="button" class="btn btn-secondary btn-sm" data-close-dialog>Close</button>
+    </div>
+    <p id="apply-listing-intro" class="section-hint">Use the listed terms or propose your own. After applying, you can chat and negotiate in Messages.</p>
+    <p id="apply-listing-period" class="field-hint" hidden></p>
+    <div id="apply-listing-form"></div>
+  </dialog>
+
   <dialog class="glass-dialog marketplace-dialog" id="post-listing-dialog" aria-labelledby="post-listing-title">
     <div class="marketplace-dialog-header">
       <h2 id="post-listing-title">Post a listing</h2>
@@ -163,8 +173,8 @@
   <footer class="site-footer">
     <div class="container"><p>&copy; 2026 Kollabri. All rights reserved.</p></div>
   </footer>
-  <script src="js/site.js?v=campaign-workspace-1"></script>
+  <script src="js/site.js?v=campaign-applications-1"></script>
   <script src="js/marketplace-ui.js?v=brand-dashboard-1"></script>
-  <script src="js/marketplace-campaigns.js?v=campaign-workspace-1"></script>
+  <script src="js/marketplace-campaigns.js?v=campaign-applications-1"></script>
 </body>
 </html>

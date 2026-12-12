@@ -38,7 +38,6 @@
       </p>
       <div class="hero-actions hero-animated-actions">
         <a class="btn btn-primary" href="/marketplace">Browse marketplace</a>
-        <a class="btn btn-secondary" href="/messages">Open messages</a>
       </div>
       <picture class="hero-art hero-banner" aria-hidden="true">
         <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/home-connect-static.svg">
@@ -139,7 +138,7 @@
                 </span>
               </a>
             </li>
-            <li>
+            <li data-member-role="brand" hidden>
               <a class="showcase-action-card" href="/marketplace?post=1">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -160,8 +159,8 @@
                 </span>
               </a>
             </li>
-            <li>
-              <a class="showcase-action-card" href="/messages?view=negotiations">
+            <li data-member-role="brand" hidden>
+              <a class="showcase-action-card" href="/my-campaigns">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -169,8 +168,8 @@
                   </svg>
                 </span>
                 <span class="showcase-item-copy">
-                  <span class="showcase-item-title">Keep all communication in one place</span>
-                  <span class="showcase-item-desc">Message creators, compare counteroffers, and confirm partnership terms.</span>
+                  <span class="showcase-item-title">Review offers in My campaigns</span>
+                  <span class="showcase-item-desc">Compare creator offers and audience numbers before negotiating in Messages.</span>
                 </span>
                 <span class="showcase-item-arrow" aria-hidden="true">
                   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -201,7 +200,7 @@
             <div class="showcase-pills" aria-label="Creator capabilities">
               <span class="showcase-pill">4 Social Platforms</span>
               <span class="showcase-pill">Live Brand Briefs</span>
-              <span class="showcase-pill">1-Click Pitching</span>
+              <span class="showcase-pill">Custom Offers</span>
             </div>
             <div class="section-cta">
               <a class="btn btn-primary" href="/creators">Create your creator profile</a>
@@ -247,7 +246,7 @@
                 </span>
               </a>
             </li>
-            <li>
+            <li data-member-role="creator" hidden>
               <a class="showcase-action-card" href="/messages?view=negotiations">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -340,14 +339,14 @@
                     <h4>Message, approve &amp; launch</h4>
                     <span class="how-step-tag">Unified inbox</span>
                   </div>
-                  <p>Accept creator requests in Messages, align on talking points and product seeding, and kick off the campaign.</p>
+                  <p>Compare creator offers in My campaigns, then use Messages to negotiate, agree on terms, and coordinate delivery.</p>
                 </div>
               </li>
               <li class="how-step">
                 <span class="how-step-badge">05</span>
                 <div class="how-step-body">
                   <div class="how-step-title-row">
-                    <h4>Measure results in Dashboard</h4>
+                    <h4>Measure results in My campaigns</h4>
                     <span class="how-step-tag">Reporting</span>
                   </div>
                   <p>Compare creators' reported views, likes, shares, and link clicks in an interactive 30-day chart.</p>
@@ -358,8 +357,8 @@
 
           <div class="how-half-footer">
             <a class="btn btn-primary btn-sm" href="/brands#how-it-works">See full brand guide</a>
-            <a class="btn btn-secondary btn-sm" href="/marketplace?post=1">Post a campaign</a>
-            <a class="btn btn-secondary btn-sm" href="/my-campaigns?view=performance">Campaign performance</a>
+            <a class="btn btn-secondary btn-sm" href="/marketplace?post=1" data-member-role="brand" hidden>Post a campaign</a>
+            <a class="btn btn-secondary btn-sm" href="/my-campaigns?view=performance" data-member-role="brand" hidden>Campaign performance</a>
           </div>
         </div>
 
@@ -422,7 +421,7 @@
                     <h4>Pitch &amp; chat with brands</h4>
                     <span class="how-step-tag creator-step-tag">Direct chat</span>
                   </div>
-                  <p>Send your concept note on the campaign page, accept brand invites in Messages, and finalize deliverables.</p>
+                  <p>Apply at the listed price or propose your own. Continue in Messages to discuss terms and agree on the offer.</p>
                 </div>
               </li>
             </ol>
@@ -443,6 +442,6 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=campaign-workspace-1"></script>
+  <script src="js/site.js?v=campaign-applications-1"></script>
 </body>
 </html>
