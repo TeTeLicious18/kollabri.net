@@ -292,6 +292,7 @@
       if (!profileResponse.ok) throw new Error("Profile request returned HTTP " + profileResponse.status);
       populateForm(await profileResponse.json());
       profileContent.hidden = false;
+      void window.CreatorSocial.load();
     } catch (err) {
       console.error("Could not load the creator profile.", err);
       document.querySelector("#auth-required .section-hint").textContent =

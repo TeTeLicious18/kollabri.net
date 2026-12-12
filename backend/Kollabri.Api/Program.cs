@@ -37,6 +37,7 @@ builder.Services
     });
 builder.Services.AddAuthorization(options =>
     options.AddPolicy("MarketplaceMember", policy => policy.RequireRole("brand", "creator")));
+builder.Services.AddCreatorSocial(builder.Configuration, builder.Environment);
 
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
@@ -83,6 +84,7 @@ app.UseAuthorization();
 app.MapCreatorDemo();
 app.MapMarketplace();
 app.MapCampaignDashboard();
+app.MapCreatorSocial();
 
 // Paths here are relative to this app's IIS mount point (/api); IIS/ANCM strips
 // the "/api" prefix before forwarding, so browsers call "/api/..." but routes below omit it.

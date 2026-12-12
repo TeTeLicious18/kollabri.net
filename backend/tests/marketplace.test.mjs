@@ -53,6 +53,19 @@ function brandListing(title, extra) {
   return listing(title, { startDate: dateIn(1), endDate: dateIn(7), ...extra });
 }
 
+test("social connections require a creator session and disabled providers do not start OAuth", async () => {
+  const path = "/creators/me/connections";
+  const [creator, brand] = await Promise.all([register("creator"), register("brand")]);
+  expectStatus(await call(path), 401);
+  expectStatus(await call(path, { cookie: brand }), 403);
+  const data = expectStatus(await call(path, { cookie: creator }), 200);
+  assert.deepEqual(data.items, ["instagram", "youtube", "tiktok"].map((platform) => ({
+    platform, status: "unavailable", profileUrl: null, importedAt: null, metrics: null, hasConnection: false
+  })));
+  expectStatus(await post(`${path}/instagram/connect`, creator), 503);
+  expectStatus(await post(`${path}/facebook/connect`, creator), 404);
+});
+
 test("public listing filters and publishing use role-specific prices", async () => {
   const creator = await register("creator");
   const brand = await register("brand");

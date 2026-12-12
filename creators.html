@@ -194,8 +194,8 @@
     <section id="platforms" class="form-section container reveal">
       <h2>Your platforms</h2>
       <p class="section-hint">
-        Paste an Instagram, YouTube, or TikTok profile link or enter your handle. A saved link does not
-        connect your account. Until automatic sync is available, you can report your <a href="#reach">audience numbers</a>.
+        Paste an Instagram, YouTube, or TikTok profile link or enter your handle. Saving a public link
+        does not connect your account or import statistics.
       </p>
       <div class="platform-grid">
         <div class="platform-card">
@@ -259,6 +259,19 @@
           <p class="connect-feedback"></p>
         </div>
       </div>
+    </section>
+
+    <section id="connected-accounts" class="form-section container reveal" aria-labelledby="connected-accounts-heading">
+      <h2 id="connected-accounts-heading">Connected accounts</h2>
+      <p class="section-hint">Import available statistics directly from your accounts. Only you can see the imported figures.
+        Brands continue to see only the <a href="#reach">audience numbers</a> you report yourself.</p>
+      <p id="social-status" class="field-hint" role="status">Loading connections...</p>
+      <p id="social-error" class="field-hint" role="alert" hidden></p>
+      <div id="social-accounts" class="platform-grid"></div>
+      <label class="field-hint" id="social-consent-label" hidden>
+        <input id="social-consent" type="checkbox"> I agree to the <a href="/privacy" target="_blank" rel="noopener">social connection privacy notice</a>.
+      </label>
+      <button type="button" class="btn btn-secondary btn-sm" id="social-retry" hidden>Reload connections</button>
     </section>
 
     <section id="reach" class="form-section container reveal">
@@ -469,6 +482,7 @@
 
   <script src="js/site.js?v=campaign-applications-1"></script>
   <script src="js/creator-channel-links.js?v=profile-links-1"></script>
-  <script src="js/creators.js?v=profile-links-1"></script>
+  <script src="js/social-connections.js?v=social-1"></script>
+  <script src="js/creators.js?v=social-1"></script>
 </body>
 </html>

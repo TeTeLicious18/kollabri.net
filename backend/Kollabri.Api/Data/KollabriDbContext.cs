@@ -9,6 +9,7 @@ public class KollabriDbContext(DbContextOptions<KollabriDbContext> options) : Db
     public DbSet<Brand> Brands => Set<Brand>();
     public DbSet<Creator> Creators => Set<Creator>();
     public DbSet<CreatorChannelMetric> CreatorChannelMetrics => Set<CreatorChannelMetric>();
+    public DbSet<CreatorSocialConnection> CreatorSocialConnections => Set<CreatorSocialConnection>();
     public DbSet<MarketplaceListing> MarketplaceListings => Set<MarketplaceListing>();
     public DbSet<MarketplaceNegotiation> MarketplaceNegotiations => Set<MarketplaceNegotiation>();
     public DbSet<MarketplaceEntry> MarketplaceEntries => Set<MarketplaceEntry>();
@@ -39,6 +40,14 @@ public class KollabriDbContext(DbContextOptions<KollabriDbContext> options) : Db
             entity.HasKey(x => new { x.CreatorId, x.Platform });
             entity.HasOne<Creator>().WithMany(x => x.ChannelMetrics)
                 .HasForeignKey(x => x.CreatorId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CreatorSocialConnection>(entity =>
+        {
+            entity.HasKey(x => new { x.CreatorId, x.Platform });
+            entity.HasOne<Creator>().WithMany().HasForeignKey(x => x.CreatorId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(x => x.VerifiedAt);
+            entity.Property(x => x.Version).IsConcurrencyToken();
         });
 
         modelBuilder.Entity<MarketplaceListing>(entity =>

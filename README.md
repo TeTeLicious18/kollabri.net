@@ -113,6 +113,40 @@ Creators can save Instagram and TikTok profile links or YouTube channel links in
 
 Creators can add optional audience numbers in **Audience numbers** on their profile. Numbers are dated and marked as self-reported. Missing figures are not zero, and platform reach is not added together. Only the creator and the owners of brand campaigns they have made an offer to can see the numbers, including before acceptance. Discover and the public creators API do not expose them.
 
+### Connected accounts
+
+The creator's **Connected accounts** section authorizes read-only access through the official provider, then imports the available statistics. It does not replace a saved public profile link or a self-reported audience figure. Only the signed-in creator can see imported data. Use **Refresh** for a new snapshot or **Disconnect** to delete it from Kollabri. Grants and snapshots are encrypted in PostgreSQL; grants not verified for 21 days are removed. See the [social connection privacy notice](privacy.html).
+
+| Provider | Imported data | Required setup |
+| --- | --- | --- |
+| [Instagram](https://developers.facebook.com/documentation/instagram-platform/insights) | Followers, post count, and the provider's total accounts reached for the previous 30 days where available | Instagram Login for a professional account, `instagram_business_basic` and `instagram_business_manage_insights`; Advanced Access for accounts outside the app's own testers |
+| [YouTube](https://developers.google.com/youtube/analytics/reference/reports/query) | Subscribers when exposed, video count, and views for the available portion of the previous 30 days | Google web OAuth client, YouTube Data and Analytics APIs enabled, `youtube.readonly` and `yt-analytics.readonly` |
+| [TikTok](https://developers.tiktok.com/doc/tiktok-api-v2-get-user-info) | Followers, total likes, and public video count | Login Kit, `user.info.basic`, `user.info.profile` and `user.info.stats` |
+
+YouTube views and TikTok counts are not unique reach. A missing number is not zero. The first import runs after authorization; updates are on demand. Unconfigured providers show **Unavailable** and do not attempt network calls.
+
+The API is scoped to the creator's current Kollabri session:
+
+- `GET /api/creators/me/connections` returns `{ items }`, with one `{ platform, status, profileUrl, importedAt, metrics, hasConnection }` row per provider. Status is `unavailable`, `disconnected`, `connected`, or `reconnect`. Metrics are nullable counts: `{ followers, reach30d, views30d, likes, posts }`. No OAuth credentials or private provider identifiers are returned.
+- `POST /api/creators/me/connections/{platform}/connect` returns `{ authorizationUrl }`. The provider returns `code` and `state` to `/api/creators/me/connections/{platform}/callback`, which redirects to the creator profile after validating the signed-in creator and the single-use browser state. Google also uses PKCE.
+- `POST /api/creators/me/connections/{platform}/sync` returns the updated row. `DELETE /api/creators/me/connections/{platform}` removes the saved grant and statistics. Kollabri also requests revocation from Google and TikTok; for Instagram, revoke access in **Apps and websites** settings.
+
+#### Configure OAuth on IIS
+
+Before switching the API release, apply [the additive social connections schema](backend/creator-social-connections.sql) on the private database. Set `Social__PublicOrigin` to `https://kollabri.net` and `Social__KeyDirectory` to `C:\inetpub\kollabri-social-keys` on `KollabriApiPool`. Create the directory outside the web root and release directories, with access only for the app pool identity, SYSTEM and administrators. Kollabri protects its key ring with Windows DPAPI. Preserve the key directory across deployments; a key ring from another machine cannot be used without planning for DPAPI recovery.
+
+On the VM, open IIS Manager as an administrator. In the server's **Configuration Editor**, select `system.applicationHost/applicationPools`, open `KollabriApiPool`, and edit its `environmentVariables` collection. Enter the provider values there, not in a separate file, command history, or chat. See [.env.example](.env.example) for the setting names:
+
+| Provider | IIS environment variable names | Authorized HTTPS redirect URI |
+| --- | --- | --- |
+| Instagram | `Social__Instagram__ClientId`, `Social__Instagram__ClientSecret` | `https://kollabri.net/api/creators/me/connections/instagram/callback` |
+| YouTube | `Social__YouTube__ClientId`, `Social__YouTube__ClientSecret` | `https://kollabri.net/api/creators/me/connections/youtube/callback` |
+| TikTok | `Social__TikTok__ClientKey`, `Social__TikTok__ClientSecret` | `https://kollabri.net/api/creators/me/connections/tiktok/callback` |
+
+Register the redirect URI exactly in each app, use `https://kollabri.net/privacy` for its privacy notice and configure the app's support contact. Provide `https://kollabri.net/privacy` for Meta's data deletion instructions. Provider dashboards may require app verification or permitted test users before authorization works. Exclude the **URI Query** field from IIS request logs for this site before enabling the callbacks so that authorization codes are not recorded. Restart the API pool once settings are saved and verify each connection with an authorized test account. Never use production credentials or real creator tokens in tests.
+
+### Campaign performance
+
 The **Campaign performance trend** chart overlays any chosen set of collaborators for one metric at a time. Use the last 30 calendar days (UTC) to compare the same dates, or the first 30 days after each post to align by post age (Day 1 is the publication date). A day's value is the sum of changes for same-creator posts with readings on that day and the preceding day. Use the slider below the chart to select a day and see how many posts contributed; hovering or clicking the plot does not change the selection. Unmatched days remain gaps. Negative differences can occur when a platform corrects previously reported cumulative counts. Click trends use only posts with reported click counts on both days.
 
 Brands can record cumulative counts manually with a publication date and an observation date (UTC). Saving the same URL under the same collaboration and observation date replaces only that day's reading. The publication date stays fixed after the first dated report, and an older reading does not replace a newer summary. Blank values are not reported; zero is a reported result. There is no automatic import, retroactive reconstruction of daily data, or click instrumentation. On a loopback preview, open `/my-campaigns?demo=1` to explore fictional performance figures without signing in; this does not call the reporting API or save data.
@@ -133,11 +167,13 @@ $env:KOLLABRI_TEST_API = 'http://127.0.0.1:5080'
 node --test backend\tests\marketplace.test.mjs
 ```
 
-Run the test command in a second terminal with Node.js 20.11+; it creates synthetic accounts, listings, conversations, and reports. To open the UI against that API, use a same-origin local server with the static files at `/`, extensionless page routes mapped to the corresponding HTML files, and `/api` forwarded to the API with the prefix stripped. `EnsureCreated()` bootstraps an empty database. For an existing database, apply [the Marketplace schema](backend/marketplace.sql), then [the dashboard schema](backend/brand-dashboard.sql) and [the creator channel metrics schema](backend/creator-channel-metrics.sql).
+Run the test command in a second terminal with Node.js 20.11+; it creates synthetic accounts, listings, conversations, and reports. To open the UI against that API, use a same-origin local server with the static files at `/`, extensionless page routes mapped to the corresponding HTML files, and `/api` forwarded to the API with the prefix stripped. `EnsureCreated()` bootstraps an empty database. For an existing database, apply [the Marketplace schema](backend/marketplace.sql), [the dashboard schema](backend/brand-dashboard.sql), [the creator channel metrics schema](backend/creator-channel-metrics.sql), and [the social connections schema](backend/creator-social-connections.sql).
 
 Run `node --test backend\tests\dashboard-trend.test.mjs` to check daily trend calculation without a database.
 
 Run `node --test backend\tests\creator-channel-links.test.mjs` to check profile link parsing without a database.
+
+Run `dotnet run --project backend\tests\SocialProviderChecks` for read-only OAuth request and metric checks using synthetic provider responses.
 
 Open `/marketplace?preview=collaboration` on localhost, or go to **My campaigns** or **Messages** and select **Preview collaboration**. In Creator view, share one private HTTPS link and optionally attach an MP4 or WebM video up to 100 MB. In Brand view, watch the clip in the sheet or open the link, then approve it or give written feedback and select **Send for modifications**. The creator can resubmit an updated link and optional replacement clip in the same form. Each new submission replaces the previous clip, even if the new one is link-only. Final approval deletes the temporary copy and leaves the private link unchanged. The creator sees **Approved for posting** and publishes separately on the selected platform. The demo in **My campaigns** shows fictional reporting data, not figures for the private material.
 
@@ -145,7 +181,7 @@ The [local video review guide](index.html#how-video-review-works) explains the w
 
 ## Known gaps
 
-- **Social platform sync is not live.** Handles and links are references, not authorized connections. Real import requires app registration and the relevant permissions, a server-side OAuth flow, and protected token storage. [Instagram Insights](https://developers.facebook.com/documentation/instagram-platform/insights) can return reach for authorized professional accounts. [YouTube Analytics](https://developers.google.com/youtube/analytics/channel_reports) and [TikTok Display API](https://developers.tiktok.com/doc/tiktok-api-v2-get-user-info) have different metrics; do not show views as unique reach. Agree on scope and request/response shapes in [issue #1](https://github.com/TeTeLicious18/kollabri.net/issues/1) before starting this work.
+- **Social sync needs provider activation.** Each provider stays unavailable until its IIS settings and consent app are configured. Keep test and public OAuth access separate. Track provider approval and checkout in [issue #1](https://github.com/TeTeLicious18/kollabri.net/issues/1).
 - **Static asset caching.** The shared navigation and Marketplace assets use versioned URLs. Update their version query strings when publishing changes to those assets. Unversioned assets may remain cached until the cache expires or the visitor hard-refreshes.
 - **HTTP does not redirect to HTTPS yet.** Use [the HTTPS address](https://kollabri.net/), especially when signing in.
 - **Signed-in sessions don't survive an app pool restart.** ASP.NET Core's Data Protection keys (used to protect the auth cookie) are only kept in memory/on-disk per app pool instance; every `KollabriApiPool` restart (including API deployments) invalidates all existing session cookies and signs everyone out. Fix by persisting the Data Protection keys (e.g. to a file path outside the app folder, or a blob container) and registering them explicitly in `Program.cs`.
@@ -185,7 +221,7 @@ The [local video review guide](index.html#how-video-review-works) explains the w
 
 There is no build step for the frontend. Publish `index.html`, `brands.html`, `creators.html`, `discover.html`, `discover-brands.html`, `creator-demo.html`, `creator-profile.html`, `brand-profile.html`, `post-campaign.html`, `campaigns.html`, `campaign.html`, `marketplace.html`, `my-campaigns.html`, `messages.html`, `contract.html`, `login.html`, `css/style.css`, `css/spotlight.css`, `css/creator-demo.css`, `css/marketplace-inbox.css`, `css/dashboard.css`, `css/contract.css`, `js/*.js`, `fonts/inter-variable.woff2`, `img/icons/*.svg`, and `img/illustrations/*.svg` from the same revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
 
-Include `css/collaboration-preview.css` with the Marketplace page. The video demo only opens on loopback.
+Include `css/collaboration-preview.css` with the Marketplace page. The video demo only opens on loopback. Publish `privacy.html` with the connected accounts UI and use `/privacy` in the provider dashboards.
 
 When a new page is incompatible with an earlier script, publish the new assets under separate names before replacing the HTML. Leave the old assets available for cached pages.
 
