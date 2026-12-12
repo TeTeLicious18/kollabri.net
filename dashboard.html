@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Kollabri — Campaign Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css?v=trend-1">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main navigation">
+      <a class="logo" href="index.html#top">Kollabri</a>
+      <ul class="nav-links">
+        <li><a href="marketplace.html">Marketplace</a></li>
+        <li><a href="brands.html#how-it-works">Brand guide</a></li>
+        <li class="nav-guest-only"><a href="login.html?dashboard=1">Log in</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-hero container reveal">
+      <span class="showcase-eyebrow"><span class="showcase-dot" aria-hidden="true"></span> Brand analytics</span>
+      <h1>Campaign <span class="showcase-accent-text">Dashboard</span></h1>
+      <p class="subtitle">See how creator posts performed across your active campaigns and closed briefs.</p>
+    </section>
+
+    <section class="container form-section dashboard-access" id="dashboard-access" aria-labelledby="access-heading">
+      <h2 id="access-heading">Checking dashboard access</h2>
+      <p class="section-hint" id="access-message" role="status">Loading your brand account...</p>
+      <div class="section-cta-group">
+        <a class="btn btn-primary" id="dashboard-login" href="login.html?dashboard=1" hidden>Log in as a brand</a>
+        <a class="btn btn-secondary" id="dashboard-example" href="dashboard.html?demo=1" hidden>Open local demo</a>
+        <button class="btn btn-secondary" id="dashboard-retry" type="button" hidden>Try again</button>
+      </div>
+      <noscript>Enable JavaScript to use the dashboard.</noscript>
+    </section>
+
+    <div class="container dashboard-layout" id="dashboard-workspace" hidden>
+      <p class="dashboard-notice" id="dashboard-demo-note" hidden><strong>Demo workspace.</strong> These fictional figures are separate from real brand accounts. Changes are not saved.</p>
+
+      <section class="form-section dashboard-panel" aria-labelledby="dashboard-filters-heading">
+        <div class="dashboard-heading">
+          <div>
+            <span class="dashboard-kicker">Report scope</span>
+            <h2 id="dashboard-filters-heading">Campaign performance</h2>
+          </div>
+          <a class="btn btn-secondary btn-sm" id="dashboard-manage" href="marketplace.html?mine=1">My campaigns</a>
+        </div>
+        <div class="dashboard-filters">
+          <label class="field"><span>Campaign status</span>
+            <select id="dashboard-status">
+              <option value="open">Active campaigns</option>
+              <option value="closed">Inactive campaigns</option>
+            </select>
+          </label>
+          <label class="field"><span>Campaign</span><select id="dashboard-campaign" disabled></select></label>
+          <label class="field"><span>Creator</span><select id="dashboard-creator" disabled></select></label>
+        </div>
+        <p class="dashboard-feedback field-hint" id="dashboard-feedback" role="status"></p>
+      </section>
+
+      <div id="dashboard-report" hidden>
+        <section class="form-section dashboard-panel" aria-labelledby="dashboard-report-heading">
+          <div class="dashboard-heading">
+            <div>
+              <span class="dashboard-kicker" id="dashboard-brand-name"></span>
+              <h2 id="dashboard-report-heading"></h2>
+              <p class="field-hint" id="dashboard-context"></p>
+            </div>
+            <span class="dashboard-status-tag" id="dashboard-status-tag"></span>
+          </div>
+          <dl class="dashboard-kpis" id="dashboard-metrics" aria-live="polite">
+            <div><dt>Views</dt><dd id="dashboard-views">—</dd><small>Not unique reach</small></div>
+            <div><dt>Likes</dt><dd id="dashboard-likes">—</dd><small>Reported post likes</small></div>
+            <div><dt>Shares</dt><dd id="dashboard-shares">—</dd><small>Reported post shares</small></div>
+            <div><dt>Link clicks</dt><dd id="dashboard-clicks">—</dd><small id="dashboard-click-note">For posts with a link</small></div>
+          </dl>
+          <p class="field-hint" id="dashboard-source"></p>
+        </section>
+
+        <section class="form-section dashboard-panel" id="dashboard-trend" aria-labelledby="trend-heading">
+          <div class="dashboard-heading">
+            <div>
+              <span class="dashboard-kicker">Trend analysis</span>
+              <h2 id="trend-heading">Campaign performance trend</h2>
+              <p class="field-hint" id="trend-method"></p>
+            </div>
+            <span class="dashboard-status-tag">Daily change</span>
+          </div>
+          <div class="trend-controls">
+            <div class="trend-metrics" role="group" aria-label="Trend metric">
+              <button type="button" data-metric="views" aria-pressed="true">Views</button>
+              <button type="button" data-metric="likes" aria-pressed="false">Likes</button>
+              <button type="button" data-metric="shares" aria-pressed="false">Shares</button>
+              <button type="button" data-metric="linkClicks" aria-pressed="false">Link clicks</button>
+            </div>
+            <label class="field trend-period"><span>30-day period</span>
+              <select id="trend-period">
+                <option value="recent">Last 30 calendar days</option>
+                <option value="publication">First 30 days after posting</option>
+              </select>
+            </label>
+            <fieldset class="trend-pickers" id="trend-creators" hidden>
+              <legend>Compare creators</legend>
+              <div class="trend-choices" id="trend-choices"></div>
+              <div class="trend-selection-actions">
+                <button type="button" id="trend-select-all">Select all</button>
+                <button type="button" id="trend-clear">Clear selection</button>
+              </div>
+            </fieldset>
+          </div>
+          <p id="trend-empty" class="field-hint" role="status" hidden></p>
+          <div class="trend-chart" id="trend-chart" hidden>
+            <div class="trend-plot"><svg id="trend-plot" role="img" aria-describedby="trend-method"></svg></div>
+            <div class="trend-inspector">
+              <label for="trend-day">Inspect a day <output id="trend-day-label" for="trend-day"></output></label>
+              <input id="trend-day" type="range" min="1" max="30" value="30">
+              <ul class="trend-readings" id="trend-readings"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section dashboard-panel" id="dashboard-comparison" aria-labelledby="comparison-heading" hidden>
+          <span class="dashboard-kicker">Creator breakdown</span>
+          <h2 id="comparison-heading">Views by creator</h2>
+          <ul class="dashboard-bars" id="dashboard-bars"></ul>
+        </section>
+
+        <section class="form-section dashboard-panel" aria-labelledby="dashboard-posts-heading">
+          <span class="dashboard-kicker">Reporting detail</span>
+          <h2 id="dashboard-posts-heading">Creator posts</h2>
+          <p class="section-hint" id="dashboard-empty" hidden></p>
+          <div class="dashboard-table-wrap" id="dashboard-table-wrap" tabindex="0" role="region" aria-label="Reported post metrics" hidden>
+            <table class="dashboard-table">
+              <thead><tr><th scope="col">Post</th><th scope="col">Creator</th><th scope="col">Views</th><th scope="col">Likes</th><th scope="col">Shares</th><th scope="col">Link clicks</th><th scope="col">Action</th></tr></thead>
+              <tbody id="dashboard-posts"></tbody>
+            </table>
+          </div>
+
+          <details class="dashboard-entry" id="dashboard-entry" hidden>
+            <summary>Record or update post metrics</summary>
+            <form id="dashboard-form">
+              <p class="field-hint">Enter cumulative counts as of the observation date (UTC). Leave unknown numbers blank. Saving the same post and date replaces that day's reading.</p>
+              <fieldset class="field-grid" id="dashboard-form-fields">
+                <label class="field"><span>Collaborating creator</span><select name="creator" required></select></label>
+                <label class="field"><span>Published post URL</span><input name="url" type="url" maxlength="500" placeholder="https://..." required></label>
+                <label class="field"><span>Publication date</span><input name="publishedOn" type="date" required></label>
+                <label class="field"><span>Observation date</span><input name="observedOn" type="date" required></label>
+                <label class="field"><span>Views</span><input name="views" type="number" min="0" max="2147483647" step="1"></label>
+                <label class="field"><span>Likes</span><input name="likes" type="number" min="0" max="2147483647" step="1"></label>
+                <label class="field"><span>Shares</span><input name="shares" type="number" min="0" max="2147483647" step="1"></label>
+                <label class="field"><span>Did the post include a link?</span>
+                  <select name="hasLink" required><option value="no">No link</option><option value="yes">Link included</option></select>
+                </label>
+                <label class="field" id="dashboard-click-field" hidden><span>Link clicks</span><input name="clicks" type="number" min="0" max="2147483647" step="1" disabled></label>
+              </fieldset>
+              <button class="btn btn-primary btn-sm" type="submit" id="dashboard-save">Save metrics</button>
+              <p class="field-hint" id="dashboard-save-status" role="status"></p>
+              <p class="marketplace-error" id="dashboard-save-error" role="alert" hidden></p>
+            </form>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer"><div class="container"><p>&copy; 2026 Kollabri. All rights reserved.</p></div></footer>
+  <script src="js/site.js?v=dashboard-1"></script>
+  <script src="js/marketplace-ui.js?v=dashboard-1"></script>
+  <script src="js/dashboard-trend.js?v=trend-1"></script>
+  <script src="js/dashboard.js?v=trend-1"></script>
+</body>
+</html>

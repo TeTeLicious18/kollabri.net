@@ -218,7 +218,7 @@
   function setupNavMenu(navLinks) {
     var marketplace = navLinks.querySelector('a[href="marketplace.html"]');
     var marketplaceItem = marketplace ? marketplace.parentElement : navLink("Marketplace", "marketplace.html");
-    var signIn = navLinks.querySelector('.nav-guest-only a[href="login.html"]');
+    var signIn = navLinks.querySelector('.nav-guest-only a[href="login.html"], .nav-guest-only a[href="login.html?dashboard=1"]');
     var menu = document.createElement("li");
     menu.className = "account-menu";
     menu.innerHTML =
@@ -318,6 +318,7 @@
     dropdown.parentElement.before(messagesItem);
     if (user.role === "brand") {
       messagesItem.before(navLink("My campaigns", "marketplace.html?mine=1"));
+      dropdown.prepend(navLink("Dashboard", "dashboard.html"));
     }
     setupMessageBadge(messagesItem.firstElementChild);
 

@@ -197,3 +197,80 @@ test("a creator applies at the posted budget, edits in chat, and only the recipi
   assert.equal(older.entries.at(-1).kind, "accepted");
   assert.equal(older.hasMore, false);
 });
+
+test("brand reports include only the owner's campaigns and accepted collaborators", async () => {
+  const brand = await register("brand");
+  const otherBrand = await register("brand");
+  const creator = await register("creator");
+  const secondCreator = await register("creator");
+  const thirdCreator = await register("creator");
+  const create = async (cookie) => expectStatus(await post("/listings", cookie,
+    listing("Reporting " + randomUUID(), { totalMinor: 45000 })), 201);
+  const brief = await create(brand);
+  const other = await create(brand);
+  const terms = { totalMinor: brief.totalMinor, spotCount: brief.spotCount };
+  const apply = async (id, cookie) => expectStatus(await post(`/listings/${id}/negotiations`, cookie, terms), 201);
+  const accept = async (thread) => expectStatus(await post(
+    `/negotiations/${thread.id}/offers/${thread.currentOffer.id}/decision`, brand, { action: "accept" }), 200);
+  const first = await apply(brief.id, creator);
+  const second = await apply(brief.id, secondCreator);
+  const pending = await apply(brief.id, thirdCreator);
+  const elsewhere = await apply(other.id, creator);
+  await accept(first);
+  await accept(second);
+  await accept(elsewhere);
+
+  const path = "/brand-dashboard/campaigns/" + brief.id;
+  const save = (cookie, body) => call(path + "/posts", { method: "PUT", cookie, body });
+  const now = Date.now();
+  const day = (offset) => new Date(now + (offset - 61) * 86400000).toISOString().slice(0, 10);
+  const metrics = { creatorId: first.id, postUrl: "https://example.invalid/coffee",
+    views: 230, likes: null, shares: 0, hasLink: true, linkClicks: 0, publishedOn: day(0), observedOn: day(1) };
+  expectStatus(await call(path), 401);
+  expectStatus(await call(path, { cookie: creator }), 403);
+  expectStatus(await call(path, { cookie: otherBrand }), 404);
+  expectStatus(await save(otherBrand, metrics), 404);
+  expectStatus(await save(brand, { ...metrics, creatorId: pending.id }), 404);
+  expectStatus(await save(brand, { ...metrics, creatorId: elsewhere.id }), 404);
+  expectStatus(await save(brand, { ...metrics, hasLink: false }), 400);
+  expectStatus(await save(brand, { ...metrics, views: -1 }), 400);
+  expectStatus(await save(brand, { ...metrics, observedOn: day(-1) }), 400);
+  expectStatus(await save(brand, { ...metrics, observedOn: day(62) }), 400);
+  expectStatus(await save(brand, metrics), 204);
+  expectStatus(await save(brand, { ...metrics, views: 260 }), 204);
+  expectStatus(await save(brand, { ...metrics, observedOn: day(0), views: 140 }), 204);
+  expectStatus(await save(brand, { ...metrics, publishedOn: day(-1) }), 409);
+  expectStatus(await save(brand, { ...metrics, creatorId: second.id, postUrl: "https://example.invalid/story",
+    hasLink: false, linkClicks: null }), 204);
+
+  const report = expectStatus(await call(path, { cookie: brand }), 200);
+  assert.equal(report.status, "open");
+  assert.deepEqual(new Set(report.creators.map(({ id }) => id)), new Set([first.id, second.id]));
+  const posts = report.creators.find(({ id }) => id === first.id).posts;
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].views, 260);
+  assert.equal(posts[0].likes, null);
+  assert.equal(posts[0].shares, 0);
+  assert.equal(posts[0].linkClicks, 0);
+  assert.equal(posts[0].observedOn, day(1));
+  assert.deepEqual(posts[0].history.map(({ observedOn, views }) => [observedOn, views]),
+    [[day(0), 140], [day(1), 260]]);
+  assert.equal(report.creators.find(({ id }) => id === second.id).posts[0].linkClicks, null);
+
+  expectStatus(await call("/listings/" + brief.id, {
+    method: "PATCH", cookie: brand, body: { status: "closed" }
+  }), 200);
+  const closed = expectStatus(await call(path, { cookie: brand }), 200);
+  assert.equal(closed.status, "closed");
+  assert.equal(closed.creators.find(({ id }) => id === first.id).posts[0].views, 260);
+  expectStatus(await save(brand, { ...metrics, observedOn: day(30), views: 1000 }), 204);
+  expectStatus(await save(brand, { ...metrics, observedOn: day(29), views: 900 }), 204);
+  const later = expectStatus(await call(path, { cookie: brand }), 200);
+  const postMetrics = later.creators.find(({ id }) => id === first.id).posts[0];
+  assert.equal(postMetrics.views, 1000);
+  assert.equal(postMetrics.history.at(-1).observedOn, day(29));
+  assert.equal(postMetrics.history.at(-1).views, 900);
+  expectStatus(await save(brand, { ...metrics, observedOn: day(60), views: 1100 }), 204);
+  const recent = expectStatus(await call(path, { cookie: brand }), 200);
+  assert.equal(recent.creators.find(({ id }) => id === first.id).posts[0].history.at(-1).observedOn, day(60));
+});
