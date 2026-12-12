@@ -8,7 +8,7 @@ The frontend is static HTML, CSS, and vanilla JS: a public landing page (`index.
 
 ## First milestone
 
-- ~~Design a PostgreSQL schema for brands and creator profiles.~~ Done — see "Backend" (closes issue #1; the schema will keep evolving as features need it).
+- ~~Design a PostgreSQL schema for brands and creator profiles.~~ Done — see "Backend"; the schema will keep evolving as features need it.
 - Use the public landing page and creator profile page to introduce the platform to both audiences.
 - ~~Agree on the API contract before connecting the frontend to the database.~~ Done for auth, creators, and brands — see "Backend".
 - Integrate real reach data from Instagram, YouTube, TikTok, and Facebook (tracked separately; see "Known gaps" below).
@@ -23,6 +23,8 @@ Kollabri runs on an Azure Windows Server VM with IIS at [kollabri.net](https://k
 4. Either contributor can merge their own pull request once it's ready — `main` has no required review, so merging doesn't wait on the other person's approval. Still skim the diff yourself before merging, and flag anything you want a second opinion on.
 
 Both contributors can use Copilot in VS Code. Shared project guidance lives in [the Copilot instructions](.github/copilot-instructions.md). Record decisions in the issue or pull request so the other contributor can pick up the work without needing access to your chat.
+
+Development continues in [TeTeLicious18/kollabri.net](https://github.com/TeTeLicious18/kollabri.net). The open issues moved here; earlier closed issues and pull requests remain in the [previous repository](https://github.com/TeTeLicious18/kollabri).
 
 ### Shared design language
 
@@ -55,7 +57,7 @@ The schema (`Users`, `Brands`, `Creators`) is created automatically via EF Core'
 
 ### Romanian creator catalogue
 
-The public editorial catalogue uses a separate PostgreSQL table (`backend/creator-demo.sql`). Apply that schema and import the reviewed catalogue on the private database before deploying the API. Keep the import outside the repository. Editorial profiles are not Kollabri members and are not mixed into the standard member listing.
+The public editorial catalogue uses a separate PostgreSQL table (`backend/creator-demo.sql`). Apply that schema and import the reviewed catalogue on the private database before deploying the API. Keep the import outside the repository. Editorial profiles are not Kollabri members and are not mixed into the standard member listing. Track publication in [issue #2](https://github.com/TeTeLicious18/kollabri.net/issues/2).
 
 Open `creator-demo.html` from Discover creators. The page requires no login and reads `GET /api/demo/creators`, which returns up to 50 editorial profiles ordered by reported Instagram followers. PostgreSQL remains private.
 
@@ -101,7 +103,7 @@ Run the test command in a second terminal with Node.js 20.11+; it creates synthe
 
 ## Known gaps
 
-- **Social platform connections are not live.** The "Connect" buttons on `creators.html` only show a status message; they do not call Instagram, YouTube, or TikTok. Real reach data requires registering an app with each platform, getting it approved (Meta App Review, Google OAuth verification, TikTok developer approval), and storing tokens server-side (in PostgreSQL, never in the repo or client-side). Agree on scope and request/response shapes in an issue before starting this work (tracked in issue #4).
+- **Social platform connections are not live.** The "Connect" buttons on `creators.html` only show a status message; they do not call Instagram, YouTube, or TikTok. Real reach data requires registering an app with each platform, getting it approved (Meta App Review, Google OAuth verification, TikTok developer approval), and storing tokens server-side (in PostgreSQL, never in the repo or client-side). Agree on scope and request/response shapes in [issue #1](https://github.com/TeTeLicious18/kollabri.net/issues/1) before starting this work.
 - **Static asset caching.** The shared navigation and Marketplace assets use versioned URLs. Update their version query strings when publishing changes to those assets. Unversioned assets may remain cached until the cache expires or the visitor hard-refreshes.
 - **HTTP does not redirect to HTTPS yet.** Use [the HTTPS address](https://kollabri.net/), especially when signing in.
 - **Signed-in sessions don't survive an app pool restart.** ASP.NET Core's Data Protection keys (used to protect the auth cookie) are only kept in memory/on-disk per app pool instance; every `KollabriApiPool` restart (including API deployments) invalidates all existing session cookies and signs everyone out. Fix by persisting the Data Protection keys (e.g. to a file path outside the app folder, or a blob container) and registering them explicitly in `Program.cs`.
@@ -109,7 +111,7 @@ Run the test command in a second terminal with Node.js 20.11+; it creates synthe
 
 ## Progress log
 
-- **Public landing page** (`index.html`, `css/style.css`) — static, framework-free, responsive page explaining Kollabri to brands and creators. Addresses issue #2. No auth or database access. Verified at desktop and mobile widths.
+- **Public landing page** (`index.html`, `css/style.css`) — static, framework-free, responsive page explaining Kollabri to brands and creators. No auth or database access. Verified at desktop and mobile widths.
   - Hosted at [kollabri.net](https://kollabri.net/).
   - Future pages/components should reuse the existing design tokens and layout patterns in `css/style.css` (colors, spacing, container width, button/card styles) to keep the site visually consistent as new sections are added.
 - **Discover creators page** (`discover.html`, `js/discover.js`, plus additions to `css/style.css`) — brand-facing page linked from the "Discover creators by niche and audience" item on the landing page and the main nav. A niche filter and an audience-age-group filter (built from the existing `.chip`/`.chip-group` styles) filter a grid of creator cards (`.creator-card`) shown below. Originally shipped with hardcoded sample data; now fetches `GET /api/creators` (see "Backend"). Verified at desktop and mobile widths; matches the dark-purple theme and Inter font from the shared design language below.
@@ -120,7 +122,7 @@ Run the test command in a second terminal with Node.js 20.11+; it creates synthe
   - Added a dedicated brand workspace (`brands.html`), brand campaign posting form (`post-campaign.html`, `js/post-campaign.js`), an interactive expandable campaigns board for creators (`campaigns.html`, `js/campaigns.js`), and standalone campaign announcement & application pages (`campaign.html`, `js/campaign-detail.js`, `js/campaigns-data.js`).
   - Redesigned `#how-it-works` on `index.html` as a vertical two-halves layout (**For Brands** on the left, **For Creators** on the right) and added role-personalized `#how-it-works` step-card sections at the bottom of `brands.html` and `creators.html`.
   - Added a dual-row continuous right-to-left **Featured spotlight** marquee below the homepage hero (`js/spotlight.js`, `js/profiles-data.js`) with elevated glass/gradient cards, illustrated creator portraits + total follower badges, and brand monogram badges, each linking to dedicated showcase profile pages (`creator-profile.html`, `brand-profile.html`).
-- **Avatar uploads on Azure Blob Storage, and sign-in-aware navigation** (closes issue #6):
+- **Avatar uploads on Azure Blob Storage, and sign-in-aware navigation**:
   - Creators can now upload a profile photo on `creators.html`; it's stored in Azure Blob Storage and served through a backend proxy endpoint (see "Backend" → "Avatar photos") rather than a direct blob URL, since the storage account has no public network access.
   - Every page's nav now checks `GET /api/auth/me` (`js/site.js`, `setupAccountNav()`) and swaps the Log in / Sign up links for a **My Profile** menu (Complete my profile / Sign out) once signed in.
   - The sign-up form (`login.html`) now offers four role chips — **I'm a Creator**, **I work for a creator**, **I'm a Brand**, **I work for a brand** — the first two map to the creator account type and the last two to brand, same as before.
