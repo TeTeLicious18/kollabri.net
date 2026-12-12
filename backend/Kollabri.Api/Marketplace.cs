@@ -18,6 +18,7 @@ public static class Marketplace
         var listings = app.MapGroup("/listings").AddEndpointFilter(NoStore);
         listings.MapGet("", ListListings);
         listings.MapGet("/{id:guid}", GetListing);
+        listings.MapGet("/{id:guid}/applications", ListApplications).RequireAuthorization("MarketplaceMember");
         listings.MapPost("", CreateListing).RequireAuthorization("MarketplaceMember");
         listings.MapPatch("/{id:guid}", CloseListing).RequireAuthorization("MarketplaceMember");
         listings.MapPost("/{id:guid}/negotiations", StartNegotiation).RequireAuthorization("MarketplaceMember");
@@ -82,6 +83,32 @@ public static class Marketplace
         var negotiationId = userId is null || listing.OwnerId == userId ? null : await db.MarketplaceNegotiations
             .Where(x => x.ListingId == id && x.InitiatorId == userId).Select(x => (Guid?)x.Id).SingleOrDefaultAsync(ct);
         return Results.Ok(Listing(listing, userId, negotiationId));
+    }
+
+    private static async Task<IResult> ListApplications(Guid id, HttpContext http, KollabriDbContext db, CancellationToken ct)
+    {
+        if (UserId(http) is not Guid userId) return Results.Unauthorized();
+        if (!http.User.IsInRole("brand")) return Forbidden("Only the campaign owner can view applications.");
+
+        var ownedCampaign = db.MarketplaceListings.Where(x => x.Id == id && x.OwnerId == userId && x.OwnerRole == "brand");
+        if (!await ownedCampaign.AnyAsync(ct)) return NotFound("Campaign not found.");
+
+        var applications = await (
+            from thread in db.MarketplaceNegotiations.AsNoTracking()
+            join campaign in ownedCampaign on thread.ListingId equals campaign.Id
+            join offer in db.MarketplaceEntries on (thread.AcceptedOfferId ?? thread.ActiveOfferId) equals (Guid?)offer.Id into offers
+            from offer in offers.DefaultIfEmpty()
+            orderby thread.UpdatedAt descending, thread.Id
+            select new
+            {
+                thread.Id,
+                CreatorName = thread.InitiatorName,
+                Status = thread.AcceptedOfferId != null ? "accepted" : offer == null ? "not_accepted"
+                    : offer.AuthorId == thread.InitiatorId ? "pending" : "awaiting_update",
+                Offer = offer == null ? null : new { offer.Id, offer.TotalMinor, offer.SpotCount, Note = offer.Text }
+            }).ToListAsync(ct);
+
+        return Results.Ok(applications);
     }
 
     private static async Task<IResult> CreateListing(ListingRequest request, HttpContext http,
@@ -191,6 +218,7 @@ public static class Marketplace
                 x.UpdatedAt,
                 listingTitle = x.Listing.Title,
                 partnerName = x.InitiatorId == userId ? x.Listing.OwnerName : x.InitiatorName,
+                isCampaignApplication = x.Listing.OwnerRole == "brand",
                 unreadCount = unread.Count(entry => entry.NegotiationId == x.Id),
                 status = x.AcceptedOfferId != null ? "agreed" : x.ActiveOfferId == null ? "open"
                     : x.Entries.Any(e => e.Id == x.ActiveOfferId && e.AuthorId == userId) ? "waiting" : "your_turn"
@@ -247,6 +275,7 @@ public static class Marketplace
         if (UserId(http) is not Guid userId) return Results.Unauthorized();
         var thread = await Participating(db, userId).SingleOrDefaultAsync(x => x.Id == id, ct);
         if (thread is null) return NotFound("Conversation not found.");
+        if (!CanSendMessage(thread)) return Forbidden("Chat opens after the brand accepts the application.");
         var text = request.Text?.Trim();
         if (string.IsNullOrEmpty(text) || text.Length > 1200)
             return BadRequest("Enter a message of up to 1,200 characters.");
@@ -261,6 +290,8 @@ public static class Marketplace
         var thread = await Participating(db, userId).SingleOrDefaultAsync(x => x.Id == id, ct);
         if (thread is null) return NotFound("Conversation not found.");
         if (thread.AcceptedOfferId is not null) return Conflict("This conversation already has an agreed offer.");
+        if (thread.Listing.OwnerRole == "brand" && thread.Listing.OwnerId == userId)
+            return Forbidden("Only the creator can update an application.");
         if (!ValidOffer(request)) return InvalidOffer();
         if (request.ReplacesOfferId != thread.ActiveOfferId) return StaleOffer();
 
@@ -276,6 +307,8 @@ public static class Marketplace
         var thread = await Participating(db, userId).SingleOrDefaultAsync(x => x.Id == id, ct);
         if (thread is null) return NotFound("Conversation not found.");
         if (request.Action is not ("accept" or "decline")) return BadRequest("Choose 'accept' or 'decline'.");
+        if (request.Action == "accept" && thread.Listing.OwnerRole == "brand" && thread.Listing.OwnerId != userId)
+            return Forbidden("Only the brand can accept an application.");
         if (thread.ActiveOfferId != offerId) return StaleOffer();
         var active = await db.MarketplaceEntries.AsNoTracking().SingleAsync(x => x.Id == offerId, ct);
         if (active.AuthorId == userId) return Forbidden("Only the recipient can decide this offer.");
@@ -337,6 +370,7 @@ public static class Marketplace
             listing = Listing(thread.Listing, userId),
             partnerName = thread.InitiatorId == userId ? thread.Listing.OwnerName : thread.InitiatorName,
             status = thread.AcceptedOfferId is null ? "open" : "agreed",
+            canSendMessage = CanSendMessage(thread),
             currentOffer = thread.ActiveOfferId is not null && offer is not null ? Entry(offer, userId) : null,
             agreement = thread.AcceptedOfferId is not null && offer is not null ? Entry(offer, userId) : null,
             entries = entries.Take(HistoryPageSize).Reverse().Select(x => Entry(x, userId)),
@@ -347,6 +381,9 @@ public static class Marketplace
     private static IQueryable<MarketplaceNegotiation> Participating(KollabriDbContext db, Guid userId) =>
         db.MarketplaceNegotiations.Include(x => x.Listing)
             .Where(x => x.InitiatorId == userId || x.Listing.OwnerId == userId);
+
+    private static bool CanSendMessage(MarketplaceNegotiation thread) =>
+        thread.Listing.OwnerRole != "brand" || thread.AcceptedOfferId is not null;
 
     private static IQueryable<MarketplaceEntry> UnreadMessages(KollabriDbContext db, Guid userId) =>
         Participating(db, userId).SelectMany(x => x.Entries.Where(e =>

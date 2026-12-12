@@ -6,7 +6,7 @@
   <title>Kollabri — Messages</title>
   <meta name="description" content="Chat privately, negotiate partnership offers, and review agreed terms on Kollabri.">
   <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
-  <link rel="stylesheet" href="css/marketplace-inbox.css?v=inbox-1">
+  <link rel="stylesheet" href="css/marketplace-inbox.css?v=applications-1">
 </head>
 <body>
   <header class="site-header">
@@ -14,7 +14,6 @@
       <a class="logo" href="index.html#top">Kollabri</a>
       <ul class="nav-links" id="messages-nav-links">
         <li><a href="index.html#top">Home</a></li>
-        <li><a href="marketplace.html">Marketplace</a></li>
         <li data-nav-role="brand" hidden><a href="brands.html">For Brands</a></li>
         <li data-nav-role="brand" hidden><a href="discover.html">Discover creators</a></li>
         <li data-nav-role="brand" hidden><a href="marketplace.html?post=1">Post a campaign</a></li>
@@ -67,7 +66,8 @@
             <p class="marketplace-error negotiation-feedback" id="negotiation-error" role="alert" hidden></p>
             <button type="button" class="btn btn-secondary btn-sm negotiation-previous" id="negotiation-earlier" hidden>Load earlier messages</button>
             <div class="chat-messages-stream negotiation-timeline" id="negotiation-log" role="log" aria-label="Conversation history"></div>
-            <form class="chat-composer" id="negotiation-message-form">
+            <p class="section-hint negotiation-feedback" id="negotiation-chat-locked" role="status" hidden>Chat opens after the brand accepts this application.</p>
+            <form class="chat-composer" id="negotiation-message-form" hidden>
               <input type="text" name="text" aria-label="Message" maxlength="1200" placeholder="Write a message..." autocomplete="off" required>
               <button type="submit" class="btn btn-primary btn-sm">Send</button>
             </form>
@@ -197,8 +197,8 @@
   </footer>
 
   <script src="js/marketplace-ui.js"></script>
-  <script src="js/inbox.js?v=unread-1"></script>
-  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/inbox.js?v=applications-1"></script>
+  <script src="js/site.js?v=role-nav-bg-1"></script>
   <script src="js/profiles-data.js"></script>
   <script src="js/messages.js?v=profile-apply"></script>
 </body>

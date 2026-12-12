@@ -14,7 +14,6 @@
       <ul class="nav-links">
         <li><a href="brands.html">For Brands</a></li>
         <li><a href="creators.html">For Creators</a></li>
-        <li><a href="marketplace.html">Marketplace</a></li>
         <li><a href="#how-it-works">How it works</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
         <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
@@ -34,24 +33,19 @@
         Kollabri is a marketplace for brand partnerships — brands discover content
         creators for their campaigns, and creators find campaigns that fit them.
       </p>
-      <div class="hero-actions hero-animated-actions">
-        <a class="btn btn-primary" href="marketplace.html">Browse marketplace</a>
-        <a class="btn btn-secondary" href="messages.html">Open messages</a>
-      </div>
     </section>
 
-    <section class="spotlight-section" aria-label="Featured creators and brands">
+    <section class="spotlight-section" aria-label="Featured demo creators and brands">
       <div class="container spotlight-header">
         <span class="how-eyebrow">Featured spotlight</span>
       </div>
-      <div class="marquee-viewport">
+      <div class="marquee-viewport" role="group" aria-label="Demo creators">
         <div class="marquee-track marquee-creators" id="spotlight-creators-track"></div>
       </div>
-      <p class="container spotlight-note" id="spotlight-creators-status" role="status" hidden>Creator previews are temporarily unavailable.</p>
-      <div class="marquee-viewport">
+      <div class="marquee-viewport" role="group" aria-label="Demo brands">
         <div class="marquee-track marquee-brands" id="spotlight-brands-track"></div>
       </div>
-      <p class="container spotlight-note">Editorial examples only. No affiliation or endorsement implied. <a href="creator-demo.html">Browse the creator catalogue and photo credits</a>.</p>
+      <p class="container spotlight-note">Demo profiles. Names, brands, and follower counts are fictional examples.</p>
     </section>
 
     <section id="for-brands" class="audience-section audience-showcase showcase-brands container reveal reveal-repeat">
@@ -99,7 +93,7 @@
                 </span>
               </a>
             </li>
-            <li>
+            <li data-member-role="brand" hidden>
               <a class="showcase-action-card" href="marketplace.html?post=1">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -120,7 +114,7 @@
                 </span>
               </a>
             </li>
-            <li>
+            <li data-member-role="brand" hidden>
               <a class="showcase-action-card" href="messages.html?view=negotiations">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -188,7 +182,7 @@
                 </span>
               </a>
             </li>
-            <li>
+            <li data-member-role="creator" hidden>
               <a class="showcase-action-card" href="marketplace.html?role=brand">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -207,7 +201,7 @@
                 </span>
               </a>
             </li>
-            <li>
+            <li data-member-role="creator" hidden>
               <a class="showcase-action-card" href="messages.html?view=negotiations">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -300,7 +294,7 @@
                     <h4>Message, approve &amp; launch</h4>
                     <span class="how-step-tag">Unified inbox</span>
                   </div>
-                  <p>Accept creator requests in Messages, align on talking points and product seeding, and kick off the campaign.</p>
+                  <p>Accept creator applications in My campaigns, then use Messages to coordinate deliverables and launch.</p>
                 </div>
               </li>
             </ol>
@@ -308,7 +302,7 @@
 
           <div class="how-half-footer">
             <a class="btn btn-primary btn-sm" href="brands.html#how-it-works">See full brand guide</a>
-            <a class="btn btn-secondary btn-sm" href="marketplace.html?post=1">Post a campaign</a>
+            <a class="btn btn-secondary btn-sm" href="marketplace.html?post=1" data-member-role="brand" hidden>Post a campaign</a>
           </div>
         </div>
 
@@ -371,7 +365,7 @@
                     <h4>Pitch &amp; chat with brands</h4>
                     <span class="how-step-tag creator-step-tag">Direct chat</span>
                   </div>
-                  <p>Send your concept note on the campaign page, accept brand invites in Messages, and finalize deliverables.</p>
+                  <p>Apply at the listed price or propose your own. When the brand accepts, you'll see the decision and unlocked chat in Messages.</p>
                 </div>
               </li>
             </ol>
@@ -379,7 +373,7 @@
 
           <div class="how-half-footer">
             <a class="btn btn-primary btn-sm" href="creators.html#how-it-works">See full creator guide</a>
-            <a class="btn btn-secondary btn-sm" href="marketplace.html?role=brand">Browse campaigns</a>
+            <a class="btn btn-secondary btn-sm" href="marketplace.html?role=brand" data-member-role="creator" hidden>Browse campaigns</a>
           </div>
         </div>
       </div>
@@ -392,9 +386,8 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/site.js?v=role-nav-bg-2"></script>
   <script src="js/profiles-data.js"></script>
-  <script src="js/editorial-avatar.js"></script>
-  <script src="js/spotlight.js?v=2"></script>
+  <script src="js/spotlight.js?v=demo-spotlight-1"></script>
 </body>
 </html>

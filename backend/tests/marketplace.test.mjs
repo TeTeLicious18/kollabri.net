@@ -97,6 +97,8 @@ test("unread text messages are private and each participant can advance only the
 
   expectStatus(await call("/negotiations/unread"), 401);
   assert.equal(await unread(brand), 0);
+  expectStatus(await post(`${path}/offers/${thread.currentOffer.id}/decision`, brand, { action: "accept" }), 200);
+  assert.equal(await unread(creator), 0);
   const first = expectStatus(await post(path + "/messages", creator, { text: "First question" }), 200);
   const second = expectStatus(await post(path + "/messages", creator, { text: "Second question" }), 200);
   assert.equal(await unread(creator), 0);
@@ -120,63 +122,64 @@ test("unread text messages are private and each participant can advance only the
   assert.equal(await unread(creator), 0);
 });
 
-test("a creator applies at the posted budget, edits in chat, and only the recipient can decide", async () => {
+test("a brand can still negotiate a creator rate in chat before an agreement", async () => {
   const creator = await register("creator");
   const brand = await register("brand");
-  const outsider = await register("creator");
-  const rate = expectStatus(await post("/listings", brand, listing("Campaign " + randomUUID(), {
-    totalMinor: 45000
+  const outsider = await register("brand");
+  const rate = expectStatus(await post("/listings", creator, listing("Creator rate " + randomUUID(), {
+    pricePerSpotMinor: 15000
   })), 201);
   const start = "/listings/" + rate.id + "/negotiations";
   const terms = { totalMinor: rate.totalMinor, spotCount: rate.spotCount };
-  expectStatus(await post(start, brand, terms), 403);
-  expectStatus(await post(start, creator, { ...terms, spotCount: 101 }), 400);
+  expectStatus(await post(start, creator, terms), 403);
+  expectStatus(await post(start, brand, { ...terms, spotCount: 101 }), 400);
 
-  const starts = await Promise.all([post(start, creator, terms), post(start, creator, terms)]);
+  const starts = await Promise.all([post(start, brand, terms), post(start, brand, terms)]);
   assert.deepEqual(starts.map((result) => result.status).sort(), [201, 409]);
   const first = starts.find((result) => result.status === 201).data;
   assert.equal(starts.find((result) => result.status === 409).data.negotiationId, first.id);
   assert.equal(first.currentOffer.totalMinor, 45000);
   assert.equal(first.currentOffer.spotCount, 3);
   assert.equal(first.currentOffer.isMine, true);
+  assert.equal(first.canSendMessage, true);
   const path = "/negotiations/" + first.id;
   const decide = (offer) => path + "/offers/" + offer.id + "/decision";
   expectStatus(await call(path), 401);
   expectStatus(await call(path, { cookie: outsider }), 404);
   expectStatus(await post(path + "/messages", outsider, { text: "Not a participant" }), 404);
   assert.deepEqual(expectStatus(await call("/negotiations", { cookie: outsider }), 200), []);
-  expectStatus(await post(decide(first.currentOffer), creator, { action: "accept" }), 403);
+  expectStatus(await post(decide(first.currentOffer), brand, { action: "accept" }), 403);
 
-  const seen = expectStatus(await call(path, { cookie: brand }), 200);
-  assert.equal(seen.partnerName, "Test creator");
+  const seen = expectStatus(await call(path, { cookie: creator }), 200);
+  assert.equal(seen.partnerName, "Test brand");
   assert.equal(seen.currentOffer.isMine, false);
   expectStatus(await call("/listings/" + rate.id, {
-    method: "PATCH", cookie: brand, body: { status: "closed" }
+    method: "PATCH", cookie: creator, body: { status: "closed" }
   }), 200);
   expectStatus(await post(start, outsider, terms), 409);
 
-  const edited = expectStatus(await post(path + "/offers", creator, {
+  const edited = expectStatus(await post(path + "/offers", brand, {
     totalMinor: 32001, spotCount: 2, replacesOfferId: first.currentOffer.id, note: "Could we do two spots?"
   }), 200);
   assert.equal(edited.currentOffer.isMine, true);
   assert.equal(edited.currentOffer.totalMinor, 32001);
   assert.equal(edited.currentOffer.spotCount, 2);
-  expectStatus(await post(decide(first.currentOffer), brand, { action: "accept" }), 409);
-  expectStatus(await post(decide(edited.currentOffer), creator, { action: "accept" }), 403);
+  expectStatus(await post(decide(first.currentOffer), creator, { action: "accept" }), 409);
+  expectStatus(await post(decide(edited.currentOffer), brand, { action: "accept" }), 403);
 
-  const counter = expectStatus(await post(path + "/offers", brand, {
+  const counter = expectStatus(await post(path + "/offers", creator, {
     totalMinor: 41000, spotCount: 3, replacesOfferId: edited.currentOffer.id
   }), 200);
   assert.equal(counter.currentOffer.offerId, edited.currentOffer.id);
   assert.equal(counter.currentOffer.totalMinor, 41000);
   assert.equal(counter.currentOffer.spotCount, 3);
-  const declined = expectStatus(await post(decide(counter.currentOffer), creator, { action: "decline" }), 200);
+  const declined = expectStatus(await post(decide(counter.currentOffer), brand, { action: "decline" }), 200);
   assert.equal(declined.currentOffer, null);
   assert.equal(declined.entries.at(-1).kind, "declined");
 
-  const revised = expectStatus(await post(path + "/offers", creator, { totalMinor: 33000, spotCount: 2 }), 200);
+  const revised = expectStatus(await post(path + "/offers", brand, { totalMinor: 33000, spotCount: 2 }), 200);
   const decisions = await Promise.all(Array.from({ length: 2 }, () =>
-    post(decide(revised.currentOffer), brand, { action: "accept" })));
+    post(decide(revised.currentOffer), creator, { action: "accept" })));
   assert.deepEqual(decisions.map((result) => result.status).sort(), [200, 409]);
   const agreed = decisions.find((result) => result.status === 200).data;
   assert.equal(agreed.status, "agreed");
@@ -196,4 +199,63 @@ test("a creator applies at the posted budget, edits in chat, and only the recipi
   assert.equal(older.entries[0].id, first.currentOffer.id);
   assert.equal(older.entries.at(-1).kind, "accepted");
   assert.equal(older.hasMore, false);
+});
+
+test("the campaign owner sees all its applicants and only acceptance unlocks messages", async () => {
+  const brand = await register("brand");
+  const outsider = await register("brand");
+  const first = await register("creator");
+  const second = await register("creator");
+  const create = async () => expectStatus(await post("/listings", brand,
+    listing("Campaign " + randomUUID(), { totalMinor: 45000 })), 201);
+  const campaign = await create();
+  const unrelated = await create();
+  const start = (id, cookie, totalMinor, note) => post(`/listings/${id}/negotiations`, cookie,
+    { totalMinor, spotCount: 3, note });
+  const budgetApplication = expectStatus(await start(campaign.id, first, 45000), 201);
+  const customApplication = expectStatus(await start(campaign.id, second, 52000, "Includes a second cut."), 201);
+  const otherApplication = expectStatus(await start(unrelated.id, first, 60000), 201);
+  const applications = `/listings/${campaign.id}/applications`;
+  expectStatus(await call(applications), 401);
+  expectStatus(await call(applications, { cookie: outsider }), 404);
+  expectStatus(await call(applications, { cookie: first }), 403);
+  assert.equal(budgetApplication.canSendMessage, false);
+
+  const readApps = async () => expectStatus(await call(applications, { cookie: brand }), 200);
+  const rows = await readApps();
+  assert.equal(rows.length, 2);
+  assert.ok(!rows.some((row) => row.id === otherApplication.id));
+  assert.equal(rows.find((row) => row.id === budgetApplication.id).offer.totalMinor, 45000);
+  assert.equal(rows.find((row) => row.id === customApplication.id).offer.totalMinor, 52000);
+  assert.equal(rows.find((row) => row.id === customApplication.id).offer.note, "Includes a second cut.");
+  assert.ok(rows.every((row) => row.status === "pending" && row.creatorName === "Test creator"));
+
+  const thread = `/negotiations/${customApplication.id}`;
+  const send = (cookie, path = thread) => post(path + "/messages", cookie, { text: "Let's discuss the brief." });
+  expectStatus(await send(brand), 403);
+  expectStatus(await send(second), 403);
+  expectStatus(await send(outsider), 404);
+  expectStatus(await post(thread + "/offers", brand, {
+    totalMinor: 47000, spotCount: 3, replacesOfferId: customApplication.currentOffer.id
+  }), 403);
+  const updated = expectStatus(await post(thread + "/offers", second, {
+    totalMinor: 51000, spotCount: 3, replacesOfferId: customApplication.currentOffer.id
+  }), 200);
+  const accept = (cookie, offer) => post(`${thread}/offers/${offer.id}/decision`, cookie, { action: "accept" });
+  expectStatus(await accept(brand, customApplication.currentOffer), 409);
+  expectStatus(await accept(second, updated.currentOffer), 403);
+  expectStatus(await accept(outsider, updated.currentOffer), 404);
+  const accepted = expectStatus(await accept(brand, updated.currentOffer), 200);
+  assert.equal(accepted.canSendMessage, true);
+  const after = await readApps();
+  assert.equal(after.find((row) => row.id === budgetApplication.id).status, "pending");
+  assert.equal(after.find((row) => row.id === customApplication.id).status, "accepted");
+  assert.equal(after.find((row) => row.id === customApplication.id).offer.totalMinor, 51000);
+
+  const inbox = expectStatus(await call("/negotiations", { cookie: second }), 200);
+  assert.ok(inbox.some(({ id, status, isCampaignApplication }) =>
+    id === customApplication.id && status === "agreed" && isCampaignApplication));
+  expectStatus(await send(brand), 200);
+  expectStatus(await send(second), 200);
+  expectStatus(await send(brand, `/negotiations/${budgetApplication.id}`), 403);
 });

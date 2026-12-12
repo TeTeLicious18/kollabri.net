@@ -216,8 +216,6 @@
   }
 
   function setupNavMenu(navLinks) {
-    var marketplace = navLinks.querySelector('a[href="marketplace.html"]');
-    var marketplaceItem = marketplace ? marketplace.parentElement : navLink("Marketplace", "marketplace.html");
     var signIn = navLinks.querySelector('.nav-guest-only a[href="login.html"]');
     var menu = document.createElement("li");
     menu.className = "account-menu";
@@ -228,11 +226,10 @@
     var dropdown = menu.lastElementChild;
 
     Array.from(navLinks.children).forEach(function (item) {
-      if (item === marketplaceItem || item === signIn?.parentElement) return;
+      if (item === signIn?.parentElement) return;
       if (item.querySelector('a[href="index.html#top"]')) item.remove();
       else dropdown.appendChild(item);
     });
-    navLinks.prepend(marketplaceItem);
     navLinks.appendChild(menu);
 
     function setOpen(open) {
@@ -294,7 +291,8 @@
     var navLinks = document.querySelector(".nav-links");
     var dropdown = navLinks ? setupNavMenu(navLinks) : null;
     var guestOnlyEls = document.querySelectorAll(".nav-links .nav-guest-only, .guest-only");
-    if (!dropdown && !guestOnlyEls.length) return;
+    var roleActions = document.querySelectorAll("[data-member-role]");
+    if (!dropdown && !guestOnlyEls.length && !roleActions.length) return;
 
     var user;
     try {
@@ -302,6 +300,7 @@
       if (response.status === 401) return;
       if (!response.ok) throw new Error("HTTP " + response.status);
       user = await response.json();
+      if (user?.role !== "brand" && user?.role !== "creator") throw new Error("Unexpected account role.");
     } catch (err) {
       console.error("Could not verify your account for navigation.", err);
       return;
@@ -309,6 +308,9 @@
 
     guestOnlyEls.forEach(function (el) {
       el.hidden = true;
+    });
+    roleActions.forEach(function (el) {
+      el.hidden = el.dataset.memberRole !== user.role;
     });
 
     if (!dropdown) return;
@@ -318,6 +320,12 @@
     dropdown.parentElement.before(messagesItem);
     if (user.role === "brand") {
       messagesItem.before(navLink("My campaigns", "marketplace.html?mine=1"));
+    } else if (user.role === "creator") {
+      var marketplaceItem = navLink("Marketplace", "marketplace.html");
+      if (/\/marketplace(?:\.html)?\/?$/i.test(window.location.pathname)) {
+        marketplaceItem.firstElementChild.setAttribute("aria-current", "page");
+      }
+      messagesItem.before(marketplaceItem);
     }
     setupMessageBadge(messagesItem.firstElementChild);
 

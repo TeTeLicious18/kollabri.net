@@ -6,7 +6,7 @@
   <title>Kollabri - Marketplace</title>
   <meta name="description" content="Browse creator rates and brand briefs, then negotiate a partnership on Kollabri.">
   <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
-  <link rel="stylesheet" href="css/marketplace-inbox.css?v=inbox-1">
+  <link rel="stylesheet" href="css/marketplace-inbox.css?v=applications-1">
 </head>
 <body>
   <header class="site-header">
@@ -15,7 +15,6 @@
       <ul class="nav-links">
         <li><a href="brands.html">For Brands</a></li>
         <li><a href="creators.html">For Creators</a></li>
-        <li><a href="marketplace.html" aria-current="page">Marketplace</a></li>
         <li><a href="messages.html?view=negotiations">Messages</a></li>
         <li class="nav-guest-only"><a href="login.html">Log in</a></li>
         <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
@@ -27,7 +26,7 @@
     <section class="page-hero container reveal">
       <span class="showcase-eyebrow"><span class="showcase-dot" aria-hidden="true"></span> Partnership Marketplace</span>
       <h1>Find a brief. <span class="showcase-accent-text">Set your rate.</span></h1>
-      <p class="subtitle">Start a private chat right from a listing. Your first offer uses the listed price and number of spots, and you can adjust both in chat.</p>
+      <p class="subtitle">Apply to a brand brief at the listed price or propose your own. Campaign chat opens when the brand accepts your application.</p>
       <div class="hero-actions">
         <button type="button" class="btn btn-primary" id="marketplace-post" hidden>Post a listing</button>
         <a class="btn btn-primary" id="marketplace-sign-in" href="login.html?post=1" hidden>Log in to post</a>
@@ -94,6 +93,15 @@
     <p class="marketplace-error" id="listing-dialog-error" role="alert" hidden></p>
   </dialog>
 
+  <dialog class="glass-dialog marketplace-dialog" id="apply-listing-dialog" aria-labelledby="apply-listing-title">
+    <div class="marketplace-dialog-header">
+      <h2 id="apply-listing-title">Apply to campaign</h2>
+      <button type="button" class="btn btn-secondary btn-sm" data-close-dialog>Close</button>
+    </div>
+    <p id="apply-listing-intro" class="section-hint"></p>
+    <div id="apply-listing-form"></div>
+  </dialog>
+
   <dialog class="glass-dialog marketplace-dialog" id="post-listing-dialog" aria-labelledby="post-listing-title">
     <div class="marketplace-dialog-header">
       <h2 id="post-listing-title">Post a listing</h2>
@@ -150,8 +158,8 @@
   <footer class="site-footer">
     <div class="container"><p>&copy; 2026 Kollabri. All rights reserved.</p></div>
   </footer>
-  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/site.js?v=role-nav-bg-1"></script>
   <script src="js/marketplace-ui.js"></script>
-  <script src="js/marketplace-campaigns.js?v=compact-nav-1"></script>
+  <script src="js/marketplace-campaigns.js?v=applications-1"></script>
 </body>
 </html>

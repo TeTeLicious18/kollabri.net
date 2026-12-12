@@ -118,6 +118,77 @@
   margin-top: .35rem;
 }
 
+.campaign-applicants-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.campaign-applicants-toggle small {
+  color: var(--color-muted);
+  font-size: .8rem;
+  text-decoration: underline;
+}
+
+.campaign-applicants {
+  border-top: 1px solid var(--color-border);
+  padding-top: .85rem;
+}
+
+.campaign-applicants-toolbar,
+.campaign-applicant-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.campaign-applicants-toolbar h4 {
+  margin: 0;
+}
+
+.campaign-applicants > p:not(:empty) {
+  margin-top: .5rem;
+}
+
+.campaign-applicant-list {
+  list-style: none;
+  display: grid;
+  gap: .55rem;
+  margin: .65rem 0 0;
+  padding: 0;
+}
+
+.campaign-applicant {
+  display: grid;
+  justify-items: start;
+  gap: .4rem;
+  padding: .7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-alt);
+  overflow-wrap: anywhere;
+}
+
+.campaign-applicant-identity {
+  width: 100%;
+}
+
+.campaign-applicant-note {
+  color: var(--color-muted);
+  font-size: .88rem;
+}
+
 .marketplace-badge {
   display: inline-block;
   padding: .18rem .6rem;

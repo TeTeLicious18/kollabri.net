@@ -22,6 +22,7 @@
   const log = byId("negotiation-log");
   const previous = byId("negotiation-earlier");
   const composer = byId("negotiation-message-form");
+  const chatLocked = byId("negotiation-chat-locked");
   const message = composer.elements.namedItem("text");
   const send = composer.querySelector("[type=submit]");
   const editor = byId("negotiation-editor");
@@ -47,6 +48,14 @@
     return name.trim().split(/\s+/, 2).map((part) => Array.from(part)[0]).join("").toUpperCase();
   }
 
+  function isCampaign(thread) {
+    return thread.listing.ownerRole === "brand";
+  }
+
+  function canSendMessage(thread) {
+    return thread.canSendMessage !== false && (!isCampaign(thread) || Boolean(thread.agreement));
+  }
+
   function renderList(focusId = document.activeElement?.dataset.threadId) {
     const items = summaries.map((row) => {
       const item = element("button", "thread-item" + (row.id === selected ? " is-selected" : ""));
@@ -61,8 +70,10 @@
       top.append(element("span", "thread-name", row.partnerName), time);
       const detail = element("span", "thread-summary");
       detail.append(top, element("span", "thread-campaign", row.listingTitle));
-      if (badgeText[row.status]) {
-        detail.append(element("span", "marketplace-badge is-" + row.status.replace("_", "-"), badgeText[row.status]));
+      const badge = row.isCampaignApplication && row.status === "agreed" ? "Application accepted"
+        : row.isCampaignApplication && row.status === "waiting" ? "Application pending" : badgeText[row.status];
+      if (badge) {
+        detail.append(element("span", "marketplace-badge is-" + row.status.replace("_", "-"), badge));
       }
       item.append(avatar, detail);
       if (row.unreadCount > 0) {
@@ -89,6 +100,8 @@
     placeholder.hidden = false;
     log.replaceChildren();
     composer.reset();
+    composer.hidden = true;
+    chatLocked.hidden = true;
     closeEditor();
     showError(paneError, "");
   }
@@ -122,10 +135,13 @@
     const key = offerKey(thread);
     const replacesOfferId = thread.currentOffer?.id ?? null;
     editorKey = key;
-    byId("negotiation-editor-title").textContent = editing ? "Edit offer" : countering ? "Counteroffer" : "Make an offer";
+    const application = isCampaign(thread);
+    byId("negotiation-editor-title").textContent = application ? "Update application"
+      : editing ? "Edit offer" : countering ? "Counteroffer" : "Make an offer";
     showError(editorNotice, "");
     const field = offerEditor(byId("negotiation-offer-form"), { ...baseline, currency: thread.listing.currency }, {
-      label: editing ? "Send updated offer" : countering ? "Send counteroffer" : "Send new offer",
+      label: application ? "Send updated application"
+        : editing ? "Send updated offer" : countering ? "Send counteroffer" : "Send new offer",
       async submit(body) {
         if (!thread || key !== offerKey(thread)) throw new Error("The offer changed. Open the latest terms to respond.");
         if (await mutate("/offers", { ...body, replacesOfferId })) closeEditor();
@@ -156,14 +172,28 @@
     const deal = byId("negotiation-deal");
     const offer = thread.agreement || thread.currentOffer;
     const summary = element("div");
-    summary.append(element("p", "negotiation-deal-label", thread.agreement ? "Agreed terms"
-      : offer?.isMine ? "Offer sent" : offer ? "Offer received" : "Listed terms"), offerPrice(offer || thread.listing));
+    const application = isCampaign(thread);
+    const label = thread.agreement ? (application ? "Application accepted" : "Agreed terms")
+      : !offer ? "Listed terms"
+        : application ? "Pending application" : offer.isMine ? "Offer sent" : "Offer received";
+    summary.append(element("p", "negotiation-deal-label", label), offerPrice(offer || thread.listing));
     deal.replaceChildren(summary);
     if (thread.agreement) {
       deal.append(element("p", "field-hint", "No payment was made."));
       return;
     }
     const buttons = element("div", "marketplace-offer-actions");
+    if (application) {
+      if (thread.listing.isMine) {
+        const review = element("a", "btn btn-secondary btn-sm", "Review in My campaigns");
+        review.href = "marketplace.html?mine=1";
+        buttons.append(review);
+      } else {
+        buttons.append(action("Update application", showEditor));
+      }
+      deal.append(buttons);
+      return;
+    }
     if (offer?.isMine) {
       buttons.append(action("Edit offer", showEditor));
     } else if (offer) {
@@ -236,6 +266,9 @@
     }
     latest.entries.forEach((entry) => entries.set(entry.sequence, entry));
     thread = latest;
+    const canSend = canSendMessage(thread);
+    composer.hidden = !canSend;
+    chatLocked.hidden = canSend;
     const partner = byId("negotiation-partner");
     partner.textContent = thread.partnerName;
     byId("negotiation-avatar").textContent = initials(thread.partnerName);
@@ -427,6 +460,7 @@
   });
   composer.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!thread || !canSendMessage(thread)) return;
     const text = message.value.trim();
     if (!text) {
       showError(paneError, "Enter a message before sending.");

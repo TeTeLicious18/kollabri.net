@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const { element, showError, request, money, parseMoney, perSpot, validTerms, terms, openChat, platformNames } =
+  const { element, showError, request, money, parseMoney, perSpot, validTerms, terms, openChat, offerEditor, platformNames } =
     window.MarketplaceUI;
   const byId = (id) => document.getElementById(id);
   const grid = byId("marketplace-grid");
@@ -14,6 +14,7 @@
   const listingDialog = byId("listing-dialog");
   const listingContent = byId("listing-dialog-content");
   const listingError = byId("listing-dialog-error");
+  const applyDialog = byId("apply-listing-dialog");
   const postDialog = byId("post-listing-dialog");
   const postForm = byId("post-listing-form");
   const signIn = byId("marketplace-sign-in");
@@ -24,6 +25,7 @@
   let nextOffset = 0;
   let listVersion = 0;
   let detailVersion = 0;
+  let applicationVersion = 0;
 
   function changeUrl(change) {
     const url = new URL(window.location.href);
@@ -70,6 +72,131 @@
     return anchor;
   }
 
+  function applicationsFor(listing, heading) {
+    const listingPath = "/listings/" + encodeURIComponent(listing.id);
+    const panel = element("section", "campaign-applicants");
+    const toggle = element("button", "campaign-applicants-toggle");
+    const toolbar = element("div", "campaign-applicants-toolbar");
+    const refresh = element("button", "btn btn-secondary btn-sm", "Refresh");
+    const feedback = element("p", "field-hint");
+    const error = element("p", "marketplace-error");
+    const list = element("ul", "campaign-applicant-list");
+    let busy = false;
+    let applicants = [];
+    panel.id = "campaign-applicants-" + listing.id;
+    panel.hidden = true;
+    panel.setAttribute("aria-label", "Creator applications for " + listing.title);
+    toggle.type = refresh.type = "button";
+    toggle.setAttribute("aria-controls", panel.id);
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.append(element("span", "", listing.title), element("small", "", "View applications"));
+    heading.replaceChildren(toggle);
+    feedback.setAttribute("role", "status");
+    error.setAttribute("role", "alert");
+    error.hidden = true;
+    toolbar.append(element("h4", "", "Creator applications"), refresh);
+    panel.append(toolbar, feedback, error, list);
+
+    function render(focusId) {
+      let focus;
+      list.replaceChildren(...applicants.map((applicant) => {
+        const row = element("li", "campaign-applicant");
+        const identity = element("div", "campaign-applicant-identity");
+        const accepted = applicant.status === "accepted";
+        const pending = applicant.status === "pending";
+        const state = accepted ? "Accepted" : pending ? "Pending"
+          : applicant.status === "awaiting_update" ? "Awaiting updated application" : "Not accepted";
+        identity.append(element("strong", "", applicant.creatorName),
+          element("span", "marketplace-badge" + (accepted ? " is-agreed" : ""), state));
+        row.append(identity);
+        if (applicant.offer) {
+          row.append(element("p", "field-hint",
+            money(applicant.offer.totalMinor, listing.currency) + " total / " + spots(applicant.offer.spotCount)));
+          if (applicant.offer.note) row.append(element("p", "campaign-applicant-note", applicant.offer.note));
+        }
+        if (accepted) {
+          const message = link("Message creator", openChat(applicant.id), "btn btn-primary btn-sm");
+          row.append(message);
+          if (applicant.id === focusId) focus = message;
+        } else if (pending && applicant.offer) {
+          const actions = element("div", "marketplace-offer-actions");
+          const accept = element("button", "btn btn-primary btn-sm", "Accept application");
+          const decline = element("button", "btn btn-secondary btn-sm", "Decline");
+          accept.type = decline.type = "button";
+          accept.addEventListener("click", () => decideApplication(applicant, "accept"));
+          decline.addEventListener("click", () => decideApplication(applicant, "decline"));
+          actions.append(accept, decline);
+          row.append(actions);
+        }
+        return row;
+      }));
+      if (focusId && panel.isConnected && !panel.hidden) (focus || toggle).focus();
+    }
+
+    function setBusy(value) {
+      busy = value;
+      refresh.disabled = value;
+      list.querySelectorAll("button").forEach((button) => { button.disabled = value; });
+    }
+
+    async function refreshApplications() {
+      if (busy) return;
+      setBusy(true);
+      showError(error, "");
+      feedback.textContent = "Loading applications...";
+      try {
+        applicants = await request(listingPath + "/applications");
+        render();
+        feedback.textContent = applicants.length ? "" : "No creators have applied to this campaign yet.";
+      } catch (err) {
+        applicants = [];
+        render();
+        feedback.textContent = "";
+        showError(error, "Could not load applications. " + err.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function decideApplication(applicant, action) {
+      if (busy) return;
+      const accepting = action === "accept";
+      if (accepting && !window.confirm("Accept " + applicant.creatorName + "'s application for " +
+          money(applicant.offer.totalMinor, listing.currency) + "? This opens chat but does not send payment.")) return;
+      setBusy(true);
+      showError(error, "");
+      feedback.textContent = "Saving decision...";
+      try {
+        const thread = await request("/negotiations/" + encodeURIComponent(applicant.id) + "/offers/" +
+          encodeURIComponent(applicant.offer.id) + "/decision", { method: "POST", body: { action } });
+        const agreement = thread.agreement;
+        applicant.status = agreement ? "accepted" : "not_accepted";
+        applicant.offer = agreement ? { ...agreement, note: agreement.text } : null;
+        render(applicant.id);
+        feedback.textContent = agreement ? "Application accepted. You can now message " + applicant.creatorName + "."
+          : "Application declined.";
+      } catch (err) {
+        feedback.textContent = "";
+        if (err.status === 409) {
+          setBusy(false);
+          await refreshApplications();
+        }
+        showError(error, err.message);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    toggle.addEventListener("click", () => {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute("aria-expanded", String(!panel.hidden));
+      toggle.lastElementChild.textContent = panel.hidden ? "View applications" : "Hide applications";
+      if (!panel.hidden) refreshApplications();
+    });
+    refresh.addEventListener("click", refreshApplications);
+    return panel;
+  }
+
   function renderCard(listing) {
     const card = element("article", "creator-card marketplace-card");
     const badges = element("div", "marketplace-card-header");
@@ -97,8 +224,12 @@
     const chat = chatAction(listing, error);
     if (chat) actions.append(chat);
     actions.append(details);
-    card.append(badges, element("h3", "", listing.title), element("p", "field-hint", listing.ownerName),
+    const heading = element("h3", "", listing.title);
+    card.append(badges, heading, element("p", "field-hint", listing.ownerName),
       element("p", "marketplace-card-description", listing.description), pricing, actions, error);
+    if (view === "mine" && member?.role === "brand" && listing.ownerRole === "brand" && listing.isMine) {
+      card.append(applicationsFor(listing, heading));
+    }
     return card;
   }
 
@@ -156,16 +287,21 @@
   }
 
   function chatAction(listing, error, isCurrent = () => true) {
-    if (listing.negotiationId) return link("Open chat", openChat(listing.negotiationId), "btn btn-primary");
-    if (listing.status === "closed" || listing.isMine || member?.role === listing.ownerRole) return null;
     const applying = listing.ownerRole === "brand";
+    if (listing.negotiationId) return link(applying ? "View application" : "Open chat",
+      openChat(listing.negotiationId), "btn btn-primary");
+    if (listing.status === "closed" || listing.isMine || member?.role === listing.ownerRole) return null;
     const listingPath = "/listings/" + encodeURIComponent(listing.id);
     const login = "login.html?listing=" + encodeURIComponent(listing.id);
     if (!member) return link(applying ? "Log in to apply" : "Log in to chat", login, "btn btn-primary");
 
-    const label = applying ? "Apply & chat" : "Start chat";
+    const label = applying ? "Apply" : "Start chat";
     const button = element("button", "btn btn-primary", label);
     button.type = "button";
+    if (applying) {
+      button.addEventListener("click", () => openApplication(listing));
+      return button;
+    }
     button.addEventListener("click", async () => {
       button.disabled = true;
       button.textContent = "Opening chat...";
@@ -189,6 +325,30 @@
     return button;
   }
 
+  function openApplication(listing) {
+    const version = ++applicationVersion;
+    const id = encodeURIComponent(listing.id);
+    byId("apply-listing-title").textContent = "Apply to " + listing.title;
+    byId("apply-listing-intro").textContent = "Keep the listed budget of " +
+      money(listing.totalMinor, listing.currency) + " or enter your own price. Chat opens after the brand accepts.";
+    const field = offerEditor(byId("apply-listing-form"), listing, {
+      label: "Submit application",
+      async submit(body) {
+        try {
+          const thread = await request("/listings/" + id + "/negotiations", { method: "POST", body });
+          if (version === applicationVersion) window.location.href = openChat(thread.id);
+        } catch (err) {
+          if (version !== applicationVersion) return;
+          if (err.status === 409 && err.data?.negotiationId) window.location.href = openChat(err.data.negotiationId);
+          else if (err.status === 401) window.location.href = "login.html?listing=" + id;
+          else throw err;
+        }
+      }
+    });
+    applyDialog.showModal();
+    field.focus();
+  }
+
   function renderListing(listing, version) {
     byId("listing-dialog-title").textContent = listing.title;
     const intro = element("div", "marketplace-card-header");
@@ -204,7 +364,8 @@
     if (chat) {
       if (member && !listing.negotiationId) {
         listingContent.append(element("p", "field-hint",
-          "Start with the listed terms. You can adjust the price or number of spots in chat."));
+          listing.ownerRole === "brand" ? "Apply at the listed price or propose your own. Chat opens after the brand accepts."
+            : "Start with the listed terms. You can adjust the price or number of spots in chat."));
       }
       listingContent.append(chat);
     } else if (listing.status === "closed") {
@@ -286,6 +447,7 @@
   document.querySelectorAll("[data-close-dialog]").forEach((button) => {
     button.addEventListener("click", () => button.closest("dialog").close());
   });
+  applyDialog.addEventListener("close", () => { applicationVersion++; });
   listingDialog.addEventListener("close", () => {
     detailVersion++;
     changeUrl((params) => params.delete("listing"));
