@@ -7,6 +7,7 @@
   <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Kollabri is a marketplace connecting brands with content creators for campaign partnerships.">
   <link rel="stylesheet" href="css/style.css?v=brand-dashboard-1">
+  <link rel="stylesheet" href="css/spotlight.css?v=illustrated-1">
   <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
@@ -37,7 +38,9 @@
         creators for their campaigns, and creators find campaigns that fit them.
       </p>
       <div class="hero-actions hero-animated-actions">
-        <a class="btn btn-primary" href="/marketplace">Browse marketplace</a>
+        <a class="btn btn-primary" href="/marketplace?role=brand">Browse campaigns</a>
+        <a class="btn btn-secondary" href="/marketplace">Browse marketplace</a>
+        <a class="btn btn-secondary" href="/messages">Open messages</a>
       </div>
       <picture class="hero-art hero-banner" aria-hidden="true">
         <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/home-connect-static.svg">
@@ -45,52 +48,18 @@
       </picture>
     </section>
 
-    <section class="profile-examples container reveal" id="featured-spotlight" aria-labelledby="featured-spotlight-title" aria-roledescription="carousel">
-      <div class="spotlight-header">
-        <div>
-          <h2 id="featured-spotlight-title">Featured Spotlight</h2>
-          <p class="section-hint">Premium creators and brands will be featured here. For now, these profiles are fictional examples.</p>
-        </div>
-        <button class="btn btn-secondary btn-sm" id="spotlight-playback" type="button" aria-controls="spotlight-creators spotlight-brands" hidden>Pause scrolling</button>
+    <section class="spotlight-section" id="spotlight-marquee" aria-labelledby="spotlight-marquee-title" aria-roledescription="carousel">
+      <div class="container spotlight-header">
+        <h2 class="how-eyebrow" id="spotlight-marquee-title">Featured Spotlight</h2>
+        <button class="btn btn-secondary btn-sm" id="spotlight-marquee-playback" type="button" aria-controls="spotlight-creators spotlight-brands" hidden>Pause scrolling</button>
       </div>
-      <h3 id="spotlight-creators-title">Creators</h3>
-      <div class="spotlight-viewport" id="spotlight-creators" role="group" aria-labelledby="spotlight-creators-title" tabindex="0">
-        <div class="spotlight-track">
-          <ul class="example-list">
-            <li><a class="example-card" href="/creator-profile?id=maria-popescu">
-              <span class="example-mark" aria-hidden="true">MP</span>
-              <span><strong>Maria Popescu</strong><span class="example-category">Fashion &amp; styling</span></span>
-            </a></li>
-            <li><a class="example-card" href="/creator-profile?id=cristian-vasile">
-              <span class="example-mark" aria-hidden="true">CV</span>
-              <span><strong>Cristian Vasile</strong><span class="example-category">Gaming &amp; tech</span></span>
-            </a></li>
-            <li><a class="example-card" href="/creator-profile?id=elena-constantin">
-              <span class="example-mark" aria-hidden="true">EC</span>
-              <span><strong>Elena Constantin</strong><span class="example-category">Food &amp; cooking</span></span>
-            </a></li>
-          </ul>
-        </div>
+      <div class="marquee-viewport" id="spotlight-creators" role="group" aria-label="Fictional creators" tabindex="0">
+        <div class="marquee-track marquee-creators" id="spotlight-creators-track"></div>
       </div>
-      <h3 id="spotlight-brands-title">Brands</h3>
-      <div class="spotlight-viewport" id="spotlight-brands" role="group" aria-labelledby="spotlight-brands-title" tabindex="0">
-        <div class="spotlight-track">
-          <ul class="example-list">
-            <li><a class="example-card example-brand" href="/brand-profile?id=nordglow-skincare">
-              <span class="example-mark" aria-hidden="true">NG</span>
-              <span><strong>NordGlow Skincare</strong><span class="example-category">Beauty &amp; cosmetics</span></span>
-            </a></li>
-            <li><a class="example-card example-brand" href="/brand-profile?id=velotech-gear">
-              <span class="example-mark" aria-hidden="true">VG</span>
-              <span><strong>VeloTech Gear</strong><span class="example-category">Tech accessories</span></span>
-            </a></li>
-            <li><a class="example-card example-brand" href="/brand-profile?id=terraroast-coffee">
-              <span class="example-mark" aria-hidden="true">TR</span>
-              <span><strong>TerraRoast Coffee</strong><span class="example-category">Coffee &amp; lifestyle</span></span>
-            </a></li>
-          </ul>
-        </div>
+      <div class="marquee-viewport" id="spotlight-brands" role="group" aria-label="Fictional brands" tabindex="0">
+        <div class="marquee-track marquee-brands" id="spotlight-brands-track"></div>
       </div>
+      <p class="container spotlight-note" id="spotlight-marquee-note">Fictional profiles and follower counts. Featured placement is reserved for Premium.</p>
     </section>
 
     <section id="for-brands" class="audience-section audience-showcase showcase-brands container reveal reveal-repeat">
@@ -138,7 +107,7 @@
                 </span>
               </a>
             </li>
-            <li data-member-role="brand" hidden>
+            <li data-member-role="brand">
               <a class="showcase-action-card" href="/marketplace?post=1">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -159,7 +128,7 @@
                 </span>
               </a>
             </li>
-            <li data-member-role="brand" hidden>
+            <li>
               <a class="showcase-action-card" href="/my-campaigns">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -246,7 +215,7 @@
                 </span>
               </a>
             </li>
-            <li data-member-role="creator" hidden>
+            <li>
               <a class="showcase-action-card" href="/messages?view=negotiations">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -357,8 +326,8 @@
 
           <div class="how-half-footer">
             <a class="btn btn-primary btn-sm" href="/brands#how-it-works">See full brand guide</a>
-            <a class="btn btn-secondary btn-sm" href="/marketplace?post=1" data-member-role="brand" hidden>Post a campaign</a>
-            <a class="btn btn-secondary btn-sm" href="/my-campaigns?view=performance" data-member-role="brand" hidden>Campaign performance</a>
+            <a class="btn btn-secondary btn-sm" href="/marketplace?post=1" data-member-role="brand">Post a campaign</a>
+            <a class="btn btn-secondary btn-sm" href="/my-campaigns?view=performance">Campaign performance</a>
           </div>
         </div>
 
@@ -443,5 +412,7 @@
   </footer>
 
   <script src="js/site.js?v=campaign-applications-1"></script>
+  <script src="js/profiles-data.js"></script>
+  <script src="js/spotlight-marquee.js?v=illustrated-1"></script>
 </body>
 </html>

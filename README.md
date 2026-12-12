@@ -65,7 +65,7 @@ Open `creator-demo.html` from Discover creators. The page requires no login and 
 
 The catalogue displays round avatars in cards and profile previews, with source links and licensed photo credits. Profiles without a usable photo show the creator's initials in the same circle.
 
-The homepage Featured Spotlight is reserved for Premium creators and brands. Until Premium placement launches, its two automatically scrolling rows show clearly labeled fictional examples, not entries from the editorial catalogue. Pause scrolling to browse manually; reduced-motion visitors get stationary rows.
+The homepage Featured Spotlight uses two automatically scrolling rows of illustrated creator cards with sample follower counts and brand monograms, sourced from `js/profiles-data.js`. These fictional profiles are separate from the editorial catalogue. Placement is reserved for Premium creators and brands. Pause scrolling to browse manually; reduced-motion visitors get stationary rows.
 
 Import JSON objects with `displayName`, `bio` (optional), `niches` (array), and `channels` (array of `platform`, `handle`, `url`, and optional `followers`, `rounded`, `checkedOn`, `sourceUrl`). Do not add unverified metrics or channels. An optional Wikimedia Commons `photo` can include `url`, `credit`, `sourceUrl`, `license`, and `licenseUrl` after verifying reuse rights. Do not import account credentials or private contact information.
 
@@ -73,7 +73,7 @@ Import JSON objects with `displayName`, `bio` (optional), `niches` (array), and 
 
 [Marketplace](marketplace.html) lists creator rates and brand briefs. Creators set a per-spot price and package size; brands set a total budget, requested spot count, and the start and end dates of a new collaboration. The period is visible before applying, does not change through negotiation, and the end date is the delivery deadline. Each listing uses RON or EUR with no currency conversion. The signed-in account determines the profile and inbox; there is no role switch. By default, members see listings from the other side.
 
-Visitors and creators land on active campaigns; brands land on creator rates. All listings remains available to everyone. Search by title, format, or profile name and filter by platform or currency without a separate Apply button.
+Visitors and creators land on active campaigns; brands land on creator rates. The homepage **Browse campaigns** button opens the active campaign view directly for every role. **Browse marketplace** still opens the default view. All listings remains available to everyone. Search by title, format, or profile name and filter by platform or currency without a separate Apply button.
 
 The top navigation keeps **Marketplace**, **My campaigns** (brands only), and **Messages** (both signed-in roles) visible. Use **Menu** for profile, account, and other page links. **My campaigns** is the private workspace for the signed-in brand's briefs. Switch to **Closed campaigns** to see closed briefs. If the session has expired, log in to return to My campaigns; it never switches to public listings automatically.
 
@@ -162,7 +162,7 @@ Run `node --test backend\tests\dashboard-trend.test.mjs` to check daily trend ca
   - Every page's nav now checks `GET /api/auth/me` (`js/site.js`, `setupAccountNav()`) and swaps the Log in / Sign up links for a **My Profile** menu (Complete my profile / Sign out) once signed in.
   - The sign-up form (`login.html`) now offers four role chips — **I'm a Creator**, **I work for a creator**, **I'm a Brand**, **I work for a brand** — the first two map to the creator account type and the last two to brand, same as before.
   - Added a subtle fixed dot-pattern background across the site (`css/style.css`).
-  - Private homepage actions stay hidden until sign-in confirms the matching role. Marketplace stays public.
+  - The homepage keeps direct links to campaigns, Marketplace, Messages, and the brand workspace. Posting shortcuts are hidden for signed-in creators so they do not open the creator-rate form.
 - **Site-wide glassmorphic showcase design, replayable animations, and unified Brand & Creator Messages hub** (`messages.html`, `js/messages.js`, plus updates across all 12 HTML pages, `js/site.js`, and `css/style.css`):
   - Unified the elevated glassmorphic visual language across **all 12 pages** (`index.html`, `brands.html`, `creators.html`, `discover.html`, `discover-brands.html`, `post-campaign.html`, `campaigns.html`, `campaign.html`, `creator-profile.html`, `brand-profile.html`, `messages.html`, and `login.html`) with frosted-glass navbar/footer accents, ambient radial hero orbs, pulsing eyebrow badges, gradient-highlighted headings, elevated glass form/filter shells, light-sheen creator/campaign cards, and a centered glass auth card on `login.html`.
   - Upgraded the homepage hero (`index.html`) with line-by-line blur-to-crisp kinetic typography and an animated gradient shimmer on *"brands and creators"*, and redesigned **For Brands** (`index.html` and `brands.html`) and **For Creators** (`index.html`) as two-column glass showcase cards with luminous top-border beam sweeps and 3D staggered interactive workflow cards.
@@ -175,7 +175,7 @@ Run `node --test backend\tests\dashboard-trend.test.mjs` to check daily trend ca
 
 ## Deploy the site to IIS
 
-There is no build step for the frontend. Publish `index.html`, `brands.html`, `creators.html`, `discover.html`, `discover-brands.html`, `creator-demo.html`, `creator-profile.html`, `brand-profile.html`, `post-campaign.html`, `campaigns.html`, `campaign.html`, `marketplace.html`, `my-campaigns.html`, `messages.html`, `contract.html`, `login.html`, `css/style.css`, `css/creator-demo.css`, `css/marketplace-inbox.css`, `css/dashboard.css`, `css/contract.css`, `js/*.js`, `fonts/inter-variable.woff2`, `img/icons/*.svg`, and `img/illustrations/*.svg` from the same revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
+There is no build step for the frontend. Publish `index.html`, `brands.html`, `creators.html`, `discover.html`, `discover-brands.html`, `creator-demo.html`, `creator-profile.html`, `brand-profile.html`, `post-campaign.html`, `campaigns.html`, `campaign.html`, `marketplace.html`, `my-campaigns.html`, `messages.html`, `contract.html`, `login.html`, `css/style.css`, `css/spotlight.css`, `css/creator-demo.css`, `css/marketplace-inbox.css`, `css/dashboard.css`, `css/contract.css`, `js/*.js`, `fonts/inter-variable.woff2`, `img/icons/*.svg`, and `img/illustrations/*.svg` from the same revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
 
 When a new page is incompatible with an earlier script, publish the new assets under separate names before replacing the HTML. Leave the old assets available for cached pages.
 

@@ -1,0 +1,161 @@
+.spotlight-section {
+  padding: 0.75rem 0 3.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  overflow: hidden;
+}
+
+.spotlight-section .spotlight-header {
+  justify-content: center;
+  margin-bottom: 0.2rem;
+}
+
+.spotlight-header .how-eyebrow { margin: 0; }
+
+.spotlight-note {
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.marquee-viewport {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  overflow-x: auto;
+  padding: 0.35rem 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) var(--color-bg-alt);
+}
+
+.marquee-viewport:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  padding-right: 1.35rem;
+  flex-shrink: 0;
+}
+
+.marquee-group[aria-hidden="true"] { display: none; }
+
+.spotlight-card {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  min-width: 255px;
+  background: linear-gradient(145deg, rgba(43, 34, 73, 0.92), rgba(27, 22, 48, 0.96));
+  border: 1px solid rgba(155, 92, 246, 0.28);
+  border-radius: var(--radius-lg);
+  padding: 0.95rem 1.45rem 0.95rem 1rem;
+  flex-shrink: 0;
+  color: var(--color-text);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.spotlight-card:is(:hover, :focus-visible) {
+  border-color: var(--color-primary);
+  background: linear-gradient(145deg, rgba(54, 42, 92, 0.98), rgba(34, 27, 61, 0.98));
+  box-shadow: 0 14px 32px rgba(155, 92, 246, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: var(--color-text);
+}
+
+.spotlight-card-brand {
+  min-width: 245px;
+  border-color: rgba(244, 114, 182, 0.24);
+}
+
+.spotlight-card-brand:is(:hover, :focus-visible) {
+  border-color: var(--color-accent);
+  box-shadow: 0 14px 32px rgba(244, 114, 182, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.spotlight-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+.spotlight-card-brand .spotlight-avatar { border-radius: 16px; }
+
+.spotlight-avatar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.spotlight-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  line-height: 1.25;
+}
+
+.spotlight-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.spotlight-sub {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spotlight-section.is-playing .marquee-viewport:not(:focus-visible, :has(:focus-visible)) {
+    overflow: hidden;
+    padding-inline: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+
+  .spotlight-section.is-playing .marquee-viewport:not(:focus-visible, :has(:focus-visible)) .marquee-track {
+    animation: spotlightScrollLeft var(--spotlight-duration) linear infinite var(--spotlight-play-state, running);
+    will-change: transform;
+  }
+
+  .spotlight-section.is-playing .marquee-viewport:not(:focus-visible, :has(:focus-visible)) .marquee-group[aria-hidden="true"] {
+    display: flex;
+  }
+
+  .marquee-creators { --spotlight-duration: calc(var(--spotlight-creator-count, 8) * 5.5s); }
+  .marquee-brands { --spotlight-duration: 52s; }
+
+  .marquee-viewport:hover { --spotlight-play-state: paused; }
+
+  .spotlight-card {
+    transition: transform var(--transition-fast), border-color var(--transition-fast),
+      background var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  .spotlight-card:hover { transform: translateY(-3px); }
+}
+
+@keyframes spotlightScrollLeft {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
