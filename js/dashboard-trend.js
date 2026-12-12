@@ -224,15 +224,6 @@
       render();
     }
 
-    function inspectAtPointer(event) {
-      if (!x) return;
-      const rect = svg.getBoundingClientRect();
-      const position = (event.clientX - rect.left) / rect.width * plotWidth;
-      const day = Math.round((position - x(0)) / (x(days - 1) - x(0)) * (days - 1));
-      const next = Math.max(0, Math.min(days - 1, day));
-      if (next !== inspectedDay) inspect(next);
-    }
-
     buttons.forEach((button) => button.addEventListener("click", () => {
       metric = button.dataset.metric;
       buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
@@ -242,8 +233,6 @@
     byId("clear").addEventListener("click", () => setAll(false));
     period.addEventListener("change", render);
     slider.addEventListener("input", () => inspect(Number(slider.value) - 1));
-    svg.addEventListener("pointermove", (event) => { if (event.pointerType === "mouse") inspectAtPointer(event); });
-    svg.addEventListener("click", inspectAtPointer);
     new ResizeObserver(() => {
       if (svg.clientWidth && svg.clientWidth !== plotWidth) draw();
     }).observe(svg);
