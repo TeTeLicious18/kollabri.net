@@ -373,3 +373,62 @@ test("brand reports include only the owner's campaigns and accepted collaborator
   const recent = expectStatus(await call(path, { cookie: brand }), 200);
   assert.equal(recent.creators.find(({ id }) => id === first.id).posts[0].history.at(-1).observedOn, day(60));
 });
+
+test("creator audience numbers stay private and appear before the owner accepts an offer", async () => {
+  const brand = await register("brand");
+  const otherBrand = await register("brand");
+  const creator = await register("creator");
+  const name = "Audience " + randomUUID();
+  const profile = { displayName: name, instagramHandle: "@teststudio", youTubeHandle: "@testchannel",
+    niches: ["Fashion"], ageGroups: ["25–34"], channelMetrics: [
+      { platform: "instagram", followers: 41000, reach30d: 0 },
+      { platform: "youtube", followers: 3000, reach30d: null }
+    ] };
+  const save = (body) => call("/creators/me", { method: "PUT", cookie: creator, body });
+  for (const invalid of [
+    [{ platform: "instagram", followers: -1 }],
+    [{ platform: "tiktok", reach30d: 100 }],
+    [profile.channelMetrics[0], profile.channelMetrics[0]],
+    [null]
+  ]) expectStatus(await save({ ...profile, channelMetrics: invalid }), 400);
+  expectStatus(await save(profile), 200);
+  const mine = expectStatus(await call("/creators/me", { cookie: creator }), 200);
+  assert.deepEqual(mine.channelMetrics.map(({ platform, followers, reach30d }) => [platform, followers, reach30d]),
+    [["instagram", 41000, 0], ["youtube", 3000, null]]);
+  assert.match(mine.channelMetrics[0].reportedOn, /^\d{4}-\d{2}-\d{2}$/);
+  const publicProfile = expectStatus(await call("/creators"), 200).find((item) => item.displayName === name);
+  assert.ok(publicProfile);
+  assert.equal(Object.hasOwn(publicProfile, "channelMetrics"), false);
+
+  const brief = expectStatus(await post("/listings", brand, brandListing(name, { totalMinor: 50000 })), 201);
+  const negotiation = expectStatus(await post(`/listings/${brief.id}/negotiations`, creator,
+    { totalMinor: 46000, spotCount: 2, note: "A short demo note" }), 201);
+  const path = `/brand-dashboard/campaigns/${brief.id}/offers`;
+  expectStatus(await call(path), 401);
+  expectStatus(await call(path, { cookie: creator }), 403);
+  expectStatus(await call(path, { cookie: otherBrand }), 404);
+  expectStatus(await call(path + "?offset=-1", { cookie: brand }), 400);
+  const result = expectStatus(await call(path + "?view=your_turn", { cookie: brand }), 200);
+  assert.equal(result.currency, "RON");
+  assert.equal(result.hasMore, false);
+  assert.deepEqual(result.items.map(({ negotiationId, status, offer }) => [negotiationId, status, offer]), [
+    [negotiation.id, "your_turn", { totalMinor: 46000, spotCount: 2, note: "A short demo note" }]
+  ]);
+  const applicant = result.items[0].creator;
+  assert.deepEqual(applicant.niches, ["Fashion"]);
+  assert.deepEqual(applicant.ageGroups, ["25–34"]);
+  assert.deepEqual(applicant.channels[0], { platform: "instagram", handle: "@teststudio",
+    followers: 41000, reach30d: 0, reportedOn: mine.channelMetrics[0].reportedOn });
+  assert.equal(applicant.channels[1].reach30d, null);
+  assert.equal(Object.hasOwn(applicant, "email"), false);
+  assert.equal(Object.hasOwn(applicant, "userId"), false);
+
+  expectStatus(await post(`/negotiations/${negotiation.id}/offers/${negotiation.currentOffer.id}/decision`,
+    brand, { action: "accept" }), 200);
+  assert.deepEqual(expectStatus(await call(path + "?view=your_turn", { cookie: brand }), 200).items, []);
+  expectStatus(await save({ ...profile, channelMetrics: [] }), 200);
+  const updated = expectStatus(await call(path, { cookie: brand }), 200).items[0];
+  assert.equal(updated.status, "agreed");
+  assert.equal(updated.creator.channels[0].followers, null);
+  assert.equal(updated.creator.channels[0].reportedOn, null);
+});

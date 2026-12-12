@@ -27,6 +27,7 @@
   let nextOffset = 0;
   let listVersion = 0;
   let detailVersion = 0;
+  let searchTimer;
 
   function changeUrl(change) {
     const url = new URL(window.location.href);
@@ -40,7 +41,8 @@
     const campaigns = mine && member?.role !== "creator";
     includeClosed.closest("label").hidden = !campaigns || !member;
     filters.hidden = mine && !member;
-    byId("marketplace-board-title").textContent = mine ? (campaigns ? "My campaigns" : "My listings") : "Browse listings";
+    byId("marketplace-board-title").textContent = mine ? (campaigns ? "My campaigns" : "My listings")
+      : view === "brand" ? "Active campaigns" : view === "creator" ? "Creator rates" : "Browse listings";
     signIn.href = mine ? "/login?mine=1" : "/login?post=1";
     signIn.textContent = mine ? "Log in to see your " + (campaigns ? "campaigns" : "listings") : "Log in to post";
     tabs.forEach((tab) => {
@@ -108,6 +110,7 @@
   }
 
   async function loadListings(append = false) {
+    window.clearTimeout(searchTimer);
     const version = ++listVersion;
     const mine = view === "mine";
     const error = byId("marketplace-error");
@@ -208,7 +211,7 @@
       listingContent.append(element("p", "field-hint", "Closed to new offers. Existing conversations can continue."));
     }
     if (member?.role === "brand" && listing.ownerRole === "brand" && listing.isMine) {
-      listingContent.append(link("View campaign dashboard", "/dashboard?campaign=" + encodeURIComponent(listing.id),
+      listingContent.append(link("Review campaign offers", "/my-campaigns?campaign=" + encodeURIComponent(listing.id),
         "btn btn-secondary btn-sm"));
     }
     const chat = chatAction(listing, listingError, () => version === detailVersion);
@@ -287,8 +290,7 @@
       byId("marketplace-post").textContent = creator ? "Post a creator rate" : "Post a brand brief";
       byId("marketplace-post").hidden = false;
       const myListings = document.querySelector("[data-listings-view=mine]");
-      if (!creator) myListings.textContent = "My campaigns";
-      myListings.hidden = false;
+      myListings.hidden = !creator;
     } catch (err) {
       if (err.status === 401) signIn.hidden = false;
       else showError(byId("marketplace-session-error"), "Could not verify your account. " + err.message);
@@ -309,6 +311,14 @@
   filters.addEventListener("submit", (event) => {
     event.preventDefault();
     loadListings();
+  });
+  filters.addEventListener("input", (event) => {
+    if (event.target.name !== "q") return;
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(loadListings, 250);
+  });
+  filters.addEventListener("change", (event) => {
+    if (event.target.matches("select")) loadListings();
   });
   includeClosed.addEventListener("change", () => loadListings());
   more.addEventListener("click", () => loadListings(true));
@@ -350,6 +360,10 @@
       const listing = await request("/listings", { method: "POST", body });
       postForm.reset();
       postDialog.close();
+      if (member.role === "brand") {
+        window.location.assign("/my-campaigns?campaign=" + encodeURIComponent(listing.id));
+        return;
+      }
       setView("mine");
       filters.reset();
       loadListings();
@@ -363,9 +377,13 @@
   filters.hidden = true;
   switcher.hidden = true;
   checkMember().then(() => {
+    if (member?.role === "brand" && initial.get("mine") === "1" && !initial.has("listing") && initial.get("post") !== "1") {
+      window.location.replace("/my-campaigns");
+      return;
+    }
     setView(initial.get("mine") === "1" ? "mine"
       : ["creator", "brand", "all"].includes(initialRole) ? initialRole
-        : member ? (member.role === "creator" ? "brand" : "creator") : "all");
+        : member?.role === "brand" ? "creator" : "brand");
     switcher.hidden = false;
     loadListings();
     if (initial.has("listing") && (view !== "mine" || member)) openListing(initial.get("listing"));

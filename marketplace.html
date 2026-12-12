@@ -7,7 +7,7 @@
   <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Browse creator rates and brand briefs, then negotiate a partnership on Kollabri.">
   <link rel="stylesheet" href="css/style.css?v=site-motion-1">
-  <link rel="stylesheet" href="css/marketplace-inbox.css?v=brief-dates-1">
+  <link rel="stylesheet" href="css/marketplace-inbox.css?v=campaign-workspace-1">
   <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
@@ -26,31 +26,23 @@
   </header>
 
   <main>
-    <section class="page-hero container reveal has-art">
-      <div class="hero-copy">
-        <span class="showcase-eyebrow"><span class="showcase-dot" aria-hidden="true"></span> Partnership Marketplace</span>
-        <h1>Find a brief. <span class="showcase-accent-text">Set your rate.</span></h1>
-        <p class="subtitle">Start a private chat right from a listing. Your first offer uses the listed price and number of spots, and you can adjust both in chat.</p>
-        <div class="hero-actions">
-          <button type="button" class="btn btn-primary" id="marketplace-post" hidden>Post a listing</button>
-          <a class="btn btn-primary" id="marketplace-sign-in" href="/login?post=1" hidden>Log in to post</a>
-          <a class="btn btn-secondary" href="/messages?view=negotiations">Open messages</a>
-        </div>
-        <p class="marketplace-error" id="marketplace-session-error" role="alert" hidden></p>
+    <section class="page-hero container reveal marketplace-intro">
+      <div>
+        <h1>Marketplace</h1>
+        <p class="section-hint">Find active campaigns or compare creator rates.</p>
       </div>
-      <picture class="hero-art" aria-hidden="true">
-        <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/campaigns-static.svg">
-        <img src="img/illustrations/campaigns.svg" width="520" height="420" alt="" decoding="async">
-      </picture>
+      <button type="button" class="btn btn-primary" id="marketplace-post" hidden>Post a listing</button>
+      <a class="btn btn-primary" id="marketplace-sign-in" href="/login?post=1" hidden>Log in to post</a>
+      <p class="marketplace-error" id="marketplace-session-error" role="alert" hidden></p>
     </section>
 
     <section class="container marketplace-board" aria-labelledby="marketplace-board-title">
       <div class="form-section reveal">
-        <h2 id="marketplace-board-title">Browse listings</h2>
+        <h2 id="marketplace-board-title">Active campaigns</h2>
         <div class="chip-group marketplace-switcher" role="group" aria-label="Listing type">
-          <button type="button" class="chip is-active" data-listings-view="all" aria-pressed="true">All listings</button>
+          <button type="button" class="chip is-active" data-listings-view="brand" aria-pressed="true">Campaigns</button>
           <button type="button" class="chip" data-listings-view="creator" aria-pressed="false">Creator rates</button>
-          <button type="button" class="chip" data-listings-view="brand" aria-pressed="false">Brand briefs</button>
+          <button type="button" class="chip" data-listings-view="all" aria-pressed="false">All listings</button>
           <button type="button" class="chip" data-listings-view="mine" aria-pressed="false" hidden>My listings</button>
         </div>
         <form class="marketplace-filters" id="marketplace-filters" role="search" aria-label="Filter listings">
@@ -82,7 +74,6 @@
               <option>EUR</option>
             </select>
           </label>
-          <button class="btn btn-secondary" type="submit">Apply filters</button>
         </form>
         <label class="field-hint" hidden><input id="marketplace-include-closed" type="checkbox"> Include closed campaigns</label>
         <p class="field-hint" id="marketplace-status" role="status">Loading listings...</p>
@@ -172,8 +163,8 @@
   <footer class="site-footer">
     <div class="container"><p>&copy; 2026 Kollabri. All rights reserved.</p></div>
   </footer>
-  <script src="js/site.js?v=brand-dashboard-1"></script>
+  <script src="js/site.js?v=campaign-workspace-1"></script>
   <script src="js/marketplace-ui.js?v=brand-dashboard-1"></script>
-  <script src="js/marketplace-campaigns.js?v=brand-dashboard-1"></script>
+  <script src="js/marketplace-campaigns.js?v=campaign-workspace-1"></script>
 </body>
 </html>

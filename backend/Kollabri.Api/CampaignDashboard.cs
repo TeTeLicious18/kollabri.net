@@ -8,6 +8,7 @@ namespace Kollabri.Api;
 public static class CampaignDashboard
 {
     private const int TrendDays = 30;
+    private const int OfferPageSize = 24;
 
     public static void MapCampaignDashboard(this WebApplication app)
     {
@@ -23,16 +24,85 @@ public static class CampaignDashboard
             });
 
         dashboard.MapGet("/{campaignId:guid}", GetReport);
+        dashboard.MapGet("/{campaignId:guid}/offers", GetOffers);
         dashboard.MapPut("/{campaignId:guid}/posts", SavePost);
     }
 
     private static IQueryable<MarketplaceListing> OwnedCampaigns(KollabriDbContext db, Guid brandId) =>
         db.MarketplaceListings.AsNoTracking().Where(x => x.OwnerId == brandId && x.OwnerRole == "brand");
 
-    private static IQueryable<MarketplaceNegotiation> AcceptedCollaborations(KollabriDbContext db, Guid brandId, Guid campaignId) =>
+    private static IQueryable<MarketplaceNegotiation> OwnedNegotiations(KollabriDbContext db, Guid brandId, Guid campaignId) =>
         db.MarketplaceNegotiations.AsNoTracking().Where(x =>
-            x.ListingId == campaignId && x.Listing.OwnerId == brandId && x.Listing.OwnerRole == "brand" &&
-            x.AcceptedOfferId != null);
+            x.ListingId == campaignId && x.Listing.OwnerId == brandId && x.Listing.OwnerRole == "brand");
+
+    private static IQueryable<MarketplaceNegotiation> AcceptedCollaborations(KollabriDbContext db, Guid brandId, Guid campaignId) =>
+        OwnedNegotiations(db, brandId, campaignId).Where(x => x.AcceptedOfferId != null);
+
+    private static async Task<IResult> GetOffers(Guid campaignId, string? view, int? offset, HttpContext http,
+        KollabriDbContext db, CancellationToken ct)
+    {
+        if (!Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var brandId))
+            return Results.Unauthorized();
+        if (offset is < 0 || view is not (null or "all" or "your_turn"))
+            return Results.BadRequest(new { error = "The offer filter or offset is invalid." });
+
+        var currency = await OwnedCampaigns(db, brandId).Where(x => x.Id == campaignId)
+            .Select(x => x.Currency).SingleOrDefaultAsync(ct);
+        if (currency is null) return Results.NotFound(new { error = "Campaign not found." });
+
+        var query = OwnedNegotiations(db, brandId, campaignId);
+        if (view == "your_turn")
+            query = query.Where(x => x.AcceptedOfferId == null &&
+                x.Entries.Any(offer => offer.Id == x.ActiveOfferId && offer.AuthorId != brandId));
+        var threads = await query
+            .OrderByDescending(x => x.UpdatedAt).ThenByDescending(x => x.Id)
+            .Skip(offset ?? 0).Take(OfferPageSize + 1)
+            .Select(x => new { x.Id, x.InitiatorId, x.InitiatorName, x.AcceptedOfferId, OfferId = x.AcceptedOfferId ?? x.ActiveOfferId })
+            .ToListAsync(ct);
+        var page = threads.Take(OfferPageSize).ToArray();
+        var creatorIds = page.Select(x => x.InitiatorId).Distinct().ToArray();
+        var offerIds = page.Where(x => x.OfferId.HasValue).Select(x => x.OfferId.GetValueOrDefault()).ToArray();
+        var profiles = await db.Creators.AsNoTracking().Where(x => creatorIds.Contains(x.UserId))
+            .Include(x => x.ChannelMetrics).ToDictionaryAsync(x => x.UserId, ct);
+        var offers = await db.MarketplaceEntries.AsNoTracking().Where(x => offerIds.Contains(x.Id)).ToDictionaryAsync(x => x.Id, ct);
+
+        var items = page.Select(thread =>
+        {
+            var creator = profiles.GetValueOrDefault(thread.InitiatorId);
+            var offer = thread.OfferId is Guid offerId ? offers.GetValueOrDefault(offerId) : null;
+            var terms = offer is { TotalMinor: long total, SpotCount: int count } && offer.NegotiationId == thread.Id
+                ? new OfferTerms(total, count, offer.Text) : null;
+            var status = thread.AcceptedOfferId.HasValue ? "agreed" : offer is null ? "open"
+                : offer.AuthorId == brandId ? "waiting" : "your_turn";
+            return new
+            {
+                negotiationId = thread.Id,
+                status,
+                creator = new
+                {
+                    id = creator?.Id, name = creator?.DisplayName ?? thread.InitiatorName,
+                    bio = creator?.Bio,
+                    niches = creator?.Niches ?? [], ageGroups = creator?.AgeGroups ?? [],
+                    channels = OfferChannels(creator)
+                },
+                offer = terms
+            };
+        });
+        return Results.Ok(new { items, currency, hasMore = threads.Count > OfferPageSize });
+    }
+
+    private static List<OfferChannel> OfferChannels(Creator? creator)
+    {
+        if (creator is null) return [];
+        var result = new List<OfferChannel>();
+        foreach (var platform in Creator.SupportedPlatforms)
+        {
+            if (creator.HandleFor(platform) is not string handle) continue;
+            var reported = creator.ChannelMetrics.Find(x => x.Platform == platform);
+            result.Add(new(platform, handle, reported?.Followers, reported?.Reach30d, reported?.ReportedOn));
+        }
+        return result;
+    }
 
     private static async Task<IResult> GetReport(Guid campaignId, HttpContext http, KollabriDbContext db, CancellationToken ct)
     {
@@ -150,4 +220,6 @@ public static class CampaignDashboard
 
     private sealed record PostMetricRequest(Guid CreatorId, string? PostUrl, int? Views, int? Likes, int? Shares,
         bool? HasLink, int? LinkClicks, DateOnly? PublishedOn, DateOnly? ObservedOn);
+    private sealed record OfferTerms(long TotalMinor, int SpotCount, string? Note);
+    private sealed record OfferChannel(string Platform, string Handle, int? Followers, int? Reach30d, DateOnly? ReportedOn);
 }

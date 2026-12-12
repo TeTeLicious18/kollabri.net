@@ -190,7 +190,8 @@ var creatorsGroup = app.MapGroup("/creators").RequireAuthorization();
 creatorsGroup.MapGet("/me", async (KollabriDbContext db, HttpContext http) =>
 {
     var userId = CurrentUserId(http);
-    var creator = await db.Creators.FirstOrDefaultAsync(c => c.UserId == userId);
+    http.Response.Headers.CacheControl = "no-store";
+    var creator = await db.Creators.AsNoTracking().Include(c => c.ChannelMetrics).FirstOrDefaultAsync(c => c.UserId == userId);
     if (creator is null)
         return Results.NotFound(new { error = "No creator profile found for this account." });
 
@@ -206,6 +207,8 @@ creatorsGroup.MapGet("/me", async (KollabriDbContext db, HttpContext http) =>
         creator.Niches,
         creator.PromoteCategories,
         creator.Gender,
+        channelMetrics = creator.ChannelMetrics.OrderBy(x => x.Platform)
+            .Select(x => new { x.Platform, x.Followers, x.Reach30d, x.ReportedOn }),
         AvatarUrl = creator.AvatarBlobName != null ? $"/api/creators/{creator.Id}/photo" : null
     });
 });
@@ -213,22 +216,74 @@ creatorsGroup.MapGet("/me", async (KollabriDbContext db, HttpContext http) =>
 creatorsGroup.MapPut("/me", async (UpdateCreatorProfileRequest request, KollabriDbContext db, HttpContext http) =>
 {
     var userId = CurrentUserId(http);
-    var creator = await db.Creators.FirstOrDefaultAsync(c => c.UserId == userId);
+    var creator = await db.Creators.Include(c => c.ChannelMetrics).FirstOrDefaultAsync(c => c.UserId == userId);
     if (creator is null)
         return Results.NotFound(new { error = "No creator profile found for this account." });
 
+    var handles = new Dictionary<string, string?>
+    {
+        ["instagram"] = NormalizeOrNull(request.InstagramHandle),
+        ["youtube"] = NormalizeOrNull(request.YouTubeHandle),
+        ["tiktok"] = NormalizeOrNull(request.TikTokHandle),
+        ["facebook"] = NormalizeOrNull(request.FacebookHandle)
+    };
+    Dictionary<string, CreatorChannelMetricRequest>? reports = null;
+    if (request.ChannelMetrics is { } metrics)
+    {
+        reports = new(StringComparer.Ordinal);
+        foreach (var metric in metrics)
+        {
+            if (metric?.Platform is not string platform || !handles.TryGetValue(platform, out var handle) || handle is null
+                || (metric.Followers is null && metric.Reach30d is null) || metric.Followers is < 0 || metric.Reach30d is < 0
+                || !reports.TryAdd(platform, metric))
+                return Results.BadRequest(new { error = "Report whole, non-negative audience numbers once per platform with a handle." });
+        }
+    }
+
+    var today = DateOnly.FromDateTime(DateTime.UtcNow);
+    foreach (var existing in creator.ChannelMetrics.ToArray())
+    {
+        var handleChanged = !string.Equals(creator.HandleFor(existing.Platform), handles[existing.Platform], StringComparison.Ordinal);
+        if (reports is null)
+        {
+            if (handleChanged) creator.ChannelMetrics.Remove(existing);
+        }
+        else if (!reports.Remove(existing.Platform, out var report))
+        {
+            creator.ChannelMetrics.Remove(existing);
+        }
+        else if (handleChanged || existing.Followers != report.Followers || existing.Reach30d != report.Reach30d)
+        {
+            existing.Followers = report.Followers;
+            existing.Reach30d = report.Reach30d;
+            existing.ReportedOn = today;
+        }
+    }
+    if (reports is not null)
+        foreach (var (platform, report) in reports)
+            creator.ChannelMetrics.Add(new CreatorChannelMetric
+            {
+                CreatorId = creator.Id, Platform = platform, Followers = report.Followers,
+                Reach30d = report.Reach30d, ReportedOn = today
+            });
+
     creator.DisplayName = string.IsNullOrWhiteSpace(request.DisplayName) ? creator.DisplayName : request.DisplayName.Trim();
     creator.Bio = NormalizeOrNull(request.Bio);
-    creator.InstagramHandle = NormalizeOrNull(request.InstagramHandle);
-    creator.YouTubeHandle = NormalizeOrNull(request.YouTubeHandle);
-    creator.TikTokHandle = NormalizeOrNull(request.TikTokHandle);
-    creator.FacebookHandle = NormalizeOrNull(request.FacebookHandle);
+    creator.InstagramHandle = handles["instagram"];
+    creator.YouTubeHandle = handles["youtube"];
+    creator.TikTokHandle = handles["tiktok"];
+    creator.FacebookHandle = handles["facebook"];
     creator.AgeGroups = request.AgeGroups ?? [];
     creator.Niches = request.Niches ?? [];
     creator.PromoteCategories = request.PromoteCategories ?? [];
 
     await db.SaveChangesAsync();
-    return Results.Ok(new { status = "saved" });
+    return Results.Ok(new
+    {
+        status = "saved",
+        channelMetrics = creator.ChannelMetrics.OrderBy(x => x.Platform)
+            .Select(x => new { x.Platform, x.Followers, x.Reach30d, x.ReportedOn })
+    });
 });
 
 creatorsGroup.MapPost("/me/photo", async (HttpRequest request, KollabriDbContext db, HttpContext http, BlobServiceClient? blobServiceClient) =>
@@ -320,4 +375,6 @@ record UpdateCreatorProfileRequest(
     string? FacebookHandle,
     List<string>? AgeGroups,
     List<string>? Niches,
-    List<string>? PromoteCategories);
+    List<string>? PromoteCategories,
+    CreatorChannelMetricRequest?[]? ChannelMetrics);
+record CreatorChannelMetricRequest(string? Platform, int? Followers, int? Reach30d);

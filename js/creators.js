@@ -121,6 +121,58 @@
     });
   }
 
+  var audiencePlatforms = { instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", facebook: "Facebook" };
+  var audienceRows = {};
+  var reportDateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
+  var audienceSupported = false;
+
+  function setupAudience() {
+    var container = document.getElementById("creator-audience-fields");
+    var template = document.getElementById("creator-audience-template");
+    Object.keys(audiencePlatforms).forEach(function (platform) {
+      var row = template.content.firstElementChild.cloneNode(true);
+      row.querySelector("legend").textContent = audiencePlatforms[platform];
+      audienceRows[platform] = {
+        handle: document.getElementById(platform + "-handle"),
+        followers: row.querySelector("[data-followers]"),
+        reach: row.querySelector("[data-reach]"),
+        reported: row.querySelector("[data-reported]")
+      };
+      container.appendChild(row);
+    });
+  }
+
+  function populateAudience(metrics, resetFields) {
+    audienceSupported = Array.isArray(metrics);
+    Object.keys(audienceRows).forEach(function (platform) {
+      var row = audienceRows[platform];
+      var metric = audienceSupported && metrics.find(function (item) { return item.platform === platform; });
+      row.followers.disabled = row.reach.disabled = !audienceSupported;
+      if (resetFields) {
+        row.followers.value = metric ? metric.followers ?? "" : "";
+        row.reach.value = metric ? metric.reach30d ?? "" : "";
+      }
+      row.reported.textContent = metric ? "Reported " + reportDateFormat.format(new Date(metric.reportedOn + "T00:00:00Z"))
+        : audienceSupported ? "" : "Audience reporting is not available on this server.";
+    });
+  }
+
+  function collectAudience() {
+    var metrics = [];
+    Object.keys(audienceRows).forEach(function (platform) {
+      var row = audienceRows[platform];
+      if (!row.followers.validity.valid || !row.reach.validity.valid) {
+        throw new Error("Enter whole, non-negative audience numbers for " + audiencePlatforms[platform] + ".");
+      }
+      var followers = row.followers.value === "" ? null : row.followers.valueAsNumber;
+      var reach30d = row.reach.value === "" ? null : row.reach.valueAsNumber;
+      if (followers === null && reach30d === null) return;
+      if (!row.handle.value.trim()) throw new Error("Add your " + audiencePlatforms[platform] + " handle before reporting audience numbers.");
+      metrics.push({ platform: platform, followers: followers, reach30d: reach30d });
+    });
+    return metrics;
+  }
+
   function getHandleValues() {
     var fbInput = document.getElementById("facebook-handle");
     return {
@@ -157,11 +209,7 @@
     if (fill) fill.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - percent / 100));
     if (label) label.textContent = percent + "%";
 
-    var platformsStat = document.querySelectorAll(".stats-grid .stat-value")[2];
-    if (platformsStat) {
-      platformsStat.textContent = platformsFilled + " / 4";
-      platformsStat.classList.toggle("is-empty", platformsFilled === 0);
-    }
+    document.getElementById("creator-platform-count").textContent = platformsFilled + " / 4 platform handles added";
   }
 
   function populateForm(profile) {
@@ -185,6 +233,7 @@
     setActiveChips("age-groups", profile.ageGroups || []);
     setActiveChips("niches", profile.niches || []);
     setActiveChips("promote", profile.promoteCategories || []);
+    populateAudience(profile.channelMetrics, true);
     updateProgress();
   }
 
@@ -206,15 +255,14 @@
         return;
       }
 
-      profileContent.hidden = false;
-
       var profileResponse = await fetch(API_BASE + "/creators/me", { credentials: "include" });
-      if (profileResponse.ok) {
-        populateForm(await profileResponse.json());
-      } else {
-        updateProgress();
-      }
+      if (!profileResponse.ok) throw new Error("Profile request returned HTTP " + profileResponse.status);
+      populateForm(await profileResponse.json());
+      profileContent.hidden = false;
     } catch (err) {
+      console.error("Could not load the creator profile.", err);
+      document.querySelector("#auth-required .section-hint").textContent =
+        "Could not load your profile. Reload the page to try again.";
       authRequired.hidden = false;
     }
   }
@@ -257,7 +305,16 @@
         promoteCategories: getSelectedChipLabels("promote")
       };
 
+      if (audienceSupported) {
+        try {
+          payload.channelMetrics = collectAudience();
+        } catch (err) {
+          feedback.textContent = err.message;
+          return;
+        }
+      }
       feedback.textContent = "Saving...";
+      saveBtn.disabled = true;
       try {
         var response = await fetch(API_BASE + "/creators/me", {
           method: "PUT",
@@ -266,8 +323,10 @@
           body: JSON.stringify(payload)
         });
         if (!response.ok) {
-          throw new Error("HTTP " + response.status);
+          var failure = response.headers.get("Content-Type")?.includes("json") ? await response.json() : null;
+          throw new Error(failure?.error || "Could not save the profile (HTTP " + response.status + ").");
         }
+        if (audienceSupported) populateAudience((await response.json()).channelMetrics, false);
         feedback.textContent = "Profile saved.";
 
         var avatarPreview = document.getElementById("avatar-preview");
@@ -280,7 +339,9 @@
         renderTags(document.getElementById("preview-promote"), payload.promoteCategories, "No promotion interests selected yet.");
         previewCard.hidden = false;
       } catch (err) {
-        feedback.textContent = "Could not save your profile right now. Please try again.";
+        feedback.textContent = err.message;
+      } finally {
+        saveBtn.disabled = false;
       }
     });
   }
@@ -288,6 +349,7 @@
   setupChipGroups();
   setupConnectButtons();
   setupAvatarUpload();
+  setupAudience();
   setupProgressTracking();
   setupSave();
   checkAuthAndLoad();

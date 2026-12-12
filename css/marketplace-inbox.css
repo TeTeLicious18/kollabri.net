@@ -2,6 +2,25 @@
   padding-bottom: 4rem;
 }
 
+.marketplace-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  padding-block: 1.75rem 1rem;
+  text-align: left;
+}
+
+.marketplace-intro h1,
+.marketplace-intro .section-hint {
+  margin: 0;
+}
+
+#marketplace-session-error {
+  flex-basis: 100%;
+}
+
 .marketplace-board h2,
 .marketplace-dialog h2,
 .marketplace-dialog h3 {
@@ -14,7 +33,7 @@
 
 .marketplace-filters {
   display: grid;
-  grid-template-columns: minmax(0, 2.4fr) repeat(2, minmax(9rem, 1fr)) auto;
+  grid-template-columns: minmax(0, 2.4fr) repeat(2, minmax(9rem, 1fr));
   align-items: end;
   gap: 1rem;
 }
@@ -28,7 +47,7 @@
   font-weight: 600;
 }
 
-.marketplace-filters :is(input[type="search"], select, .btn) {
+.marketplace-filters :is(input[type="search"], select) {
   min-block-size: 3.25rem;
   padding-block: .65rem;
 }
@@ -484,7 +503,7 @@
 
 @media (max-width: 860px) {
   .marketplace-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .marketplace-search {
@@ -521,21 +540,5 @@
 
   .negotiation-timeline .chat-bubble {
     max-width: 92%;
-  }
-}
-
-@media (max-width: 740px) {
-  .marketplace-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .marketplace-filters > button {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 440px) {
-  .marketplace-filters {
-    grid-template-columns: minmax(0, 1fr);
   }
 }

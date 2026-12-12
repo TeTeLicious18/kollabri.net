@@ -3,6 +3,20 @@
   gap: 1.2rem;
 }
 
+.campaign-workspace-header {
+  padding-block: 1.75rem 1rem;
+  text-align: left;
+}
+
+.campaign-workspace-header .dashboard-heading,
+.campaign-workspace-header .section-hint {
+  margin: 0;
+}
+
+.campaign-workspace-header h1 {
+  margin: 0 0 .25rem;
+}
+
 .dashboard-layout .dashboard-panel {
   margin: 0;
 }
@@ -40,8 +54,92 @@
 
 .dashboard-filters {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: .8rem;
+}
+
+.dashboard-creator-filter {
+  max-width: 20rem;
+  margin-bottom: 1rem;
+}
+
+.campaign-offer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+}
+
+.campaign-offer {
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.campaign-offer :is(h3, p) {
+  margin: 0;
+}
+
+.campaign-offer-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .65rem;
+}
+
+.campaign-offer-status {
+  border-radius: 999px;
+  padding: .2rem .65rem;
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: .8rem;
+}
+
+.campaign-offer-status[data-status="your_turn"] {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.campaign-offer-status[data-status="agreed"] {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.campaign-offer-price {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.campaign-offer-channels {
+  display: grid;
+  gap: .4rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.campaign-offer-channels li {
+  padding: .4rem .65rem;
+  border-inline-start: 2px solid var(--color-primary);
+  background: var(--color-bg-alt);
+  border-radius: var(--radius-sm);
+  font-size: .9rem;
+}
+
+.campaign-offer details p {
+  margin-top: .35rem;
+  white-space: pre-wrap;
+}
+
+.campaign-offer > .btn {
+  align-self: start;
+  margin-top: auto;
+}
+
+#dashboard-offers-more {
+  margin-top: 1rem;
 }
 
 .dashboard-layout :is(select, input[type="date"]) {
@@ -414,7 +512,8 @@
 }
 
 @media (max-width: 700px) {
-  .dashboard-filters {
+  .dashboard-filters,
+  .campaign-offer-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

@@ -29,14 +29,17 @@
     var listing = params.get("listing");
     var negotiation = params.get("negotiation");
     var campaign = params.get("campaign");
-    if (user.role === "brand" && params.get("dashboard") === "1") {
-      return "/dashboard" + (guidPattern.test(campaign || "") ? "?campaign=" + encodeURIComponent(campaign) : "");
+    if (user.role === "brand" && (params.get("campaigns") === "1" || params.get("dashboard") === "1")) {
+      var workspace = new URLSearchParams();
+      if (params.get("view") === "performance" || params.get("dashboard") === "1") workspace.set("view", "performance");
+      if (guidPattern.test(campaign || "")) workspace.set("campaign", campaign);
+      return "/my-campaigns" + (workspace.size ? "?" + workspace : "");
     }
     if (guidPattern.test(listing || "")) return "/marketplace?listing=" + encodeURIComponent(listing);
     if (params.get("contract") === "1" && guidPattern.test(negotiation || "")) {
       return "/contract?negotiation=" + encodeURIComponent(negotiation);
     }
-    if (params.get("mine") === "1") return "/marketplace?mine=1";
+    if (params.get("mine") === "1") return user.role === "brand" ? "/my-campaigns" : "/marketplace?mine=1";
     if (params.get("post") === "1") return "/marketplace?post=1";
     if (params.get("messages") === "1") {
       return "/messages" + (guidPattern.test(negotiation || "") ? "?negotiation=" + encodeURIComponent(negotiation) : "");

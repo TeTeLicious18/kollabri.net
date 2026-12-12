@@ -262,24 +262,24 @@
     </section>
 
     <section id="reach" class="form-section container reveal">
-      <h2>Your reach</h2>
-      <p class="section-hint">
-        Once a platform is connected, your real follower count and estimated reach will appear here automatically.
-      </p>
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-value is-empty">—</span>
-          <span class="stat-label">Total followers</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value is-empty">—</span>
-          <span class="stat-label">Estimated reach</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value is-empty">0 / 4</span>
-          <span class="stat-label">Platforms connected</span>
-        </div>
-      </div>
+      <h2>Audience numbers</h2>
+      <p class="section-hint">Optional. Use the counts from your platform's analytics. Only brands you send an offer to see these numbers. They are dated and marked as self-reported. Leave unknown figures blank.</p>
+      <p class="field-hint" id="creator-platform-count">0 / 4 platform handles added</p>
+      <div class="platform-grid" id="creator-audience-fields"></div>
+      <template id="creator-audience-template">
+        <fieldset class="platform-card">
+          <legend></legend>
+          <label class="field">
+            <span>Followers or subscribers</span>
+            <input type="number" inputmode="numeric" min="0" max="2147483647" step="1" data-followers>
+          </label>
+          <label class="field">
+            <span>Reach, last 30 days</span>
+            <input type="number" inputmode="numeric" min="0" max="2147483647" step="1" data-reach>
+          </label>
+          <p class="field-hint" data-reported></p>
+        </fieldset>
+      </template>
     </section>
 
     <section id="audience" class="form-section container reveal">
@@ -467,7 +467,7 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=brand-dashboard-1"></script>
-  <script src="js/creators.js?v=profile-ring-1"></script>
+  <script src="js/site.js?v=campaign-workspace-1"></script>
+  <script src="js/creators.js?v=campaign-workspace-1"></script>
 </body>
 </html>

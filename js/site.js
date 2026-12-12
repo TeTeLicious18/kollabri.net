@@ -354,10 +354,9 @@
     var messagesItem = messagesLink ? messagesLink.parentElement : navLink("Messages", "/messages");
     dropdown.parentElement.before(messagesItem);
     if (user.role === "brand") {
-      messagesItem.before(navLink("My campaigns", "/marketplace?mine=1"));
-      var dashboardItem = navLink("Dashboard", "/dashboard");
-      if (window.location.pathname === "/dashboard") dashboardItem.firstElementChild.setAttribute("aria-current", "page");
-      dropdown.prepend(dashboardItem);
+      var campaignsItem = navLink("My campaigns", "/my-campaigns");
+      if (window.location.pathname === "/my-campaigns") campaignsItem.firstElementChild.setAttribute("aria-current", "page");
+      messagesItem.before(campaignsItem);
     }
     setupMessageBadge(messagesItem.firstElementChild);
 

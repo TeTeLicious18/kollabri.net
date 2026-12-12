@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <title>Kollabri — Campaign Dashboard</title>
+  <title>Kollabri — My campaigns</title>
   <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css?v=brand-dashboard-1">
-  <link rel="stylesheet" href="css/dashboard.css?v=brand-dashboard-1">
+  <link rel="stylesheet" href="css/dashboard.css?v=campaign-workspace-1">
   <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
@@ -17,24 +17,28 @@
       <ul class="nav-links">
         <li><a href="/marketplace">Marketplace</a></li>
         <li><a href="/brands#how-it-works">Brand guide</a></li>
-        <li class="nav-guest-only"><a id="dashboard-nav-login" href="/login?dashboard=1">Log in</a></li>
+        <li class="nav-guest-only"><a id="dashboard-nav-login" href="/login?campaigns=1">Log in</a></li>
       </ul>
     </nav>
   </header>
 
   <main>
-    <section class="page-hero container reveal">
-      <span class="showcase-eyebrow"><span class="showcase-dot" aria-hidden="true"></span> Brand analytics</span>
-      <h1>Campaign <span class="showcase-accent-text">Dashboard</span></h1>
-      <p class="subtitle">Record post metrics, compare creators, and track performance across your campaigns.</p>
+    <section class="page-hero campaign-workspace-header container reveal">
+      <div class="dashboard-heading">
+        <div>
+          <h1>My campaigns</h1>
+          <p class="section-hint">Review creator offers and track campaign performance.</p>
+        </div>
+        <a class="btn btn-primary" id="dashboard-post" href="/marketplace?post=1" hidden>Post a campaign</a>
+      </div>
     </section>
 
     <section class="container form-section reveal" id="dashboard-access" aria-labelledby="access-heading">
-      <h2 id="access-heading">Checking dashboard access</h2>
+      <h2 id="access-heading">Checking campaign access</h2>
       <p class="section-hint" id="access-message" role="status">Loading your brand account...</p>
       <div class="section-cta-group">
-        <a class="btn btn-primary" id="dashboard-login" href="/login?dashboard=1" hidden>Log in as a brand</a>
-        <a class="btn btn-secondary" id="dashboard-example" href="/dashboard?demo=1" hidden>Open local demo</a>
+        <a class="btn btn-primary" id="dashboard-login" href="/login?campaigns=1" hidden>Log in as a brand</a>
+        <a class="btn btn-secondary" id="dashboard-example" href="/my-campaigns?demo=1" hidden>Open local demo</a>
         <button class="btn btn-secondary" id="dashboard-retry" type="button" hidden>Try again</button>
       </div>
       <noscript>Enable JavaScript to use the dashboard.</noscript>
@@ -46,22 +50,45 @@
       <section class="form-section dashboard-panel reveal" aria-labelledby="dashboard-filters-heading">
         <div class="dashboard-heading">
           <div>
-            <span class="dashboard-kicker">Report scope</span>
-            <h2 id="dashboard-filters-heading">Campaign performance</h2>
+            <h2 id="dashboard-filters-heading">Choose a campaign</h2>
+            <p class="field-hint" id="dashboard-brief-summary" hidden></p>
           </div>
-          <a class="btn btn-secondary btn-sm" id="dashboard-manage" href="/marketplace?mine=1">My campaigns</a>
+          <a class="btn btn-secondary btn-sm" id="dashboard-brief" hidden>View brief</a>
         </div>
         <div class="dashboard-filters">
           <label class="field"><span>Campaign status</span>
             <select id="dashboard-status">
               <option value="open">Active campaigns</option>
-              <option value="closed">Inactive campaigns</option>
+              <option value="closed">Closed campaigns</option>
             </select>
           </label>
           <label class="field"><span>Campaign</span><select id="dashboard-campaign" disabled></select></label>
-          <label class="field"><span>Creator</span><select id="dashboard-creator" disabled></select></label>
         </div>
         <p class="dashboard-feedback field-hint" id="dashboard-feedback" role="status"></p>
+      </section>
+
+      <div class="chip-group" id="dashboard-views-switch" role="group" aria-label="Campaign workspace" hidden>
+        <button class="chip is-active" type="button" data-campaign-view="offers" aria-pressed="true" aria-controls="dashboard-offers">Offers</button>
+        <button class="chip" type="button" data-campaign-view="performance" aria-pressed="false" aria-controls="dashboard-report">Performance</button>
+      </div>
+
+      <section class="form-section dashboard-panel" id="dashboard-offers" aria-labelledby="dashboard-offers-heading" hidden>
+        <div class="dashboard-heading">
+          <div>
+            <h2 id="dashboard-offers-heading">Creator offers</h2>
+            <p class="field-hint">Audience figures are self-reported and not verified by Kollabri.</p>
+          </div>
+          <label class="field"><span>Offer status</span>
+            <select id="dashboard-offer-filter">
+              <option value="your_turn">Needs review</option>
+              <option value="all">All offers</option>
+            </select>
+          </label>
+        </div>
+        <p class="field-hint" id="dashboard-offers-status" role="status"></p>
+        <p class="marketplace-error" id="dashboard-offers-error" role="alert" hidden></p>
+        <div class="campaign-offer-grid" id="dashboard-offers-list"></div>
+        <button class="btn btn-secondary btn-sm" type="button" id="dashboard-offers-more" hidden>Load more offers</button>
       </section>
 
       <div id="dashboard-report" hidden>
@@ -74,6 +101,7 @@
             </div>
             <span class="dashboard-status-tag" id="dashboard-status-tag"></span>
           </div>
+          <label class="field dashboard-creator-filter"><span>Creator</span><select id="dashboard-creator" disabled></select></label>
           <dl class="dashboard-kpis" id="dashboard-metrics" aria-live="polite">
             <div><dt>Views</dt><dd id="dashboard-views">—</dd><small>Not unique reach</small></div>
             <div><dt>Likes</dt><dd id="dashboard-likes">—</dd><small>Reported post likes</small></div>
@@ -170,9 +198,9 @@
   </main>
 
   <footer class="site-footer"><div class="container"><p>&copy; 2026 Kollabri. All rights reserved.</p></div></footer>
-  <script src="js/site.js?v=brand-dashboard-1"></script>
+  <script src="js/site.js?v=campaign-workspace-1"></script>
   <script src="js/marketplace-ui.js?v=brand-dashboard-1"></script>
   <script src="js/dashboard-trend.js?v=brand-dashboard-1"></script>
-  <script src="js/dashboard.js?v=brand-dashboard-1"></script>
+  <script src="js/dashboard.js?v=campaign-workspace-1"></script>
 </body>
 </html>

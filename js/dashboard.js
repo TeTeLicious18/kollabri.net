@@ -1,12 +1,16 @@
 (function () {
   "use strict";
 
-  const { element, request, showError, calendarDate, platformNames } = window.MarketplaceUI;
+  const { element, request, showError, calendarDate, listingPeriod, money, openChat, platformNames } =
+    window.MarketplaceUI;
   const get = (id) => document.getElementById("dashboard-" + id);
   const fields = get("form").elements;
   const status = get("status");
   const campaign = get("campaign");
   const creator = get("creator");
+  const offerFilter = get("offer-filter");
+  const moreOffers = get("offers-more");
+  const viewButtons = get("views-switch").querySelectorAll("[data-campaign-view]");
   const params = new URLSearchParams(location.search);
   const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const demo = isLocal && params.get("demo") === "1";
@@ -15,15 +19,14 @@
   const date = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
   const metricIds = ["views", "likes", "shares"];
   const trend = window.KollabriDashboardTrend.mount(get("trend"));
-  if (/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(params.get("campaign") || "")) {
-    const loginUrl = "/login?" + new URLSearchParams({ dashboard: "1", campaign: params.get("campaign") });
-    get("login").href = loginUrl;
-    get("nav-login").href = loginUrl;
-  }
+  const guidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  const offerStatus = { your_turn: "Needs review", waiting: "Waiting for creator", agreed: "Accepted", open: "No active offer" };
+  let view = demo || params.get("view") === "performance" ? "performance" : "offers";
   let campaigns = [];
   let report = null;
   let reportRequest;
   let revision = 0;
+  let offerOffset = 0;
 
   function demoReports() {
     function post(path, publishedOn, counts, phase) {
@@ -66,9 +69,20 @@
     ];
   }
 
+  function updateLogin() {
+    const id = new URLSearchParams(location.search).get("campaign");
+    const query = new URLSearchParams({ campaigns: "1" });
+    if (guidPattern.test(id || "")) query.set("campaign", id);
+    if (view === "performance") query.set("view", view);
+    get("login").href = get("nav-login").href = "/login?" + query;
+  }
+
   function access(heading, message, { login = false, retry = false, example = false } = {}) {
+    get("post").hidden = true;
     get("access").hidden = false;
     get("workspace").hidden = true;
+    get("offers-list").replaceChildren();
+    updateLogin();
     document.getElementById("access-heading").textContent = heading;
     document.getElementById("access-message").textContent = message;
     get("login").hidden = !login;
@@ -78,12 +92,12 @@
 
   function handleAccess(error) {
     if (error.status === 401) {
-      access("Log in to your dashboard", "Sign in with a brand account to see your own campaigns.",
+      access("Log in to My campaigns", "Sign in with a brand account to see your own campaigns.",
         { login: true, example: true });
       return true;
     }
     if (error.status === 403) {
-      access("Dashboard is for brands", "Use a brand account to open campaign reports.",
+      access("My campaigns is for brands", "Use a brand account to review offers and performance.",
         { login: true, example: true });
       return true;
     }
@@ -123,6 +137,80 @@
 
   function format(value) {
     return value == null ? "\u2014" : number.format(value);
+  }
+
+  function offerCard({ negotiationId, status, creator, offer }, currency) {
+    const card = element("article", "creator-card campaign-offer");
+    const heading = element("div", "campaign-offer-heading");
+    const badge = element("span", "campaign-offer-status", offerStatus[status]);
+    badge.dataset.status = status;
+    heading.append(element("h3", "", creator.name), badge);
+    card.append(heading);
+    if (offer) {
+      const count = offer.spotCount;
+      card.append(element("p", "campaign-offer-price",
+        `${money(offer.totalMinor, currency)} total \u00b7 ${count} ${count === 1 ? "spot" : "spots"}`));
+    }
+    if (creator.niches.length || creator.ageGroups.length) {
+      const profile = [creator.niches.length ? "Niches: " + creator.niches.join(", ") : "",
+        creator.ageGroups.length ? "Audience ages: " + creator.ageGroups.join(", ") : ""];
+      card.append(element("p", "field-hint", profile.filter(Boolean).join(" \u00b7 ")));
+    }
+    const channels = element("ul", "campaign-offer-channels");
+    creator.channels.forEach((channel) => {
+      const platform = platformNames[channel.platform];
+      const followerLabel = channel.platform === "youtube" ? "subscribers" : "followers";
+      const counts = [
+        channel.followers == null ? "Followers not reported" : number.format(channel.followers) + " " + followerLabel,
+        channel.reach30d == null ? "30-day reach not reported" : number.format(channel.reach30d) + " reached in 30 days"
+      ];
+      const item = element("li");
+      item.append(element("strong", "", platform + " " + channel.handle),
+        element("div", "", counts.join(" \u00b7 ")));
+      if (channel.reportedOn) item.append(element("div", "field-hint", "Reported " + calendarDate(channel.reportedOn)));
+      channels.append(item);
+    });
+    if (channels.childElementCount) card.append(channels);
+    else card.append(element("p", "field-hint", "No platform handles or audience numbers shared."));
+    if (offer?.note || creator.bio) {
+      const details = element("details");
+      details.append(element("summary", "", "Creator and offer notes"));
+      if (creator.bio) details.append(element("p", "", creator.bio));
+      if (offer?.note) details.append(element("p", "", "Offer note: " + offer.note));
+      card.append(details);
+    }
+    const chat = element("a", "btn btn-secondary btn-sm", status === "your_turn" ? "Review offer" : "Open chat");
+    chat.href = openChat(negotiationId);
+    chat.setAttribute("aria-label", chat.textContent + ": " + creator.name);
+    card.append(chat);
+    return card;
+  }
+
+  async function loadOffers(id, current) {
+    moreOffers.disabled = true;
+    showError(get("offers-error"), "");
+    if (!offerOffset) get("offers-status").textContent = "Loading offers...";
+    const query = new URLSearchParams({ view: offerFilter.value, offset: String(offerOffset) });
+    try {
+      const page = await request(base + encodeURIComponent(id) + "/offers?" + query, { signal: reportRequest.signal });
+      if (revision !== current) return;
+      if (!Array.isArray(page.items) || (page.hasMore && !page.items.length))
+        throw new Error("The offer list could not be loaded.");
+      get("offers-list").append(...page.items.map((item) => offerCard(item, page.currency)));
+      offerOffset += page.items.length;
+      moreOffers.hidden = !page.hasMore;
+      get("offers-status").textContent = offerOffset ? "" : offerFilter.value === "your_turn"
+        ? "No offers need review. Choose All offers to see existing chats."
+        : "No creator has made an offer for this campaign yet.";
+    } catch (error) {
+      if (revision !== current || error.name === "AbortError") return;
+      if (!handleAccess(error)) {
+        get("offers-status").textContent = "";
+        showError(get("offers-error"), "Could not load offers. " + error.message);
+      }
+    } finally {
+      if (revision === current) moreOffers.disabled = false;
+    }
   }
 
   function total(posts, metric) {
@@ -268,15 +356,47 @@
     reportRequest?.abort();
     report = null;
     get("report").hidden = true;
+    get("offers").hidden = true;
+    get("offers-list").replaceChildren();
+    moreOffers.hidden = true;
+    offerOffset = 0;
+    get("brief").hidden = true;
+    get("brief-summary").hidden = true;
+    get("views-switch").hidden = demo || !campaign.value;
     options(creator, [], "Choose a campaign first");
     resetEntry();
     const id = campaign.value;
     if (!id) {
-      get("feedback").textContent = status.value === "closed" ? "No inactive campaigns to report."
-        : "No active campaigns. Post a brief in Marketplace or choose inactive campaigns.";
+      get("feedback").textContent = status.value === "closed" ? "No closed campaigns."
+        : "No active campaigns. Post a campaign above or choose Closed campaigns.";
       return;
     }
+    if (!demo) {
+      const url = new URL(location.href);
+      url.searchParams.set("campaign", id);
+      if (view === "performance") url.searchParams.set("view", view);
+      else url.searchParams.delete("view");
+      history.replaceState(history.state, "", url);
+      updateLogin();
+      const brief = campaigns.find((item) => item.id === id);
+      get("brief").href = "/marketplace?listing=" + encodeURIComponent(id);
+      get("brief").hidden = false;
+      get("brief-summary").textContent = [platformNames[brief.platform], money(brief.totalMinor, brief.currency),
+        listingPeriod(brief)].filter(Boolean).join(" \u00b7 ");
+      get("brief-summary").hidden = false;
+    }
+    viewButtons.forEach((button) => {
+      const active = button.dataset.campaignView === view;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
     reportRequest = new AbortController();
+    if (view === "offers") {
+      get("feedback").textContent = "";
+      get("offers").hidden = false;
+      await loadOffers(id, current);
+      return;
+    }
     get("feedback").textContent = "Loading campaign report...";
     try {
       const data = await loadReport(id, reportRequest.signal);
@@ -291,7 +411,7 @@
     revision++;
     reportRequest?.abort();
     get("report").hidden = true;
-    access("Checking dashboard access", "Loading your brand account...");
+    access("Checking campaign access", "Loading your brand account...");
     try {
       if (demo) campaigns = demoReports();
       else {
@@ -302,16 +422,16 @@
         }
         campaigns = await loadCampaigns();
       }
-      const initial = campaigns.find((item) => item.id === params.get("campaign"));
+      const initial = campaigns.find((item) => item.id === new URLSearchParams(location.search).get("campaign"));
       status.value = initial?.status || (campaigns.some((item) => item.status === "open") ? "open"
         : campaigns.some((item) => item.status === "closed") ? "closed" : "open");
       get("demo-note").hidden = !demo;
-      get("manage").hidden = demo;
+      get("post").hidden = demo;
       get("access").hidden = true;
       get("workspace").hidden = false;
       await filteredCampaigns(initial?.id);
     } catch (error) {
-      if (!handleAccess(error)) access("Dashboard unavailable", isLocal
+      if (!handleAccess(error)) access("Campaign workspace unavailable", isLocal
         ? "The campaign service could not be reached. You can open the local demo instead."
         : "The campaign service could not be reached. Try again in a moment.", { retry: true, example: true });
     }
@@ -319,6 +439,13 @@
 
   status.addEventListener("change", () => filteredCampaigns());
   campaign.addEventListener("change", changeCampaign);
+  viewButtons.forEach((button) => button.addEventListener("click", () => {
+    if (button.dataset.campaignView === view) return;
+    view = button.dataset.campaignView;
+    changeCampaign();
+  }));
+  offerFilter.addEventListener("change", changeCampaign);
+  moreOffers.addEventListener("click", () => loadOffers(campaign.value, revision));
   creator.addEventListener("change", () => {
     resetEntry();
     if (report) renderReport();
