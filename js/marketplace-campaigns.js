@@ -207,6 +207,10 @@
     if (listing.status === "closed") {
       listingContent.append(element("p", "field-hint", "Closed to new offers. Existing conversations can continue."));
     }
+    if (member?.role === "brand" && listing.ownerRole === "brand" && listing.isMine) {
+      listingContent.append(link("View campaign dashboard", "/dashboard?campaign=" + encodeURIComponent(listing.id),
+        "btn btn-secondary btn-sm"));
+    }
     const chat = chatAction(listing, listingError, () => version === detailVersion);
     if (chat) {
       if (member && !listing.negotiationId) {

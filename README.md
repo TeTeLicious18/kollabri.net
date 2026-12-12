@@ -105,6 +105,18 @@ The conversation also returns `collaboration: null` until an offer is accepted, 
 
 Sample campaign details cannot accept applications; they link to the live board instead. Demo posting and the explicitly opened [Demo inbox](messages.html?view=demo) still use browser-local data.
 
+### Brand campaign dashboard
+
+Open [Dashboard](dashboard.html) from the brand account menu, either brand workflow guide, or the details of an owned Marketplace brief. Active corresponds to an open brief, and inactive to a closed one. Choose a campaign and one or all creators with accepted offers. The dashboard sums the latest reported views, likes, shares and clicks per post, and includes a creator comparison and a post breakdown. It does not calculate unique reach.
+
+The **Campaign performance trend** chart overlays any chosen set of collaborators for one metric at a time. Use the last 30 calendar days (UTC) to compare the same dates, or the first 30 days after each post to align by post age (Day 1 is the publication date). A day's value is the sum of changes for same-creator posts with readings on that day and the preceding day. Use the slider below the chart to select a day and see how many posts contributed; hovering or clicking the plot does not change the selection. Unmatched days remain gaps. Negative differences can occur when a platform corrects previously reported cumulative counts. Click trends use only posts with reported click counts on both days.
+
+Brands can record cumulative counts manually with a publication date and an observation date (UTC). Saving the same URL under the same collaboration and observation date replaces only that day's reading. The publication date stays fixed after the first dated report, and an older reading does not replace a newer summary. Blank values are not reported; zero is a reported result. There is no automatic import, retroactive reconstruction of daily data, or click instrumentation. On a static loopback preview, open `/dashboard?demo=1` to explore fictional figures without signing in; this does not call the reporting API or save data.
+
+- `GET /api/listings?mine=true&role=brand&offset=<offset>` supplies the brand's open and closed briefs with pagination.
+- `GET /api/brand-dashboard/campaigns/{campaignId}` returns the owned campaign with its status, the UTC report date (`asOf`), accepted collaborations (`creators`), and their posts. A post's `history` includes dated readings for both chart periods, plus the day preceding the rolling period.
+- `PUT /api/brand-dashboard/campaigns/{campaignId}/posts` takes `creatorId` (the accepted negotiation ID), `postUrl`, `publishedOn`, `observedOn` (dates in `YYYY-MM-DD`), `views`, `likes`, `shares`, `hasLink`, and `linkClicks`. Metrics are nullable non-negative integers; `hasLink` is required. Only the authenticated campaign owner can read or write a report.
+
 ### Local development
 
 The deployed PostgreSQL server is private (VNet-only). Use a disposable local PostgreSQL database for testing. Set `ConnectionStrings__KollabriDb` to the local connection string in the API process only. For tests that do not use avatar uploads, set `BlobStorage__ServiceUri` to `https://unused-for-marketplace.invalid`. Start the API with .NET 8:
@@ -115,7 +127,9 @@ $env:KOLLABRI_TEST_API = 'http://127.0.0.1:5080'
 node --test backend\tests\marketplace.test.mjs
 ```
 
-Run the test command in a second terminal with Node.js 20.11+; it creates synthetic accounts, listings and conversations. To open the UI against that API, use a same-origin local server with the static files at `/`, extensionless page routes mapped to the corresponding HTML files, and `/api` forwarded to the API with the prefix stripped. `EnsureCreated()` bootstraps an empty database. For an existing database, apply [the Marketplace schema](backend/marketplace.sql) first.
+Run the test command in a second terminal with Node.js 20.11+; it creates synthetic accounts, listings, conversations, and reports. To open the UI against that API, use a same-origin local server with the static files at `/`, extensionless page routes mapped to the corresponding HTML files, and `/api` forwarded to the API with the prefix stripped. `EnsureCreated()` bootstraps an empty database. For an existing database, apply [the Marketplace schema](backend/marketplace.sql), then [the dashboard schema](backend/brand-dashboard.sql).
+
+Run `node --test backend\tests\dashboard-trend.test.mjs` to check daily trend calculation without a database.
 
 ## Known gaps
 
@@ -150,15 +164,18 @@ Run the test command in a second terminal with Node.js 20.11+; it creates synthe
   - Upgraded `js/site.js` with bidirectional replayable scroll reveals across all pages, staggered above-the-fold entrance choreography on page open, kinetic inner-page heroes, and a `MutationObserver` for asynchronously unhidden panels (`#auth-required`, `#profile-content`, `#campaign-detail`, public profiles) and dynamic card grids so scrolling up/down or opening any page replays crisp entrance animations without boundary flicker.
   - Turned *"Keep all communication in one place"* (on `index.html` and `brands.html`) and creator inbox CTAs (on `index.html` and `creators.html`, plus navbar links) into links to `messages.html`, supporting both **Brand inbox** (`?role=brand`) and **Creator inbox** (`?role=creator`) views with three interactive folders: **Request messages** (accept to move into Messages or block), **Messages** (active chat composer + block option), and **Blocked** (unblock to restore).
 
+- **Brand campaign dashboard** (`dashboard.html`) — added reporting for active and inactive Marketplace campaigns and their accepted collaborators. Includes dated per-post reporting and an interactive 30-day trend chart with multi-creator selection. Reporting is Step 05 in both brand workflows.
+  - The day slider is independent of the plot; moving the mouse over the graph no longer changes the selected day.
+
 ## Deploy the site to IIS
 
-There is no build step for the frontend. Publish `index.html`, `brands.html`, `creators.html`, `discover.html`, `discover-brands.html`, `creator-demo.html`, `creator-profile.html`, `brand-profile.html`, `post-campaign.html`, `campaigns.html`, `campaign.html`, `marketplace.html`, `messages.html`, `contract.html`, `login.html`, `css/style.css`, `css/creator-demo.css`, `css/marketplace-inbox.css`, `css/contract.css`, `js/*.js`, `fonts/inter-variable.woff2`, `img/icons/*.svg`, and `img/illustrations/*.svg` from the same `main` revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
+There is no build step for the frontend. Publish `index.html`, `brands.html`, `creators.html`, `discover.html`, `discover-brands.html`, `creator-demo.html`, `creator-profile.html`, `brand-profile.html`, `post-campaign.html`, `campaigns.html`, `campaign.html`, `marketplace.html`, `dashboard.html`, `messages.html`, `contract.html`, `login.html`, `css/style.css`, `css/creator-demo.css`, `css/marketplace-inbox.css`, `css/dashboard.css`, `css/contract.css`, `js/*.js`, `fonts/inter-variable.woff2`, `img/icons/*.svg`, and `img/illustrations/*.svg` from the same revision to the IIS site's physical directory, preserving the `css`, `js`, `fonts`, and `img` subdirectories. Back up existing versions of those files before replacing them. Do not copy the repository or `.git` to the web root.
 
 When a new page is incompatible with an earlier script, publish the new assets under separate names before replacing the HTML. Leave the old assets available for cached pages.
 
 Make sure IIS has Static Content enabled (including MIME types for `.svg` and `.woff2`) and serves `index.html` as a default document. Install [IIS URL Rewrite 2.1](https://www.iis.net/downloads/microsoft/url-rewrite) before publishing [web.config](web.config) to the site's root, not to the `/api` application. The rules serve pages without `.html`, redirect old links without dropping query parameters, and leave the API, assets, and ACME requests alone. Do not rename the HTML files on disk.
 
-Verify `/`, `/brands`, `/creators`, `/discover`, `/discover-brands`, `/creator-demo`, `/creator-profile`, `/brand-profile`, `/post-campaign`, `/campaigns`, `/campaign`, `/marketplace`, `/messages`, `/contract`, `/login`, `/img/icons/kollabri.svg`, `/css/style.css`, and `/fonts/inter-variable.woff2` return HTTP 200. An old URL like `/messages.html?view=negotiations` should return HTTP 301 to `/messages?view=negotiations`. The contract page itself is static; its offer data remains protected by the negotiation API.
+Verify `/`, `/brands`, `/creators`, `/discover`, `/discover-brands`, `/creator-demo`, `/creator-profile`, `/brand-profile`, `/post-campaign`, `/campaigns`, `/campaign`, `/marketplace`, `/dashboard`, `/messages`, `/contract`, `/login`, `/img/icons/kollabri.svg`, `/css/style.css`, and `/fonts/inter-variable.woff2` return HTTP 200. An old URL like `/messages.html?view=negotiations` should return HTTP 301 to `/messages?view=negotiations`. The dashboard and contract pages are static; their account data remains protected by the API.
 
 `kollabri.net` is registered through Azure App Service Domains. The Azure DNS zone's apex `A` alias points to the `vm-kollabri-web-ip` static public IP resource in Sweden Central. IIS uses the dedicated SNI binding `*:443:kollabri.net` with a Let's Encrypt certificate.
 
@@ -173,3 +190,5 @@ Before publishing Marketplace, back up the database, then apply [the additive Ma
 Apply the updated Marketplace schema before deploying the collaboration API. It adds nullable collaboration details and a version starting at `0`; existing accepted offers appear as in progress without changing their terms or history. After deployment, verify delivery, revision and approval in the same conversation from both test accounts.
 
 Apply the same schema before deploying the dated brand brief API. It adds two nullable date columns without backfilling existing listings. Publish the updated Marketplace, Messages, and contract pages together with their versioned scripts; clients with an old posting form must reload to publish a new brand brief.
+
+Before deploying the dashboard API, apply [the additive dashboard schema](backend/brand-dashboard.sql) after the Marketplace schema on the private database. Then check that `/dashboard` loads and a signed-in brand can record metrics on an accepted collaboration without exposing reports to other accounts.

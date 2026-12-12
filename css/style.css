@@ -1908,7 +1908,7 @@ a {
     border-color var(--transition-fast);
 }
 
-.how-section.is-visible .how-step:nth-child(4) {
+.how-section.is-visible .how-step:nth-child(n+4) {
   opacity: 1;
   transform: none;
   transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.56s,
@@ -1921,7 +1921,7 @@ a {
   transition-delay: 0s;
 }
 
-/* Staggered entrance for personalized 4-card How It Works sections */
+/* Staggered entrance for personalized How It Works sections */
 .how-personalized.reveal-repeat .how-personalized-shell {
   opacity: 0;
   transform: translate3d(0, 40px, 0) scale(0.97);
@@ -1980,7 +1980,7 @@ a {
     box-shadow 0.28s ease;
 }
 
-.how-personalized.reveal-repeat.is-visible .how-card:nth-child(4) {
+.how-personalized.reveal-repeat.is-visible .how-card:nth-child(n+4) {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
   filter: blur(0);
@@ -1998,6 +1998,10 @@ a {
     border-color 0.28s ease,
     background 0.28s ease,
     box-shadow 0.28s ease;
+}
+
+.how-card-wide {
+  grid-column: 1 / -1;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -11,6 +11,8 @@ public class KollabriDbContext(DbContextOptions<KollabriDbContext> options) : Db
     public DbSet<MarketplaceListing> MarketplaceListings => Set<MarketplaceListing>();
     public DbSet<MarketplaceNegotiation> MarketplaceNegotiations => Set<MarketplaceNegotiation>();
     public DbSet<MarketplaceEntry> MarketplaceEntries => Set<MarketplaceEntry>();
+    public DbSet<CampaignPostMetric> CampaignPostMetrics => Set<CampaignPostMetric>();
+    public DbSet<CampaignPostSnapshot> CampaignPostSnapshots => Set<CampaignPostSnapshot>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -51,6 +53,22 @@ public class KollabriDbContext(DbContextOptions<KollabriDbContext> options) : Db
                 .HasForeignKey(x => x.NegotiationId).OnDelete(DeleteBehavior.Cascade);
             entity.HasOne<User>().WithMany().HasForeignKey(x => x.AuthorId).OnDelete(DeleteBehavior.Restrict);
             entity.HasIndex(x => new { x.NegotiationId, x.Sequence }).IsUnique();
+        });
+
+        modelBuilder.Entity<CampaignPostMetric>(entity =>
+        {
+            entity.HasKey(x => new { x.NegotiationId, x.PostUrl });
+            entity.Property(x => x.PostUrl).HasMaxLength(500);
+            entity.HasOne(x => x.Negotiation).WithMany().HasForeignKey(x => x.NegotiationId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CampaignPostSnapshot>(entity =>
+        {
+            entity.HasKey(x => new { x.NegotiationId, x.PostUrl, x.ObservedOn });
+            entity.Property(x => x.PostUrl).HasMaxLength(500);
+            entity.HasOne(x => x.Post).WithMany().HasForeignKey(x => new { x.NegotiationId, x.PostUrl })
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

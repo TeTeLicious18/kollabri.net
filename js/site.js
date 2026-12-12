@@ -226,7 +226,7 @@
     });
     var marketplace = navLinks.querySelector('a[href="/marketplace"]');
     var marketplaceItem = marketplace ? marketplace.parentElement : navLink("Marketplace", "/marketplace");
-    var signIn = navLinks.querySelector('.nav-guest-only a[href="/login"]');
+    var signIn = navLinks.querySelector('.nav-guest-only a[href="/login"], .nav-guest-only #dashboard-nav-login');
     var menu = document.createElement("li");
     menu.className = "account-menu";
     menu.innerHTML =
@@ -355,6 +355,9 @@
     dropdown.parentElement.before(messagesItem);
     if (user.role === "brand") {
       messagesItem.before(navLink("My campaigns", "/marketplace?mine=1"));
+      var dashboardItem = navLink("Dashboard", "/dashboard");
+      if (window.location.pathname === "/dashboard") dashboardItem.firstElementChild.setAttribute("aria-current", "page");
+      dropdown.prepend(dashboardItem);
     }
     setupMessageBadge(messagesItem.firstElementChild);
 

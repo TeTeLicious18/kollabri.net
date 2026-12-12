@@ -28,6 +28,10 @@
   function destinationFor(user) {
     var listing = params.get("listing");
     var negotiation = params.get("negotiation");
+    var campaign = params.get("campaign");
+    if (user.role === "brand" && params.get("dashboard") === "1") {
+      return "/dashboard" + (guidPattern.test(campaign || "") ? "?campaign=" + encodeURIComponent(campaign) : "");
+    }
     if (guidPattern.test(listing || "")) return "/marketplace?listing=" + encodeURIComponent(listing);
     if (params.get("contract") === "1" && guidPattern.test(negotiation || "")) {
       return "/contract?negotiation=" + encodeURIComponent(negotiation);
