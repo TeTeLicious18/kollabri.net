@@ -12,7 +12,10 @@
   document.body.classList.add("live-inbox");
   byId("negotiations-workspace").hidden = false;
 
-  const { element, request, showError, offerEditor, money, perSpot } = window.MarketplaceUI;
+  const { element, request, showError, offerEditor, money, perSpot, isLocalPreview } = window.MarketplaceUI;
+  if (isLocalPreview()) {
+    document.querySelectorAll("[data-collaboration-preview-link]").forEach((link) => { link.hidden = false; });
+  }
   const list = byId("negotiations-list");
   const chat = byId("negotiation-chat");
   const placeholder = byId("negotiation-placeholder");

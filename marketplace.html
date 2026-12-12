@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri - Marketplace</title>
   <meta name="description" content="Browse creator rates and brand briefs, then negotiate a partnership on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/style.css?v=role-nav-bg-1">
+  <script src="js/bg.js?v=1" defer></script>
   <link rel="stylesheet" href="css/marketplace-inbox.css?v=applications-1">
+  <link rel="stylesheet" href="css/collaboration-preview.css?v=video-review-1">
 </head>
 <body>
   <header class="site-header">
@@ -76,6 +78,7 @@
           <button class="btn btn-secondary" type="submit">Apply filters</button>
         </form>
         <label class="field-hint" hidden><input id="marketplace-include-closed" type="checkbox"> Include closed campaigns</label>
+        <a class="btn btn-secondary btn-sm" id="marketplace-collaboration-preview" href="marketplace.html?mine=1&amp;preview=collaboration" target="_blank" rel="noopener" hidden>Preview collaboration</a>
         <p class="field-hint" id="marketplace-status" role="status">Loading listings...</p>
         <p class="marketplace-error" id="marketplace-error" role="alert" hidden></p>
       </div>
@@ -83,6 +86,101 @@
       <button type="button" class="btn btn-secondary" id="marketplace-more" hidden>Load more listings</button>
     </section>
   </main>
+
+  <template id="collaboration-preview-template">
+    <div class="container collaboration-preview">
+      <div class="collaboration-top">
+        <a href="marketplace.html?mine=1">&larr; My campaigns</a>
+        <span class="collaboration-demo-label">Local demo &middot; Fictional data</span>
+      </div>
+      <section class="form-section collaboration-hero" aria-labelledby="collaboration-title">
+        <div>
+          <p class="collaboration-kicker">After acceptance</p>
+          <h1 id="collaboration-title">Collaboration workspace</h1>
+          <p class="section-hint">Share a private link and an optional video for review. Once approved, publish on your selected platform.</p>
+          <a class="collaboration-guide" href="index.html#how-video-review-works">How video review works</a>
+        </div>
+        <div class="collaboration-roles" role="group" aria-label="Demo role">
+          <button class="btn btn-secondary btn-sm" type="button" data-preview-role="brand" aria-pressed="true">Brand view</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-preview-role="creator" aria-pressed="false">Creator view</button>
+        </div>
+      </section>
+
+      <div class="collaboration-columns">
+        <section class="form-section collaboration-card" aria-labelledby="collaboration-campaign">
+          <div class="collaboration-heading">
+            <div>
+              <p class="collaboration-kicker">Instagram &middot; Reel and Stories</p>
+              <h2 id="collaboration-campaign">(DEMO) Reclama WC-uri</h2>
+              <p class="field-hint">Sanitar Studio &middot; Mara (sample creator)</p>
+            </div>
+            <span class="status-badge" id="collaboration-stage"></span>
+          </div>
+          <ol class="collaboration-steps" aria-label="Collaboration steps">
+            <li><span aria-hidden="true">01</span>Private delivery</li>
+            <li><span aria-hidden="true">02</span>Review</li>
+            <li><span aria-hidden="true">03</span>Approved</li>
+          </ol>
+          <div class="collaboration-next">
+            <p class="collaboration-kicker" id="collaboration-next-owner"></p>
+            <h3 id="collaboration-next-title"></h3>
+            <p class="field-hint" id="collaboration-next-description"></p>
+            <p class="collaboration-revision" id="collaboration-revision" hidden></p>
+            <a id="collaboration-material-link" target="_blank" rel="noopener noreferrer" hidden>Open private material &nearr;</a>
+            <figure class="collaboration-video" id="collaboration-video" hidden>
+              <figcaption class="field-hint"><strong>Temporary review video:</strong> <span id="collaboration-video-name"></span></figcaption>
+              <video id="collaboration-player" controls playsinline preload="metadata" aria-label="Temporary review video"></video>
+              <p class="field-hint" id="collaboration-playback-error" role="status" hidden>This browser can't play the upload. Open the private link to review the video.</p>
+            </figure>
+            <p class="field-hint collaboration-cleanup" id="collaboration-cleanup" hidden>Any temporary video upload has been deleted. The private link is unchanged.</p>
+            <div id="collaboration-actions"></div>
+            <p class="form-error" id="collaboration-error" role="alert" hidden></p>
+          </div>
+          <section class="collaboration-review-history" aria-labelledby="collaboration-review-title">
+            <h3 id="collaboration-review-title">Review messages</h3>
+            <ol class="collaboration-review-log" id="collaboration-review-log" aria-labelledby="collaboration-review-title" tabindex="0"></ol>
+          </section>
+          <details class="collaboration-terms" open>
+            <summary>Agreed terms</summary>
+            <dl>
+              <div><dt>Deliverables</dt><dd>1 Reel (30&ndash;45 sec.) + 2 Stories</dd></div>
+              <div><dt>Creator fee</dt><dd>RON 1,200 (demo)</dd></div>
+              <div><dt>Usage rights</dt><dd>30 days organic; paid ads excluded</dd></div>
+              <div><dt>Revisions</dt><dd>Review continues until the brand approves</dd></div>
+              <div><dt>Delivery due</dt><dd><time datetime="2027-01-22">22 Jan 2027</time></dd></div>
+            </dl>
+          </details>
+        </section>
+
+        <aside class="collaboration-sidebar" aria-label="Updates and reporting">
+          <section class="form-section collaboration-card" aria-labelledby="collaboration-updates-title">
+            <div class="collaboration-heading">
+              <div>
+                <p class="collaboration-kicker" id="collaboration-update-role"></p>
+                <h2 id="collaboration-updates-title">Notifications</h2>
+              </div>
+              <span class="status-badge connected" id="collaboration-unread"></span>
+            </div>
+            <ul class="collaboration-notifications" id="collaboration-notifications"></ul>
+            <button class="btn btn-secondary btn-sm" id="collaboration-mark-read" type="button">Mark all as read</button>
+          </section>
+          <section class="form-section collaboration-card" id="collaboration-dashboard" aria-labelledby="collaboration-dashboard-title" hidden>
+            <p class="collaboration-kicker">Campaign analytics</p>
+            <h2 id="collaboration-dashboard-title">Campaign dashboard</h2>
+            <p class="field-hint">Reports and the daily reach chart live in the dashboard. Statistics appear once the campaign post is public and readings are available, not when a private delivery is approved.</p>
+            <a class="btn btn-secondary btn-sm" href="http://localhost:8736/dashboard.html?demo=1#dashboard-trend" target="_blank" rel="noopener">Open dashboard demo</a>
+          </section>
+        </aside>
+      </div>
+
+      <div class="collaboration-footer">
+        <p class="field-hint">Use sample links and videos only. Both roles are simulated in this browser. The demo does not send files to a server or manage access on the hosting platform.</p>
+        <button class="btn btn-secondary btn-sm" id="collaboration-reset" type="button">Reset demo</button>
+      </div>
+      <p class="field-hint" id="collaboration-storage-warning" role="status" hidden></p>
+      <p class="visually-hidden" id="collaboration-announcement" role="status"></p>
+    </div>
+  </template>
 
   <dialog class="glass-dialog marketplace-dialog" id="listing-dialog" aria-labelledby="listing-dialog-title">
     <div class="marketplace-dialog-header">
@@ -159,7 +257,9 @@
     <div class="container"><p>&copy; 2026 Kollabri. All rights reserved.</p></div>
   </footer>
   <script src="js/site.js?v=role-nav-bg-1"></script>
-  <script src="js/marketplace-ui.js"></script>
-  <script src="js/marketplace-campaigns.js?v=applications-1"></script>
+  <script src="js/marketplace-ui.js?v=collaboration-1"></script>
+  <script src="js/collaboration-preview-storage.js?v=1"></script>
+  <script src="js/collaboration-preview.js?v=video-review-1"></script>
+  <script src="js/marketplace-campaigns.js?v=collaboration-1"></script>
 </body>
 </html>

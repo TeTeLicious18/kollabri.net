@@ -74,6 +74,10 @@
     return "messages.html?view=negotiations&negotiation=" + encodeURIComponent(id);
   }
 
+  function isLocalPreview() {
+    return ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
+  }
+
   function offerEditor(container, baseline, { label, submit }) {
     const form = element("form", "marketplace-offer-form");
     form.innerHTML = `
@@ -200,6 +204,6 @@
   }
 
   window.MarketplaceUI = {
-    element, showError, request, money, parseMoney, perSpot, validTerms, terms, offerEditor, openChat, platformNames
+    element, showError, request, money, parseMoney, perSpot, validTerms, terms, offerEditor, openChat, isLocalPreview, platformNames
   };
 })();

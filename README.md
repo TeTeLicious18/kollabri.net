@@ -101,6 +101,10 @@ node --test backend\tests\marketplace.test.mjs
 
 Run the test command in a second terminal with Node.js 20.11+; it creates synthetic accounts, listings and conversations. To open the UI against that API, use a same-origin local server with the static files at `/` and `/api` forwarded to the API with the prefix stripped. `EnsureCreated()` bootstraps an empty database. For an existing database, apply [the Marketplace schema](backend/marketplace.sql) first.
 
+Open `marketplace.html?mine=1&preview=collaboration` on localhost, or go to **My campaigns** or **Messages** and select **Preview collaboration**. In Creator view, share one private HTTPS link and optionally attach an MP4 or WebM video up to 100 MB. In Brand view, watch the upload in the sheet or open the link, then approve it or give written feedback and select **Send for modifications**. The creator can resubmit an updated link and optional replacement clip in the same form. Each new submission replaces the previous upload, even if the new one is link-only. Final approval deletes the temporary upload and leaves the private link unchanged. The creator sees **Approved for posting** and publishes separately on the selected platform. The campaign dashboard demo on port 8736 shows sample daily reach separately, not figures for this private material.
+
+The [local video review guide](index.html#how-video-review-works) explains the workflow. The simulation saves progress and, until approval or reset, the current video in IndexedDB for the same browser and localhost origin. It sends no files, API writes or real notifications to either party. Use sample material only. The hosting platform must restrict the external URL to the brand's account; the demo does not verify those permissions. Sharing real uploads between accounts would require a participant-authorized API and private media storage; no IIS or schema changes are needed for this preview.
+
 ## Known gaps
 
 - **Social platform connections are not live.** The "Connect" buttons on `creators.html` only show a status message; they do not call Instagram, YouTube, or TikTok. Real reach data requires registering an app with each platform, getting it approved (Meta App Review, Google OAuth verification, TikTok developer approval), and storing tokens server-side (in PostgreSQL, never in the repo or client-side). Agree on scope and request/response shapes in [issue #1](https://github.com/TeTeLicious18/kollabri.net/issues/1) before starting this work.
@@ -111,6 +115,7 @@ Run the test command in a second terminal with Node.js 20.11+; it creates synthe
 
 ## Progress log
 
+- **Local collaboration preview** — supports one private link plus an optional temporary video with in-sheet playback for the brand, written feedback, and repeat review rounds. Final approval deletes the browser-stored video without affecting the link. Added a localhost-only **How video review works** guide. Publishing stays on the creator's selected platform; reporting stays in the campaign dashboard.
 - **Campaign applications** — creators can choose a price before applying; brand owners compare and accept applications per campaign in My campaigns. The inbox shows the acceptance and only then enables campaign chat. Reuses existing negotiation records and requires no schema change.
 - **Public landing page** (`index.html`, `css/style.css`) — static, framework-free, responsive page explaining Kollabri to brands and creators. No auth or database access. Verified at desktop and mobile widths.
   - Hosted at [kollabri.net](https://kollabri.net/).
@@ -129,6 +134,7 @@ Run the test command in a second terminal with Node.js 20.11+; it creates synthe
   - Every page's nav now checks `GET /api/auth/me` (`js/site.js`, `setupAccountNav()`) and swaps the Log in / Sign up links for a **My Profile** menu (Complete my profile / Sign out) once signed in.
   - The sign-up form (`login.html`) now offers four role chips — **I'm a Creator**, **I work for a creator**, **I'm a Brand**, **I work for a brand** — the first two map to the creator account type and the last two to brand, same as before.
   - Added a subtle fixed dot-pattern background across the site (`css/style.css`).
+  - Matched the live site's animated aurora and canvas network in the local preview (`css/style.css`, `js/bg.js`), with reduced-motion support.
   - Limited the **Marketplace** navigation button to signed-in creators and kept **My campaigns** for signed-in brands.
   - Homepage inbox and campaign actions stay hidden until sign-in confirms the corresponding creator or brand role.
 - **Site-wide glassmorphic showcase design, replayable animations, and unified Brand & Creator Messages hub** (`messages.html`, `js/messages.js`, plus updates across all 12 HTML pages, `js/site.js`, and `css/style.css`):

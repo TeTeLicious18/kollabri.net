@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>Kollabri — Messages</title>
   <meta name="description" content="Chat privately, negotiate partnership offers, and review agreed terms on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/style.css?v=role-nav-bg-1">
+  <script src="js/bg.js?v=1" defer></script>
   <link rel="stylesheet" href="css/marketplace-inbox.css?v=applications-1">
 </head>
 <body>
@@ -32,6 +33,7 @@
         <p id="negotiations-gate-status" role="status">Loading messages...</p>
         <a class="btn btn-primary" id="negotiations-sign-in" href="login.html" hidden>Log in to see messages</a>
         <button class="btn btn-secondary" id="negotiations-retry" type="button" hidden>Retry</button>
+        <a class="btn btn-secondary" href="marketplace.html?mine=1&amp;preview=collaboration&amp;role=creator" data-collaboration-preview-link target="_blank" rel="noopener" hidden>Preview collaboration</a>
       </div>
       <p class="marketplace-error negotiation-feedback" id="negotiations-list-error" role="alert" hidden></p>
       <div class="messages-shell inbox-shell" id="negotiations-shell" hidden>
@@ -39,6 +41,7 @@
           <div class="thread-sidebar-header inbox-list-header">
             <h1 id="inbox-heading" tabindex="-1">Messages</h1>
             <a href="marketplace.html">Browse listings</a>
+            <a href="marketplace.html?mine=1&amp;preview=collaboration&amp;role=creator" data-collaboration-preview-link target="_blank" rel="noopener" hidden>Preview collaboration</a>
           </div>
           <div class="thread-list" id="negotiations-list"></div>
           <p class="thread-list-empty" id="negotiations-empty" hidden>No messages yet. Browse listings to start a chat.</p>
@@ -196,8 +199,8 @@
     </div>
   </footer>
 
-  <script src="js/marketplace-ui.js"></script>
-  <script src="js/inbox.js?v=applications-1"></script>
+  <script src="js/marketplace-ui.js?v=collaboration-1"></script>
+  <script src="js/inbox.js?v=collaboration-1"></script>
   <script src="js/site.js?v=role-nav-bg-1"></script>
   <script src="js/profiles-data.js"></script>
   <script src="js/messages.js?v=profile-apply"></script>

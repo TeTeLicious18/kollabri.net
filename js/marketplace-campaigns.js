@@ -1,10 +1,11 @@
 (function () {
   "use strict";
 
-  const { element, showError, request, money, parseMoney, perSpot, validTerms, terms, openChat, offerEditor, platformNames } =
+  const { element, showError, request, money, parseMoney, perSpot, validTerms, terms, openChat, offerEditor, isLocalPreview, platformNames } =
     window.MarketplaceUI;
   const byId = (id) => document.getElementById(id);
   const grid = byId("marketplace-grid");
+  if (!grid) return;
   const filters = byId("marketplace-filters");
   const includeClosed = byId("marketplace-include-closed");
   const switcher = document.querySelector(".marketplace-switcher");
@@ -38,6 +39,7 @@
     const mine = view === "mine";
     const campaigns = mine && member?.role !== "creator";
     includeClosed.closest("label").hidden = !campaigns || !member;
+    byId("marketplace-collaboration-preview").hidden = !mine || !isLocalPreview();
     filters.hidden = mine && !member;
     byId("marketplace-board-title").textContent = mine ? (campaigns ? "My campaigns" : "My listings") : "Browse listings";
     signIn.href = mine ? "login.html?mine=1" : "login.html?post=1";
