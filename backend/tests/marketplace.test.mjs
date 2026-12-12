@@ -272,7 +272,8 @@ test("accepted collaborations persist the deadline, revision, and approved deliv
   const accepted = expectStatus(await post(path + "/offers/" + thread.currentOffer.id + "/decision",
     creator, { action: "accept" }), 200);
   assert.deepEqual(accepted.collaboration, {
-    status: "in_progress", dueDate: null, deliveryUrl: null, revisionNote: null, version: 0
+    status: "in_progress", dueDate: null, deliveryUrl: null, revisionNote: null, version: 0,
+    myReview: null, partnerReview: null
   });
 
   expectStatus(await update(null, "set_deadline", 0, { dueDate }), 401);
@@ -297,18 +298,35 @@ test("accepted collaborations persist the deadline, revision, and approved deliv
 
   const submitted = expectStatus(await update(creator, "submit", 3, { deliveryUrl: revised }), 200);
   assert.equal(submitted.collaboration.revisionNote, null);
+  const feedback = { rating: 5, onTime: true, comment: "Delivered the agreed revision." };
+  expectStatus(await post(path + "/reviews", brand, feedback), 409);
   expectStatus(await update(brand, "approve", 3), 409);
   expectStatus(await update(brand, "approve", 4), 200);
   expectStatus(await update(creator, "submit", 5, { deliveryUrl: first }), 409);
   const reload = expectStatus(await call(path, { cookie: creator }), 200);
   assert.deepEqual(reload.collaboration, {
-    status: "approved", dueDate, deliveryUrl: revised, revisionNote: null, version: 5
+    status: "approved", dueDate, deliveryUrl: revised, revisionNote: null, version: 5,
+    myReview: null, partnerReview: null
   });
   assert.deepEqual(reload.entries.slice(-5).map(({ kind }) => kind), [
     "collaboration_deadline_set", "collaboration_submitted", "collaboration_revision_requested",
     "collaboration_submitted", "collaboration_approved"
   ]);
   assert.equal(expectStatus(await call("/negotiations/unread", { cookie: creator }), 200).count, 0);
+  const creatorProfile = expectStatus(await call("/creators/me", { cookie: creator }), 200);
+  const publicReviewPath = `/reviews/creator/${creatorProfile.id}`;
+  const withoutReviews = expectStatus(await call(publicReviewPath), 200);
+  assert.equal(withoutReviews.completedCount, 1);
+  assert.equal(withoutReviews.onTimeRatePct, null);
+  expectStatus(await post(path + "/reviews", outsider, feedback), 404);
+  const attempts = await Promise.all([post(path + "/reviews", brand, feedback), post(path + "/reviews", brand, feedback)]);
+  assert.deepEqual(attempts.map(({ status }) => status).sort(), [201, 409]);
+  const after = expectStatus(await call(path, { cookie: creator }), 200).collaboration;
+  assert.equal(after.myReview, null);
+  assert.equal(after.partnerReview.comment, feedback.comment);
+  const summary = expectStatus(await call(publicReviewPath), 200);
+  assert.equal(summary.reviewCount, 1);
+  assert.equal(summary.onTimeRatePct, 100);
 });
 
 test("brand reports include only the owner's campaigns and accepted collaborators", async () => {
@@ -452,4 +470,53 @@ test("creator audience numbers stay private and appear before the owner accepts 
   assert.equal(updated.status, "agreed");
   assert.equal(updated.creator.channels[0].followers, null);
   assert.equal(updated.creator.channels[0].reportedOn, null);
+});
+
+test("shortlisting and inviting do not reveal audience data until the creator makes an offer", async () => {
+  const [brand, otherBrand, creator] = await Promise.all([register("brand"), register("brand"), register("creator")]);
+  const profile = expectStatus(await call("/creators/me", { cookie: creator }), 200);
+  const creatorId = profile.id;
+  expectStatus(await call("/creators/me", {
+    method: "PUT", cookie: creator, body: { instagramHandle: "@teststudio", channelMetrics: [
+      { platform: "instagram", followers: 20000, reach30d: 31000 }
+    ], portfolioItems: [{ title: "Demo clip", platform: "instagram", format: "Reel", url: "https://example.invalid/clip" }] }
+  }), 200);
+  const publicProfile = expectStatus(await call(`/creators/${creatorId}`), 200);
+  assert.equal(publicProfile.portfolioItems[0].title, "Demo clip");
+  assert.equal(Object.hasOwn(publicProfile, "channelMetrics"), false);
+
+  const brief = expectStatus(await post("/listings", brand, brandListing("Shortlist " + randomUUID(), {
+    totalMinor: 0, deliveryMode: "ugc_only", compensationType: "barter", giftedProduct: "Demo sample",
+    productValueMinor: 5200, briefHook: "Show the fictional sample", usageRights: "organic_30d"
+  })), 201);
+  assert.equal(brief.deliveryMode, "ugc_only");
+  const shortlist = `/shortlists?campaignId=${brief.id}`;
+  const offers = `/brand-dashboard/campaigns/${brief.id}/offers`;
+  expectStatus(await post("/shortlists", otherBrand, { creatorId, campaignId: brief.id }), 400);
+  expectStatus(await call(shortlist, { cookie: otherBrand }), 404);
+  expectStatus(await post("/shortlists", brand, { creatorId }), 201);
+  expectStatus(await post("/shortlists", brand, { creatorId, campaignId: brief.id }), 201);
+  expectStatus(await call(`/shortlists/${creatorId}`, { method: "DELETE", cookie: creator }), 403);
+  expectStatus(await call(`/shortlists/${creatorId}`, { method: "DELETE", cookie: brand }), 204);
+  const saved = async (path) => expectStatus(await call(path, { cookie: brand }), 200).items;
+  assert.deepEqual((await saved(shortlist)).map(({ campaignId }) => campaignId), [brief.id]);
+  assert.equal((await saved(shortlist))[0].creator.channels[0].reach30d, null);
+
+  const invite = `/listings/${brief.id}/invite`;
+  expectStatus(await post(invite, otherBrand, { creatorId }), 404);
+  const invited = expectStatus(await post(invite, brand, { creatorId }), 201);
+  assert.equal(invited.currentOffer.totalMinor, 0);
+  assert.equal(invited.listing.briefHook, brief.briefHook);
+  assert.equal(expectStatus(await post(invite, brand, { creatorId }), 409).negotiationId, invited.id);
+  const thread = `/negotiations/${invited.id}`;
+  assert.equal(expectStatus(await call(thread, { cookie: creator }), 200).currentOffer.isMine, false);
+  assert.equal((await saved(offers))[0].creator.channels[0].reach30d, null);
+  assert.equal((await saved(shortlist))[0].creator.channels[0].reach30d, null);
+
+  expectStatus(await post(thread + "/offers", creator, {
+    totalMinor: 0, spotCount: 2, replacesOfferId: invited.currentOffer.id
+  }), 200);
+  assert.equal((await saved(offers))[0].creator.channels[0].reach30d, 31000);
+  assert.equal((await saved(shortlist))[0].creator.channels[0].followers, 20000);
+  assert.equal((await saved("/shortlists"))[0].creator.channels[0].reach30d, null);
 });

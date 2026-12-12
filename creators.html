@@ -6,7 +6,7 @@
   <title>Kollabri — Create Your Creator Profile</title>
   <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Build your Kollabri creator profile: link your social platforms, show your audience, and tell brands what you'd love to promote.">
-  <link rel="stylesheet" href="css/style.css?v=message-unread-1">
+  <link rel="stylesheet" href="css/style.css?v=profile-match-1">
   <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
@@ -41,6 +41,10 @@
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="/marketplace?role=brand">Post your rate or browse briefs</a>
+          <a class="btn-public-view" href="/creator-profile?preview=me" data-member-role="creator" data-creator-public-view hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            View how people see you
+          </a>
           <a class="btn btn-secondary" href="/messages?view=negotiations">Creator messages</a>
           <a class="btn btn-secondary" href="#about">Complete my profile</a>
         </div>
@@ -164,6 +168,16 @@
     </section>
 
     <div id="profile-content" hidden>
+    <div class="profile-view-bar container">
+      <div class="profile-view-bar-copy">
+        <strong>Your creator profile is active</strong>
+        <p>Preview your public creator media kit exactly as brands see it when scouting on Kollabri.</p>
+      </div>
+      <a class="btn-public-view" href="/creator-profile?preview=me" data-creator-public-view>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        View how people see you
+      </a>
+    </div>
     <section id="about" class="form-section container reveal">
       <h2>Who you are</h2>
       <p class="section-hint">This introduces you to brands browsing the creator catalogue.</p>
@@ -357,8 +371,90 @@
       </div>
     </section>
 
+    <section id="portfolio" class="form-section container reveal">
+      <div class="portfolio-section-head">
+        <div>
+          <h2>Portfolio &amp; UGC media kit</h2>
+          <p class="section-hint">
+            Showcase up to 6 past Reels, TikToks, YouTube integrations, or UGC ad clips on your public Media Kit, and let brands know if you create UGC-only assets.
+          </p>
+        </div>
+        <label class="ugc-toggle-pill" for="creator-offers-ugc">
+          <input type="checkbox" id="creator-offers-ugc">
+          <span>Available for UGC-only projects (no feed post required)</span>
+        </label>
+      </div>
+
+      <div class="portfolio-editor-grid" id="portfolio-editor-list"></div>
+      <p class="preview-empty" id="portfolio-editor-empty">No portfolio samples added yet — add 1 to 6 links below so brands can watch your style before inviting you.</p>
+
+      <div class="portfolio-add-shell" id="portfolio-add-shell">
+        <h3 class="portfolio-add-title">Add a portfolio sample</h3>
+        <div class="field-grid">
+          <div class="field">
+            <label for="pf-title">Sample title</label>
+            <input type="text" id="pf-title" maxlength="90" placeholder="e.g. Morning Espresso Routine Reel">
+          </div>
+          <div class="field">
+            <label for="pf-platform">Platform</label>
+            <select id="pf-platform">
+              <option value="instagram">Instagram</option>
+              <option value="tiktok">TikTok</option>
+              <option value="youtube">YouTube</option>
+              <option value="facebook">Facebook</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pf-format">Format</label>
+            <input type="text" id="pf-format" maxlength="60" placeholder="e.g. 45s Vertical Reel or 3x UGC Hooks">
+          </div>
+          <div class="field">
+            <label for="pf-views">Result highlight (optional)</label>
+            <input type="text" id="pf-views" maxlength="40" placeholder="e.g. 140K views · 3.8% CTR">
+          </div>
+          <div class="field field-wide">
+            <label for="pf-url">HTTPS video or post link</label>
+            <input type="url" id="pf-url" maxlength="500" placeholder="https://www.instagram.com/...">
+          </div>
+        </div>
+        <div class="portfolio-add-actions">
+          <label class="portfolio-ugc-check">
+            <input type="checkbox" id="pf-is-ugc">
+            <span>Mark as UGC ad sample (created for brand channels)</span>
+          </label>
+          <button type="button" class="btn btn-secondary btn-sm" id="pf-add-btn">+ Add to portfolio</button>
+        </div>
+        <p class="form-error" id="pf-error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section id="creator-suggestions" class="form-section suggestions-section container reveal">
+      <div class="suggestions-header">
+        <div>
+          <h2>Brands you could collaborate with</h2>
+          <p class="section-hint" id="creator-suggestions-subtitle">
+            Updated automatically as you choose your platforms, audience, content niches, and promotion interests.
+          </p>
+        </div>
+        <span class="suggestions-live-pill">
+          <span class="suggestions-live-dot" aria-hidden="true"></span>
+          <span id="creator-suggestions-count">Select preferences above</span>
+        </span>
+      </div>
+      <p class="empty-state" id="creator-suggestions-empty">
+        Pick your content niches, platforms, or promotion categories above — matching brands will appear here automatically.
+      </p>
+      <div class="suggestions-grid" id="creator-suggestions-grid" hidden></div>
+    </section>
+
     <section class="form-section container reveal">
-      <button type="button" class="btn btn-primary" id="save-profile">Save profile</button>
+      <div class="save-actions-row">
+        <button type="button" class="btn btn-primary" id="save-profile">Save profile</button>
+        <a class="btn-public-view" href="/creator-profile?preview=me" data-creator-public-view>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          View how people see you
+        </a>
+      </div>
       <p id="save-feedback" class="section-hint" role="status"></p>
 
       <div class="preview-card" id="profile-preview" hidden>
@@ -480,9 +576,12 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=campaign-applications-1"></script>
+  <script src="js/site.js?v=profile-match-1"></script>
+  <script src="js/profiles-data.js?v=profile-match-1"></script>
+  <script src="js/kollabri-growth.js?v=growth-1"></script>
+  <script src="js/profile-matching.js?v=growth-1"></script>
   <script src="js/creator-channel-links.js?v=profile-links-1"></script>
   <script src="js/social-connections.js?v=social-1"></script>
-  <script src="js/creators.js?v=social-1"></script>
+  <script src="js/creators.js?v=growth-social-1"></script>
 </body>
 </html>

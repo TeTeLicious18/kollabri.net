@@ -6,7 +6,7 @@
   <title>Kollabri — Discover Creators</title>
   <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Browse Kollabri creators by content niche and audience size to find the right fit for your brand's next campaign.">
-  <link rel="stylesheet" href="css/style.css?v=message-unread-1">
+  <link rel="stylesheet" href="css/style.css?v=profile-match-1">
   <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
@@ -81,8 +81,8 @@
     </section>
 
     <section id="audience-filter" class="form-section container reveal">
-      <h2>Audience age group</h2>
-      <p class="section-hint">Pick the age group a creator's audience is mostly made up of.</p>
+      <h2>Audience age group &amp; format</h2>
+      <p class="section-hint">Pick the age group a creator's audience is mostly made up of, or filter for UGC-ready creators.</p>
       <div class="chip-group" data-filter-group="audience">
         <button type="button" class="chip is-active" data-filter-value="all">All ages</button>
         <button type="button" class="chip" data-filter-value="13–17">13–17</button>
@@ -91,6 +91,10 @@
         <button type="button" class="chip" data-filter-value="35–44">35–44</button>
         <button type="button" class="chip" data-filter-value="45–54">45–54</button>
         <button type="button" class="chip" data-filter-value="55+">55+</button>
+      </div>
+      <div class="chip-group discover-ugc-filter" data-filter-group="ugc">
+        <button type="button" class="chip is-active" data-filter-value="all">All collaboration types</button>
+        <button type="button" class="chip" data-filter-value="ugc">UGC Ready (no feed post required)</button>
       </div>
     </section>
 
@@ -110,8 +114,9 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=campaign-applications-1"></script>
-  <script src="js/profiles-data.js"></script>
-  <script src="js/discover.js?v=clean-urls-1"></script>
+  <script src="js/site.js?v=profile-match-1"></script>
+  <script src="js/profiles-data.js?v=profile-match-1"></script>
+  <script src="js/kollabri-growth.js?v=growth-1"></script>
+  <script src="js/discover.js?v=growth-1"></script>
 </body>
 </html>

@@ -22,6 +22,9 @@
   };
 
   var profiles = window.KollabriProfiles;
+  var growth = window.KollabriGrowth;
+  var isBrandViewer = false;
+  var shortlistedIds = new Set();
 
   function mapSampleCreators() {
     if (!profiles) return [];
@@ -30,6 +33,7 @@
         sampleId: c.id,
         displayName: c.name,
         bio: c.totalFollowers + " total followers · " + c.audience + " tier",
+        offersUgc: true,
         niches: [c.niche].concat(c.extraNiches || []),
         ageGroups: c.ageGroups || [],
         c1: c.c1,
@@ -44,11 +48,8 @@
     });
   }
 
-  // Real creators have multiple niches and age groups (see creators.html). When the
-  // `/api/creators` endpoint is unreachable (e.g. static local preview), fall back to
-  // the sample profiles so filtering and profile links still work locally.
   var creators = [];
-  var state = { niche: "all", audience: "all" };
+  var state = { niche: "all", audience: "all", ugc: "all" };
 
   function buildCard(creator) {
     var platformsHtml = Object.keys(PLATFORM_FIELDS)
@@ -61,7 +62,19 @@
 
     var niches = creator.niches || [];
     var ageGroups = creator.ageGroups || [];
+    var trust = creator.trustSummary || {};
+    var trustBadgesHtml = "";
+    if (trust.averageRating) {
+      trustBadgesHtml += '<span class="trust-badge is-violet">' + trust.averageRating.toFixed(1) + "★</span>";
+    }
+    if (trust.completedCount > 0) {
+      trustBadgesHtml += '<span class="trust-badge is-blue">' + trust.completedCount + (trust.completedCount === 1 ? " Collab" : " Collabs") + "</span>";
+    }
+    if (creator.offersUgc) {
+      trustBadgesHtml += '<span class="trust-badge is-cyan">UGC Ready</span>';
+    }
     var tagsHtml =
+      trustBadgesHtml +
       niches.map(function (n) { return '<span class="chip niche-tag">' + n + "</span>"; }).join("") +
       ageGroups.map(function (a) { return '<span class="chip audience-tag">' + a + "</span>"; }).join("");
 
@@ -71,21 +84,33 @@
         ? profiles.creatorAvatarSvg(creator.c1, creator.c2, "disc-" + creator.sampleId)
         : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v1a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-1c0-3.33-6.67-5-10-5z"/></svg>';
 
-    var card = document.createElement(creator.sampleId ? "a" : "article");
-    card.className = creator.sampleId ? "creator-card creator-card-link" : "creator-card";
-    if (creator.sampleId) {
-      card.href = "/creator-profile?id=" + encodeURIComponent(creator.sampleId);
-    }
+    var profileId = creator.sampleId || creator.id;
+    var canShortlist = isBrandViewer && Boolean(creator.id) && !creator.sampleId;
+    var saved = canShortlist && shortlistedIds.has(creator.id);
+
+    var card = document.createElement("article");
+    card.className = "creator-card discover-card-shell";
+    var profileHref = profileId ? "/creator-profile?id=" + encodeURIComponent(profileId) : "#";
     card.innerHTML =
       '<div class="creator-card-header">' +
       '<div class="creator-avatar" aria-hidden="true">' + avatarInner + "</div>" +
-      "<div>" +
-      "<h3>" + creator.displayName + "</h3>" +
+      '<div class="discover-card-title-col">' +
+      '<h3><a class="discover-card-title-link" href="' + profileHref + '">' + creator.displayName + "</a></h3>" +
       '<p class="creator-followers">' + (creator.bio || "No bio yet.") + "</p>" +
       "</div>" +
       "</div>" +
       '<div class="creator-meta">' + (tagsHtml || '<span class="chip">No niches or audience set yet</span>') + "</div>" +
-      '<div class="creator-platforms">' + platformsHtml + "</div>";
+      '<div class="discover-card-foot">' +
+      '<div class="creator-platforms">' + platformsHtml + "</div>" +
+      '<div class="discover-card-actions">' +
+      (canShortlist
+        ? '<button type="button" class="btn btn-secondary btn-sm btn-shortlist-toggle' + (saved ? " is-saved" : "") + '" data-shortlist-creator="' + creator.id + '">' +
+          (saved ? "✓ Shortlisted" : "+ Shortlist") +
+          "</button>"
+        : "") +
+      (profileId ? '<a class="btn btn-secondary btn-sm" href="' + profileHref + '">Media kit</a>' : "") +
+      "</div>" +
+      "</div>";
     return card;
   }
 
@@ -100,7 +125,8 @@
     var filtered = creators.filter(function (creator) {
       var nicheMatch = state.niche === "all" || (creator.niches || []).indexOf(state.niche) !== -1;
       var audienceMatch = state.audience === "all" || (creator.ageGroups || []).indexOf(state.audience) !== -1;
-      return nicheMatch && audienceMatch;
+      var ugcMatch = state.ugc === "all" || Boolean(creator.offersUgc);
+      return nicheMatch && audienceMatch && ugcMatch;
     });
 
     grid.innerHTML = "";
@@ -144,7 +170,45 @@
     });
   }
 
+  function setupShortlistClicks() {
+    var grid = document.getElementById("creator-grid");
+    if (!grid || !growth) return;
+    grid.addEventListener("click", async function (event) {
+      var btn = event.target.closest("[data-shortlist-creator]");
+      if (!btn) return;
+      event.preventDefault();
+      var cid = btn.getAttribute("data-shortlist-creator");
+      btn.disabled = true;
+      try {
+        if (shortlistedIds.has(cid)) {
+          await growth.removeShortlist(cid);
+          shortlistedIds.delete(cid);
+        } else {
+          await growth.addShortlist({ creatorId: cid });
+          shortlistedIds.add(cid);
+        }
+        render();
+      } catch (err) {
+        btn.disabled = false;
+      }
+    });
+  }
+
   async function loadCreators() {
+    try {
+      var meRes = await fetch(API_BASE + "/auth/me", { credentials: "include" });
+      if (meRes.ok) {
+        var me = await meRes.json();
+        if (me.role === "brand" && growth) {
+          isBrandViewer = true;
+          var saved = await growth.fetchShortlists();
+          shortlistedIds = new Set(saved.filter(function (s) { return s.campaignId == null; }).map(function (s) { return s.creatorId; }));
+        }
+      }
+    } catch (err) {
+      isBrandViewer = false;
+    }
+
     try {
       var response = await fetch(API_BASE + "/creators", { credentials: "include" });
       if (!response.ok) throw new Error("API returned " + response.status);
@@ -157,5 +221,6 @@
   }
 
   setupFilterGroups();
+  setupShortlistClicks();
   loadCreators();
 })();

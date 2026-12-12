@@ -6,7 +6,7 @@
   <title>Kollabri — Creator Profile</title>
   <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="View creator profile, connected social channels, audience reach, and partnership interests on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=message-unread-1">
+  <link rel="stylesheet" href="css/style.css?v=profile-match-1">
   <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
@@ -32,11 +32,19 @@
       <a href="/discover">All creators</a>
     </p>
 
+    <div id="creator-preview-banner" class="public-preview-banner" hidden>
+      <div class="public-preview-banner-copy">
+        <span class="public-preview-pill">Public view</span>
+        <p id="creator-preview-banner-text">This is how brands and visitors see your creator profile on Kollabri.</p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="/creators">Back to edit profile</a>
+    </div>
+
     <div id="creator-not-found" class="empty-state" hidden>
-      <h2>Creator profile not found</h2>
-      <p>We couldn't find that creator in the sample catalogue.</p>
+      <h2 id="creator-not-found-title">Creator profile not found</h2>
+      <p id="creator-not-found-text">We couldn't find that creator in the catalogue.</p>
       <p class="section-cta">
-        <a class="btn btn-primary btn-sm" href="/discover">Browse all creators</a>
+        <a class="btn btn-primary btn-sm" id="creator-not-found-cta" href="/discover">Browse all creators</a>
       </p>
     </div>
 
@@ -52,6 +60,12 @@
             <h1 id="cr-name"></h1>
             <p class="profile-bio" id="cr-bio"></p>
             <div class="creator-meta campaign-tags" id="cr-primary-tags"></div>
+            <div class="trust-badges-row" id="cr-trust-badges" hidden></div>
+            <div class="media-kit-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="cr-copy-mediakit">Copy Media Kit link</button>
+              <button type="button" class="btn btn-secondary btn-sm btn-shortlist-toggle" id="cr-shortlist-btn" hidden>Save to shortlist</button>
+              <span class="field-hint" id="cr-action-feedback" role="status"></span>
+            </div>
           </div>
         </div>
         <picture class="hero-art" aria-hidden="true">
@@ -81,6 +95,23 @@
         <div class="channel-breakdown-grid" id="cr-channels" data-reveal-grid></div>
       </section>
 
+      <section class="form-section reveal" id="cr-portfolio-section">
+        <div class="section-split-head">
+          <div>
+            <h2>Portfolio &amp; past work</h2>
+            <p class="section-hint">Selected Reels, integrations, and UGC ad creatives shared by this creator.</p>
+          </div>
+          <span class="trust-badge is-cyan" id="cr-ugc-pill" hidden>Available for UGC-only</span>
+        </div>
+        <div class="portfolio-showcase-grid" id="cr-portfolio-grid" data-reveal-grid></div>
+      </section>
+
+      <section class="form-section reveal" id="cr-packages-section" hidden>
+        <h2>Bookable service packages</h2>
+        <p class="section-hint">Live rate cards published on Kollabri Marketplace — start a chat or customize spots.</p>
+        <div class="portfolio-showcase-grid" id="cr-packages-grid" data-reveal-grid></div>
+      </section>
+
       <section class="form-section reveal">
         <h2>Audience &amp; partnership fit</h2>
         <div class="profile-fit-grid">
@@ -99,9 +130,55 @@
         </div>
       </section>
 
-      <section class="form-section reveal">
+      <section class="form-section reveal" id="cr-reviews-section">
+        <div class="section-split-head">
+          <div>
+            <h2>Verified collaboration reviews</h2>
+            <p class="section-hint" id="cr-reviews-subtitle">Feedback unlocked exclusively after approved Kollabri deliveries.</p>
+          </div>
+          <div class="reviews-kpi-pill" id="cr-reviews-kpi" hidden></div>
+        </div>
+        <div class="verified-reviews-grid" id="cr-reviews-list"></div>
+      </section>
+
+      <section class="form-section reveal" id="cr-invite-section">
         <h2>Invite to a campaign</h2>
-        <p class="section-hint">Send a partnership inquiry to collaborate with this creator.</p>
+        <p class="section-hint" id="cr-invite-subtitle">Select one of your active brand briefs to send a direct offer into Messages.</p>
+
+        <div id="real-invite-shell" hidden>
+          <form id="real-invite-form" novalidate>
+            <div class="field-grid">
+              <div class="field field-wide">
+                <label for="invite-campaign-select">Choose your open campaign brief *</label>
+                <select id="invite-campaign-select" required></select>
+              </div>
+              <div class="field">
+                <label for="invite-offer-amount">Proposed budget (<span id="invite-currency-label">RON</span>) *</label>
+                <input type="text" id="invite-offer-amount" inputmode="decimal" maxlength="10" required>
+              </div>
+              <div class="field">
+                <label for="invite-spot-count">Number of spots *</label>
+                <input type="number" id="invite-spot-count" min="1" max="100" step="1" value="1" required>
+              </div>
+              <div class="field field-wide">
+                <label for="invite-real-note">Personal note to creator (optional)</label>
+                <textarea id="invite-real-note" maxlength="500" rows="3" placeholder="Share why their style fits this brief, product shipping details, or timeline notes."></textarea>
+              </div>
+            </div>
+            <p class="form-error" id="real-invite-error" role="alert" hidden></p>
+            <div class="section-cta section-cta-group">
+              <button type="submit" class="btn btn-primary" id="real-invite-submit">Send campaign invite</button>
+              <a class="btn btn-secondary btn-sm" href="/marketplace?post=1">+ Post a new brief</a>
+            </div>
+          </form>
+        </div>
+
+        <div id="brand-no-campaigns" class="preview-card" hidden>
+          <h3>Post an active campaign brief to invite creators</h3>
+          <p class="section-hint">Direct invites link to a real campaign brief so deliverables, dates, Collaboration review, and Romanian B2B contracts stay connected.</p>
+          <a class="btn btn-primary btn-sm" href="/marketplace?post=1">Post a brand brief</a>
+        </div>
+
         <form id="invite-creator-form" novalidate>
           <div class="field-grid">
             <div class="field">
@@ -141,8 +218,10 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=campaign-applications-1"></script>
-  <script src="js/profiles-data.js"></script>
-  <script src="js/creator-profile.js"></script>
+  <script src="js/site.js?v=profile-match-1"></script>
+  <script src="js/profiles-data.js?v=profile-match-1"></script>
+  <script src="js/kollabri-growth.js?v=growth-1"></script>
+  <script src="js/profile-matching.js?v=growth-1"></script>
+  <script src="js/creator-profile.js?v=growth-1"></script>
 </body>
 </html>

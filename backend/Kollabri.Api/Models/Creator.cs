@@ -16,6 +16,8 @@ public class Creator
     public string? FacebookHandle { get; set; }
     public string? Gender { get; set; }
     public string? AvatarBlobName { get; set; }
+    public bool OffersUgc { get; set; }
+    public string PortfolioJson { get; set; } = "[]";
     public List<CreatorChannelMetric> ChannelMetrics { get; } = [];
 
     // Multi-select tags from creators.html; stored as native Postgres arrays.

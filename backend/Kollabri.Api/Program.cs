@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Azure.Identity;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
@@ -85,6 +86,7 @@ app.MapCreatorDemo();
 app.MapMarketplace();
 app.MapCampaignDashboard();
 app.MapCreatorSocial();
+app.MapGrowthFeatures();
 
 // Paths here are relative to this app's IIS mount point (/api); IIS/ANCM strips
 // the "/api" prefix before forwarding, so browsers call "/api/..." but routes below omit it.
@@ -148,23 +150,70 @@ auth.MapGet("/me", (HttpContext http) => Results.Ok(new
     role = http.User.FindFirstValue(ClaimTypes.Role)
 })).RequireAuthorization();
 
-app.MapGet("/creators", async (KollabriDbContext db) => Results.Ok(await db.Creators
-    .OrderByDescending(c => c.CreatedAt)
-    .Select(c => new
+app.MapGet("/creators", async (KollabriDbContext db) =>
+{
+    var list = await db.Creators.AsNoTracking().OrderByDescending(c => c.CreatedAt).ToListAsync();
+    var userIds = list.Select(c => c.UserId).ToArray();
+    var reviews = (await db.CollaborationReviews.AsNoTracking().Where(r => userIds.Contains(r.TargetUserId)).ToListAsync()).ToLookup(r => r.TargetUserId);
+    var completed = await db.MarketplaceNegotiations.AsNoTracking()
+        .Where(n => n.CollaborationStatus == "approved" && (userIds.Contains(n.InitiatorId) || userIds.Contains(n.Listing.OwnerId)))
+        .Select(n => new { n.InitiatorId, OwnerId = n.Listing.OwnerId }).ToListAsync();
+
+    return Results.Ok(list.Select(c => new
     {
         c.Id,
+        c.UserId,
         c.DisplayName,
         c.Bio,
         c.InstagramHandle,
         c.YouTubeHandle,
         c.TikTokHandle,
         c.FacebookHandle,
+        c.OffersUgc,
+        PortfolioItems = GrowthFeatures.ParsePortfolioJson(c.PortfolioJson),
         c.AgeGroups,
         c.Niches,
         c.PromoteCategories,
-        AvatarUrl = c.AvatarBlobName != null ? $"/api/creators/{c.Id}/photo" : null
-    })
-    .ToListAsync()));
+        AvatarUrl = c.AvatarBlobName != null ? $"/api/creators/{c.Id}/photo" : null,
+        TrustSummary = GrowthFeatures.BuildTrustSummary(
+            "creator",
+            completed.Count(n => n.InitiatorId == c.UserId || n.OwnerId == c.UserId),
+            reviews[c.UserId].ToArray(),
+            c.OffersUgc,
+            0)
+    }));
+});
+
+app.MapGet("/creators/{id:guid}", async (Guid id, KollabriDbContext db) =>
+{
+    var c = await db.Creators.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+    if (c is null)
+        return Results.NotFound(new { error = "Creator profile not found." });
+
+    var reviews = await db.CollaborationReviews.AsNoTracking()
+        .Where(r => r.TargetUserId == c.UserId).OrderByDescending(r => r.CreatedAt).Take(20).ToArrayAsync();
+    var completed = await db.MarketplaceNegotiations.AsNoTracking()
+        .CountAsync(n => n.CollaborationStatus == "approved" && (n.InitiatorId == c.UserId || n.Listing.OwnerId == c.UserId));
+
+    return Results.Ok(new
+    {
+        c.Id,
+        c.UserId,
+        c.DisplayName,
+        c.Bio,
+        c.InstagramHandle,
+        c.YouTubeHandle,
+        c.TikTokHandle,
+        c.FacebookHandle,
+        c.OffersUgc,
+        PortfolioItems = GrowthFeatures.ParsePortfolioJson(c.PortfolioJson),
+        c.AgeGroups,
+        c.Niches,
+        c.PromoteCategories,
+        AvatarUrl = c.AvatarBlobName != null ? $"/api/creators/{c.Id}/photo" : null,
+        TrustSummary = GrowthFeatures.BuildTrustSummary("creator", completed, reviews, c.OffersUgc, 0)
+    });
+});
 
 // Public: the API proxies the image bytes from the private storage account (via managed
 // identity) instead of ever returning a direct blob URL, since the account only allows
@@ -197,21 +246,31 @@ creatorsGroup.MapGet("/me", async (KollabriDbContext db, HttpContext http) =>
     if (creator is null)
         return Results.NotFound(new { error = "No creator profile found for this account." });
 
+    var reviews = await db.CollaborationReviews.AsNoTracking()
+        .Where(r => r.TargetUserId == creator.UserId).OrderByDescending(r => r.CreatedAt).Take(20).ToArrayAsync();
+    var completed = await db.MarketplaceNegotiations.AsNoTracking()
+        .CountAsync(n => n.CollaborationStatus == "approved" && (n.InitiatorId == creator.UserId || n.Listing.OwnerId == creator.UserId));
+
     return Results.Ok(new
     {
+        creator.Id,
+        creator.UserId,
         creator.DisplayName,
         creator.Bio,
         creator.InstagramHandle,
         creator.YouTubeHandle,
         creator.TikTokHandle,
         creator.FacebookHandle,
+        creator.OffersUgc,
+        PortfolioItems = GrowthFeatures.ParsePortfolioJson(creator.PortfolioJson),
         creator.AgeGroups,
         creator.Niches,
         creator.PromoteCategories,
         creator.Gender,
         channelMetrics = creator.ChannelMetrics.OrderBy(x => x.Platform)
             .Select(x => new { x.Platform, x.Followers, x.Reach30d, x.ReportedOn }),
-        AvatarUrl = creator.AvatarBlobName != null ? $"/api/creators/{creator.Id}/photo" : null
+        AvatarUrl = creator.AvatarBlobName != null ? $"/api/creators/{creator.Id}/photo" : null,
+        TrustSummary = GrowthFeatures.BuildTrustSummary("creator", completed, reviews, creator.OffersUgc, 0)
     });
 });
 
@@ -278,6 +337,28 @@ creatorsGroup.MapPut("/me", async (UpdateCreatorProfileRequest request, Kollabri
     creator.AgeGroups = request.AgeGroups ?? [];
     creator.Niches = request.Niches ?? [];
     creator.PromoteCategories = request.PromoteCategories ?? [];
+    if (request.OffersUgc is bool offersUgc)
+        creator.OffersUgc = offersUgc;
+    if (request.PortfolioItems is { } portfolio)
+    {
+        var sanitized = portfolio
+            .Where(p => p is not null && !string.IsNullOrWhiteSpace(p.Title) && !string.IsNullOrWhiteSpace(p.Url) && !string.IsNullOrWhiteSpace(p.Format)
+                && Creator.SupportedPlatforms.Contains(p.Platform ?? "")
+                && Uri.TryCreate(p.Url.Trim(), UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps)
+            .Take(6)
+            .Select(p => new
+            {
+                id = string.IsNullOrWhiteSpace(p!.Id) ? Guid.NewGuid().ToString("N")[..10] : p.Id.Trim(),
+                title = p.Title!.Trim(),
+                platform = p.Platform!.Trim(),
+                format = p.Format!.Trim(),
+                url = p.Url!.Trim(),
+                viewsLabel = NormalizeOrNull(p.ViewsLabel),
+                isUgc = p.IsUgc ?? false
+            })
+            .ToArray();
+        creator.PortfolioJson = JsonSerializer.Serialize(sanitized);
+    }
 
     await db.SaveChangesAsync();
     return Results.Ok(new
@@ -343,8 +424,185 @@ creatorsGroup.MapPost("/me/photo", async (HttpRequest request, KollabriDbContext
 
 app.MapGet("/brands", async (KollabriDbContext db) => Results.Ok(await db.Brands
     .OrderByDescending(b => b.CreatedAt)
-    .Select(b => new { b.Id, b.CompanyName, b.Industry, b.Description, b.Website })
+    .Select(b => new
+    {
+        b.Id,
+        b.CompanyName,
+        b.Industry,
+        b.Description,
+        b.Website,
+        b.Location,
+        b.TypicalBudget,
+        b.TargetTiers,
+        b.TargetPlatforms,
+        b.PartnerNiches,
+        LogoUrl = b.LogoBlobName != null ? $"/api/brands/{b.Id}/photo" : null
+    })
     .ToListAsync()));
+
+app.MapGet("/brands/{id:guid}", async (Guid id, KollabriDbContext db) =>
+{
+    var b = await db.Brands.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
+    if (b is null)
+        return Results.NotFound(new { error = "Brand profile not found." });
+
+    var reviews = await db.CollaborationReviews.AsNoTracking()
+        .Where(r => r.TargetUserId == b.UserId).OrderByDescending(r => r.CreatedAt).Take(20).ToArrayAsync();
+    var completed = await db.MarketplaceNegotiations.AsNoTracking()
+        .CountAsync(n => n.CollaborationStatus == "approved" && (n.InitiatorId == b.UserId || n.Listing.OwnerId == b.UserId));
+    var activeBriefs = await db.MarketplaceListings.AsNoTracking()
+        .CountAsync(l => l.OwnerId == b.UserId && l.OwnerRole == "brand" && l.ClosedAt == null);
+
+    return Results.Ok(new
+    {
+        b.Id,
+        b.UserId,
+        b.CompanyName,
+        b.Industry,
+        b.Description,
+        b.Website,
+        b.Location,
+        b.TypicalBudget,
+        b.TargetTiers,
+        b.TargetPlatforms,
+        b.PartnerNiches,
+        LogoUrl = b.LogoBlobName != null ? $"/api/brands/{b.Id}/photo" : null,
+        TrustSummary = GrowthFeatures.BuildTrustSummary("brand", completed, reviews, false, activeBriefs)
+    });
+});
+
+app.MapGet("/brands/{id:guid}/photo", async (Guid id, KollabriDbContext db, BlobServiceClient? blobServiceClient) =>
+{
+    if (blobServiceClient is null)
+        return Results.NotFound();
+
+    var brand = await db.Brands.FirstOrDefaultAsync(b => b.Id == id);
+    if (brand?.LogoBlobName is null)
+        return Results.NotFound();
+
+    var blobClient = blobServiceClient.GetBlobContainerClient(PhotosContainerName).GetBlobClient(brand.LogoBlobName);
+    if (!await blobClient.ExistsAsync())
+        return Results.NotFound();
+
+    var download = await blobClient.DownloadStreamingAsync();
+    return Results.Stream(download.Value.Content, download.Value.Details.ContentType, enableRangeProcessing: true);
+});
+
+var brandsGroup = app.MapGroup("/brands").RequireAuthorization();
+
+brandsGroup.MapGet("/me", async (KollabriDbContext db, HttpContext http) =>
+{
+    var userId = CurrentUserId(http);
+    http.Response.Headers.CacheControl = "no-store";
+    var brand = await db.Brands.AsNoTracking().FirstOrDefaultAsync(b => b.UserId == userId);
+    if (brand is null)
+        return Results.NotFound(new { error = "No brand profile found for this account." });
+
+    var reviews = await db.CollaborationReviews.AsNoTracking()
+        .Where(r => r.TargetUserId == brand.UserId).OrderByDescending(r => r.CreatedAt).Take(20).ToArrayAsync();
+    var completed = await db.MarketplaceNegotiations.AsNoTracking()
+        .CountAsync(n => n.CollaborationStatus == "approved" && (n.InitiatorId == brand.UserId || n.Listing.OwnerId == brand.UserId));
+    var activeBriefs = await db.MarketplaceListings.AsNoTracking()
+        .CountAsync(l => l.OwnerId == brand.UserId && l.OwnerRole == "brand" && l.ClosedAt == null);
+
+    return Results.Ok(new
+    {
+        brand.Id,
+        brand.UserId,
+        brand.CompanyName,
+        brand.Industry,
+        brand.Description,
+        brand.Website,
+        brand.Location,
+        brand.TypicalBudget,
+        brand.TargetTiers,
+        brand.TargetPlatforms,
+        brand.PartnerNiches,
+        LogoUrl = brand.LogoBlobName != null ? $"/api/brands/{brand.Id}/photo" : null,
+        TrustSummary = GrowthFeatures.BuildTrustSummary("brand", completed, reviews, false, activeBriefs)
+    });
+});
+
+brandsGroup.MapPut("/me", async (UpdateBrandProfileRequest request, KollabriDbContext db, HttpContext http) =>
+{
+    var userId = CurrentUserId(http);
+    var brand = await db.Brands.FirstOrDefaultAsync(b => b.UserId == userId);
+    if (brand is null)
+        return Results.NotFound(new { error = "No brand profile found for this account." });
+
+    var website = NormalizeOrNull(request.Website);
+    if (website is not null && (!Uri.TryCreate(website, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)))
+        return Results.BadRequest(new { error = "Enter a valid website URL starting with https:// or http://." });
+
+    brand.CompanyName = string.IsNullOrWhiteSpace(request.CompanyName) ? brand.CompanyName : request.CompanyName.Trim();
+    brand.Industry = NormalizeOrNull(request.Industry);
+    brand.Description = NormalizeOrNull(request.Description);
+    brand.Website = website;
+    brand.Location = NormalizeOrNull(request.Location);
+    brand.TypicalBudget = NormalizeOrNull(request.TypicalBudget);
+    brand.TargetTiers = request.TargetTiers ?? [];
+    brand.TargetPlatforms = (request.TargetPlatforms ?? [])
+        .Where(p => Creator.SupportedPlatforms.Contains(p))
+        .Distinct()
+        .ToList();
+    brand.PartnerNiches = request.PartnerNiches ?? [];
+
+    await db.SaveChangesAsync();
+    return Results.Ok(new { status = "saved", id = brand.Id });
+});
+
+brandsGroup.MapPost("/me/photo", async (HttpRequest request, KollabriDbContext db, HttpContext http, BlobServiceClient? blobServiceClient) =>
+{
+    if (blobServiceClient is null)
+        return Results.Json(new { error = "Photo storage is not configured." }, statusCode: StatusCodes.Status503ServiceUnavailable);
+
+    if (!request.HasFormContentType)
+        return Results.BadRequest(new { error = "Expected multipart/form-data." });
+
+    var form = await request.ReadFormAsync();
+    var file = form.Files.GetFile("photo");
+    if (file is null || file.Length == 0)
+        return Results.BadRequest(new { error = "No photo file was provided." });
+
+    const long maxBytes = 5 * 1024 * 1024;
+    if (file.Length > maxBytes)
+        return Results.BadRequest(new { error = "Photo must be 5 MB or smaller." });
+
+    var extensionsByType = new Dictionary<string, string>
+    {
+        ["image/jpeg"] = "jpg",
+        ["image/png"] = "png",
+        ["image/webp"] = "webp"
+    };
+    if (!extensionsByType.TryGetValue(file.ContentType, out var extension))
+        return Results.BadRequest(new { error = "Photo must be JPG, PNG, or WEBP." });
+
+    var userId = CurrentUserId(http);
+    var brand = await db.Brands.FirstOrDefaultAsync(b => b.UserId == userId);
+    if (brand is null)
+        return Results.NotFound(new { error = "No brand profile found for this account." });
+
+    var containerClient = blobServiceClient.GetBlobContainerClient(PhotosContainerName);
+    await containerClient.CreateIfNotExistsAsync();
+
+    var previousBlobName = brand.LogoBlobName;
+    var newBlobName = $"brands/{userId}/{Guid.NewGuid()}.{extension}";
+    var blobClient = containerClient.GetBlobClient(newBlobName);
+    await using (var stream = file.OpenReadStream())
+    {
+        await blobClient.UploadAsync(stream, new BlobHttpHeaders { ContentType = file.ContentType });
+    }
+
+    brand.LogoBlobName = newBlobName;
+    await db.SaveChangesAsync();
+
+    if (!string.IsNullOrEmpty(previousBlobName))
+    {
+        await containerClient.GetBlobClient(previousBlobName).DeleteIfExistsAsync();
+    }
+
+    return Results.Ok(new { logoUrl = $"/api/brands/{brand.Id}/photo" });
+});
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
@@ -375,8 +633,21 @@ record UpdateCreatorProfileRequest(
     string? YouTubeHandle,
     string? TikTokHandle,
     string? FacebookHandle,
+    bool? OffersUgc,
+    CreatorPortfolioItemRequest?[]? PortfolioItems,
     List<string>? AgeGroups,
     List<string>? Niches,
     List<string>? PromoteCategories,
     CreatorChannelMetricRequest?[]? ChannelMetrics);
+record CreatorPortfolioItemRequest(string? Id, string? Title, string? Platform, string? Format, string? Url, string? ViewsLabel, bool? IsUgc);
 record CreatorChannelMetricRequest(string? Platform, int? Followers, int? Reach30d);
+record UpdateBrandProfileRequest(
+    string? CompanyName,
+    string? Industry,
+    string? Description,
+    string? Website,
+    string? Location,
+    string? TypicalBudget,
+    List<string>? TargetTiers,
+    List<string>? TargetPlatforms,
+    List<string>? PartnerNiches);

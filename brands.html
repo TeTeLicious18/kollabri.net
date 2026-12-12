@@ -6,7 +6,7 @@
   <title>Kollabri — For Brands</title>
   <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Discover content creators by niche and audience size, and publish campaign announcements for your brand on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=message-unread-1">
+  <link rel="stylesheet" href="css/style.css?v=profile-match-1">
   <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
@@ -40,6 +40,11 @@
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="/discover">Discover creators</a>
+          <a class="btn-public-view" href="/brand-profile?preview=me" data-member-role="brand" data-brand-public-view hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            View how people see you
+          </a>
+          <a class="btn btn-secondary" href="#brand-about" data-member-role="brand" hidden>Complete brand profile</a>
           <a class="btn btn-secondary" href="/marketplace?role=creator">Post a brief or browse rates</a>
           <a class="btn btn-secondary" href="/messages?view=negotiations">Brand messages</a>
         </div>
@@ -135,6 +140,204 @@
         </div>
       </div>
     </section>
+
+    <section id="brand-auth-required" class="form-section auth-prompt-card container reveal" hidden>
+      <div class="auth-prompt-layout">
+        <div class="auth-prompt-main">
+          <span class="showcase-eyebrow">
+            <span class="showcase-dot" aria-hidden="true"></span>
+            Brand Profile
+          </span>
+          <h2>Sign in to build your <span class="showcase-accent-text">brand profile</span></h2>
+          <p class="section-hint" id="brand-auth-hint">Sign in with a brand account to customize how creators see your company and get tailored creator recommendations.</p>
+          <div class="section-cta-group">
+            <a class="btn btn-primary" href="/login">Log in or sign up</a>
+            <a class="btn btn-secondary" href="/login?tab=register">Create brand account</a>
+          </div>
+        </div>
+        <div class="auth-prompt-visual" aria-hidden="true">
+          <div class="auth-orbit-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="brand-profile-content" hidden>
+      <div class="profile-view-bar container">
+        <div class="profile-view-bar-copy">
+          <strong>Your brand profile is active</strong>
+          <p>Preview your public brand page exactly as creators see it when exploring partnerships on Kollabri.</p>
+        </div>
+        <a class="btn-public-view" href="/brand-profile?preview=me" data-brand-public-view>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          View how people see you
+        </a>
+      </div>
+
+      <section id="brand-about" class="form-section container reveal">
+        <h2>About your brand</h2>
+        <p class="section-hint">Introduce your company, location, and typical campaign offer to creators.</p>
+        <div class="field-grid">
+          <div class="field field-wide avatar-field">
+            <label for="brand-logo-upload">Brand logo</label>
+            <div class="avatar-upload">
+              <div class="avatar-preview is-brand-logo" id="brand-logo-preview" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v16H4V4zm9 6a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v10h-7V10zM6 6v2h2V6H6zm0 4v2h2v-2H6zm0 4v2h2v-2H6zm8-2v2h2v-2h-2zm0 4v2h2v-2h-2z"/></svg>
+              </div>
+              <label class="btn btn-secondary btn-sm avatar-upload-btn" for="brand-logo-upload">Upload logo</label>
+              <input type="file" id="brand-logo-upload" accept="image/png, image/jpeg, image/webp" class="visually-hidden">
+            </div>
+            <p class="field-hint">JPG, PNG, or WEBP, up to 5 MB.</p>
+            <p class="field-hint" id="brand-logo-status" role="status"></p>
+          </div>
+          <div class="field">
+            <label for="brand-company-name">Company or brand name</label>
+            <input type="text" id="brand-company-name" placeholder="e.g. NordGlow Skincare">
+          </div>
+          <div class="field">
+            <label for="brand-location">Headquarters &amp; shipping region</label>
+            <input type="text" id="brand-location" placeholder="e.g. Bucharest · Ships Europe-wide">
+          </div>
+          <div class="field">
+            <label for="brand-website">Website URL</label>
+            <input type="url" id="brand-website" placeholder="https://yourbrand.com">
+          </div>
+          <div class="field">
+            <label for="brand-budget">Typical campaign compensation</label>
+            <input type="text" id="brand-budget" placeholder="e.g. €400 – €900 + product seeding">
+          </div>
+          <div class="field field-wide">
+            <label for="brand-description">Short brand bio</label>
+            <textarea id="brand-description" placeholder="Tell creators what your brand builds and what kind of stories resonate with your customers."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section id="brand-industry-section" class="form-section container reveal">
+        <h2>Brand industry &amp; category</h2>
+        <p class="section-hint">Pick the category that best describes your products or services.</p>
+        <div class="chip-group" data-single-chip-group="industry">
+          <button type="button" class="chip" aria-pressed="false">Fashion &amp; Apparel</button>
+          <button type="button" class="chip" aria-pressed="false">Beauty &amp; Cosmetics</button>
+          <button type="button" class="chip" aria-pressed="false">Tech &amp; Gadgets</button>
+          <button type="button" class="chip" aria-pressed="false">Food &amp; Beverage</button>
+          <button type="button" class="chip" aria-pressed="false">Fitness &amp; Supplements</button>
+          <button type="button" class="chip" aria-pressed="false">Travel &amp; Hospitality</button>
+          <button type="button" class="chip" aria-pressed="false">Gaming &amp; Esports</button>
+          <button type="button" class="chip" aria-pressed="false">Finance &amp; Fintech</button>
+          <button type="button" class="chip" aria-pressed="false">Home &amp; Lifestyle</button>
+          <button type="button" class="chip" aria-pressed="false">Automotive</button>
+          <button type="button" class="chip" aria-pressed="false">Education</button>
+          <button type="button" class="chip" aria-pressed="false">Entertainment &amp; Media</button>
+          <button type="button" class="chip" aria-pressed="false">Health &amp; Wellness</button>
+          <button type="button" class="chip" aria-pressed="false">Family &amp; Kids</button>
+        </div>
+      </section>
+
+      <section id="brand-partnership-prefs" class="form-section container reveal">
+        <h2>Target platforms &amp; audience tiers</h2>
+        <p class="section-hint">Choose the social channels and creator follower brackets you want to work with.</p>
+        <p class="preview-label">Target platforms</p>
+        <div class="chip-group" data-chip-group="target-platforms">
+          <button type="button" class="chip" data-platform-value="instagram" aria-pressed="false">Instagram</button>
+          <button type="button" class="chip" data-platform-value="youtube" aria-pressed="false">YouTube</button>
+          <button type="button" class="chip" data-platform-value="tiktok" aria-pressed="false">TikTok</button>
+          <button type="button" class="chip" data-platform-value="facebook" aria-pressed="false">Facebook</button>
+        </div>
+        <p class="preview-label">Preferred creator audience tiers</p>
+        <div class="chip-group" data-chip-group="target-tiers">
+          <button type="button" class="chip" aria-pressed="false">Nano (1K–10K)</button>
+          <button type="button" class="chip" aria-pressed="false">Micro (10K–50K)</button>
+          <button type="button" class="chip" aria-pressed="false">Mid-tier (50K–250K)</button>
+          <button type="button" class="chip" aria-pressed="false">Macro (250K–1M)</button>
+          <button type="button" class="chip" aria-pressed="false">Mega (1M+)</button>
+        </div>
+      </section>
+
+      <section id="brand-niches-section" class="form-section container reveal">
+        <h2>Creator niches you partner with</h2>
+        <p class="section-hint">Select every content niche whose audience aligns with your brand.</p>
+        <div class="chip-group" data-chip-group="partner-niches">
+          <button type="button" class="chip" aria-pressed="false">Art &amp; Design</button>
+          <button type="button" class="chip" aria-pressed="false">Automotive</button>
+          <button type="button" class="chip" aria-pressed="false">Beauty &amp; Skincare</button>
+          <button type="button" class="chip" aria-pressed="false">Books &amp; Literature</button>
+          <button type="button" class="chip" aria-pressed="false">Comedy &amp; Entertainment</button>
+          <button type="button" class="chip" aria-pressed="false">DIY &amp; Crafts</button>
+          <button type="button" class="chip" aria-pressed="false">Education</button>
+          <button type="button" class="chip" aria-pressed="false">Fashion &amp; Style</button>
+          <button type="button" class="chip" aria-pressed="false">Finance &amp; Business</button>
+          <button type="button" class="chip" aria-pressed="false">Fitness &amp; Health</button>
+          <button type="button" class="chip" aria-pressed="false">Food &amp; Cooking</button>
+          <button type="button" class="chip" aria-pressed="false">Gaming</button>
+          <button type="button" class="chip" aria-pressed="false">Home &amp; Decor</button>
+          <button type="button" class="chip" aria-pressed="false">Lifestyle &amp; Vlogging</button>
+          <button type="button" class="chip" aria-pressed="false">Music &amp; Dance</button>
+          <button type="button" class="chip" aria-pressed="false">Parenting &amp; Family</button>
+          <button type="button" class="chip" aria-pressed="false">Pets &amp; Animals</button>
+          <button type="button" class="chip" aria-pressed="false">Photography</button>
+          <button type="button" class="chip" aria-pressed="false">Sports</button>
+          <button type="button" class="chip" aria-pressed="false">Technology</button>
+          <button type="button" class="chip" aria-pressed="false">Travel</button>
+        </div>
+      </section>
+
+      <section id="brand-suggestions" class="form-section suggestions-section container reveal">
+        <div class="suggestions-header">
+          <div>
+            <h2>Creators you could collaborate with</h2>
+            <p class="section-hint">
+              Updated automatically based on your brand industry, target platforms, preferred tiers, and partner niches.
+            </p>
+          </div>
+          <span class="suggestions-live-pill">
+            <span class="suggestions-live-dot" aria-hidden="true"></span>
+            <span id="brand-suggestions-count">Select preferences above</span>
+          </span>
+        </div>
+        <p class="empty-state" id="brand-suggestions-empty">
+          Choose your brand industry, target platforms, or creator niches above — matching creators will appear here automatically.
+        </p>
+        <div class="suggestions-grid" id="brand-suggestions-grid" hidden></div>
+      </section>
+
+      <section class="form-section container reveal">
+        <div class="save-actions-row">
+          <button type="button" class="btn btn-primary" id="save-brand-profile">Save brand profile</button>
+          <a class="btn-public-view" href="/brand-profile?preview=me" data-brand-public-view>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            View how people see you
+          </a>
+        </div>
+        <p id="save-brand-feedback" class="section-hint" role="status"></p>
+
+        <div class="preview-card" id="brand-profile-preview" hidden>
+          <div class="preview-header">
+            <div class="preview-avatar is-brand-logo" id="brand-preview-avatar" aria-hidden="true"></div>
+            <div>
+              <h3 id="brand-preview-name">Your brand</h3>
+              <p id="brand-preview-bio">No bio added yet.</p>
+            </div>
+          </div>
+          <p class="preview-label">Industry &amp; budget</p>
+          <div class="preview-tags" id="brand-preview-summary"></div>
+          <p class="preview-label">Partner niches</p>
+          <div class="preview-tags" id="brand-preview-niches"></div>
+        </div>
+      </section>
+
+      <div class="progress-ring" id="brand-progress-ring" aria-hidden="true" hidden>
+        <svg viewBox="0 0 64 64">
+          <circle class="progress-ring-track" cx="32" cy="32" r="28"></circle>
+          <circle class="progress-ring-fill" id="brand-progress-ring-fill" cx="32" cy="32" r="28"></circle>
+        </svg>
+        <span class="progress-ring-label" id="brand-progress-ring-label">0%</span>
+      </div>
+    </div>
 
     <section id="how-it-works" class="how-section how-personalized how-personalized-brands container reveal reveal-repeat">
       <div class="how-personalized-shell">
@@ -240,6 +443,10 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=campaign-applications-1"></script>
+  <script src="js/site.js?v=profile-match-1"></script>
+  <script src="js/profiles-data.js?v=profile-match-1"></script>
+  <script src="js/kollabri-growth.js?v=growth-1"></script>
+  <script src="js/profile-matching.js?v=growth-1"></script>
+  <script src="js/brands.js?v=growth-1"></script>
 </body>
 </html>

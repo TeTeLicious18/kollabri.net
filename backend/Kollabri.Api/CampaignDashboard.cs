@@ -46,18 +46,25 @@ public static class CampaignDashboard
         if (offset is < 0 || view is not (null or "all" or "your_turn"))
             return Results.BadRequest(new { error = "The offer filter or offset is invalid." });
 
-        var currency = await OwnedCampaigns(db, brandId).Where(x => x.Id == campaignId)
-            .Select(x => x.Currency).SingleOrDefaultAsync(ct);
-        if (currency is null) return Results.NotFound(new { error = "Campaign not found." });
+        var campaignMeta = await OwnedCampaigns(db, brandId).Where(x => x.Id == campaignId)
+            .Select(x => new { x.Currency, x.Platform, x.ProductValueMinor, x.DeliveryMode, x.CompensationType }).SingleOrDefaultAsync(ct);
+        if (campaignMeta is null) return Results.NotFound(new { error = "Campaign not found." });
+        var currency = campaignMeta.Currency;
 
         var query = OwnedNegotiations(db, brandId, campaignId);
+        var sharingAudience = CreatorsSharingAudience(db, brandId, campaignId);
         if (view == "your_turn")
             query = query.Where(x => x.AcceptedOfferId == null &&
                 x.Entries.Any(offer => offer.Id == x.ActiveOfferId && offer.AuthorId != brandId));
         var threads = await query
             .OrderByDescending(x => x.UpdatedAt).ThenByDescending(x => x.Id)
             .Skip(offset ?? 0).Take(OfferPageSize + 1)
-            .Select(x => new { x.Id, x.InitiatorId, x.InitiatorName, x.AcceptedOfferId, OfferId = x.AcceptedOfferId ?? x.ActiveOfferId })
+            .Select(x => new
+            {
+                x.Id, x.InitiatorId, x.InitiatorName, x.AcceptedOfferId,
+                OfferId = x.AcceptedOfferId ?? x.ActiveOfferId,
+                SharesAudience = sharingAudience.Contains(x.InitiatorId)
+            })
             .ToListAsync(ct);
         var page = threads.Take(OfferPageSize).ToArray();
         var creatorIds = page.Select(x => x.InitiatorId).Distinct().ToArray();
@@ -82,23 +89,38 @@ public static class CampaignDashboard
                 {
                     id = creator?.Id, name = creator?.DisplayName ?? thread.InitiatorName,
                     bio = creator?.Bio,
+                    offersUgc = creator?.OffersUgc ?? false,
                     niches = creator?.Niches ?? [], ageGroups = creator?.AgeGroups ?? [],
-                    channels = OfferChannels(creator)
+                    channels = OfferChannels(creator, thread.SharesAudience)
                 },
                 offer = terms
             };
         });
-        return Results.Ok(new { items, currency, hasMore = threads.Count > OfferPageSize });
+        return Results.Ok(new
+        {
+            items,
+            currency,
+            platform = campaignMeta.Platform,
+            productValueMinor = campaignMeta.ProductValueMinor,
+            deliveryMode = campaignMeta.DeliveryMode,
+            compensationType = campaignMeta.CompensationType,
+            hasMore = threads.Count > OfferPageSize
+        });
     }
 
-    private static List<OfferChannel> OfferChannels(Creator? creator)
+    internal static IQueryable<Guid> CreatorsSharingAudience(KollabriDbContext db, Guid brandId, Guid campaignId) =>
+        OwnedNegotiations(db, brandId, campaignId)
+            .Where(thread => thread.Entries.Any(entry => entry.AuthorId == thread.InitiatorId && entry.Kind == "offer"))
+            .Select(thread => thread.InitiatorId);
+
+    internal static List<OfferChannel> OfferChannels(Creator? creator, bool sharesAudience)
     {
         if (creator is null) return [];
         var result = new List<OfferChannel>();
         foreach (var platform in Creator.SupportedPlatforms)
         {
             if (creator.HandleFor(platform) is not string handle) continue;
-            var reported = creator.ChannelMetrics.Find(x => x.Platform == platform);
+            var reported = sharesAudience ? creator.ChannelMetrics.Find(x => x.Platform == platform) : null;
             result.Add(new(platform, handle, reported?.Followers, reported?.Reach30d, reported?.ReportedOn));
         }
         return result;
@@ -221,5 +243,5 @@ public static class CampaignDashboard
     private sealed record PostMetricRequest(Guid CreatorId, string? PostUrl, int? Views, int? Likes, int? Shares,
         bool? HasLink, int? LinkClicks, DateOnly? PublishedOn, DateOnly? ObservedOn);
     private sealed record OfferTerms(long TotalMinor, int SpotCount, string? Note);
-    private sealed record OfferChannel(string Platform, string Handle, int? Followers, int? Reach30d, DateOnly? ReportedOn);
+    internal sealed record OfferChannel(string Platform, string Handle, int? Followers, int? Reach30d, DateOnly? ReportedOn);
 }

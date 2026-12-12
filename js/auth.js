@@ -44,7 +44,7 @@
     if (params.get("messages") === "1") {
       return "/messages" + (guidPattern.test(negotiation || "") ? "?negotiation=" + encodeURIComponent(negotiation) : "");
     }
-    return user.role === "brand" ? "/discover" : "/creators";
+    return user.role === "brand" ? "/brands" : "/creators";
   }
 
   function redirectAfterAuth(user) {

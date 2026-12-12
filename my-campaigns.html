@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Kollabri — My campaigns</title>
   <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=message-unread-1">
+  <link rel="stylesheet" href="css/style.css?v=profile-match-1">
   <link rel="stylesheet" href="css/dashboard.css?v=campaign-workspace-1">
   <script src="js/bg.js?v=1" defer></script>
 </head>
@@ -69,27 +69,66 @@
       </section>
 
       <div class="chip-group" id="dashboard-views-switch" role="group" aria-label="Campaign workspace" hidden>
-        <button class="chip is-active" type="button" data-campaign-view="offers" aria-pressed="true" aria-controls="dashboard-offers">Offers</button>
+        <button class="chip is-active" type="button" data-campaign-view="offers" aria-pressed="true" aria-controls="dashboard-offers">Offers &amp; CPM</button>
+        <button class="chip" type="button" data-campaign-view="shortlist" aria-pressed="false" aria-controls="dashboard-shortlist">Shortlist &amp; Compare</button>
         <button class="chip" type="button" data-campaign-view="performance" aria-pressed="false" aria-controls="dashboard-report">Performance</button>
       </div>
 
       <section class="form-section dashboard-panel" id="dashboard-offers" aria-labelledby="dashboard-offers-heading" hidden>
         <div class="dashboard-heading">
           <div>
-            <h2 id="dashboard-offers-heading">Creator offers</h2>
-            <p class="field-hint">Audience figures are self-reported and not verified by Kollabri.</p>
+            <h2 id="dashboard-offers-heading">Creator offers &amp; estimated CPM</h2>
+            <p class="field-hint">Est. CPM uses self-reported 30-day reach on this brief's platform. The figures are not verified by Kollabri.</p>
           </div>
-          <label class="field"><span>Offer status</span>
-            <select id="dashboard-offer-filter">
-              <option value="your_turn">Needs review</option>
-              <option value="all">All offers</option>
-            </select>
-          </label>
+          <div class="dashboard-offer-controls">
+            <label class="field"><span>Offer status</span>
+              <select id="dashboard-offer-filter">
+                <option value="your_turn">Needs review</option>
+                <option value="all">All offers</option>
+              </select>
+            </label>
+            <label class="field"><span>Sort by</span>
+              <select id="dashboard-offer-sort">
+                <option value="default">Default order</option>
+                <option value="cpm_asc">Lowest Est. CPM</option>
+                <option value="reach_desc">Highest 30d reach</option>
+                <option value="price_asc">Lowest offer total</option>
+              </select>
+            </label>
+          </div>
         </div>
         <p class="field-hint" id="dashboard-offers-status" role="status"></p>
         <p class="marketplace-error" id="dashboard-offers-error" role="alert" hidden></p>
         <div class="campaign-offer-grid" id="dashboard-offers-list"></div>
         <button class="btn btn-secondary btn-sm" type="button" id="dashboard-offers-more" hidden>Load more offers</button>
+      </section>
+
+      <section class="form-section dashboard-panel" id="dashboard-shortlist" aria-labelledby="dashboard-shortlist-heading" hidden>
+        <div class="dashboard-heading">
+          <div>
+            <span class="dashboard-kicker">Saved candidates</span>
+            <h2 id="dashboard-shortlist-heading">Shortlist &amp; side-by-side CPM comparison</h2>
+            <p class="field-hint">Compare saved creators and invite them into Messages. Reach and Est. CPM are available after a creator sends an offer for this brief.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="/discover">+ Discover more creators</a>
+        </div>
+        <p class="field-hint" id="dashboard-shortlist-status" role="status"></p>
+        <p class="marketplace-error" id="dashboard-shortlist-error" role="alert" hidden></p>
+        <div class="dashboard-table-wrap" id="dashboard-shortlist-wrap" hidden>
+          <table class="dashboard-table shortlist-compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Creator</th>
+                <th scope="col">30-day reach</th>
+                <th scope="col">Trust &amp; mode</th>
+                <th scope="col">Listed rate</th>
+                <th scope="col">Est. CPM (this brief)</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-shortlist-rows"></tbody>
+          </table>
+        </div>
       </section>
 
       <div id="dashboard-report" hidden>
@@ -199,11 +238,12 @@
   </main>
 
   <footer class="site-footer"><div class="container"><p>&copy; 2026 Kollabri. All rights reserved.</p></div></footer>
-  <script src="js/site.js?v=campaign-applications-1"></script>
+  <script src="js/site.js?v=profile-match-1"></script>
   <script src="js/marketplace-ui.js?v=brand-dashboard-1"></script>
+  <script src="js/kollabri-growth.js?v=growth-1"></script>
   <script src="js/dashboard-trend.js?v=brand-dashboard-1"></script>
   <script src="js/creator-channel-links.js?v=profile-links-1"></script>
-  <script src="js/dashboard.js?v=profile-links-1"></script>
+  <script src="js/dashboard.js?v=growth-1"></script>
   <script src="js/collaboration-preview.js?v=video-review-1"></script>
 </body>
 </html>

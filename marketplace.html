@@ -6,7 +6,7 @@
   <title>Kollabri - Marketplace</title>
   <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Browse creator rates and brand briefs, then negotiate a partnership on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=message-unread-1">
+  <link rel="stylesheet" href="css/style.css?v=profile-match-1">
   <link rel="stylesheet" href="css/marketplace-inbox.css?v=campaign-workspace-1">
   <link rel="stylesheet" href="css/collaboration-preview.css?v=video-review-1">
   <script src="js/bg.js?v=1" defer></script>
@@ -73,6 +73,24 @@
               <option value="">All currencies</option>
               <option>RON</option>
               <option>EUR</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Mode</span>
+            <select name="deliveryMode">
+              <option value="">All modes</option>
+              <option value="creator_post">Creator post</option>
+              <option value="ugc_only">UGC only (no feed post)</option>
+              <option value="hybrid">Post + UGC pack</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Compensation</span>
+            <select name="compensationType">
+              <option value="">All compensation</option>
+              <option value="paid">Paid fee</option>
+              <option value="barter_plus_fee">Product + Fee</option>
+              <option value="barter">Barter / Gifted</option>
             </select>
           </label>
         </form>
@@ -235,6 +253,22 @@
             <input name="format" type="text" maxlength="80" required placeholder="e.g. Reel or 60s integration">
           </label>
           <label class="field">
+            <span>Collaboration mode</span>
+            <select name="deliveryMode">
+              <option value="creator_post">Creator channel post</option>
+              <option value="ugc_only">UGC only (brand channels/ads)</option>
+              <option value="hybrid">Creator post + UGC pack</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Compensation type</span>
+            <select name="compensationType" id="post-listing-compensation">
+              <option value="paid">Paid fee</option>
+              <option value="barter_plus_fee">Product + Paid fee</option>
+              <option value="barter">Product barter / gifted only</option>
+            </select>
+          </label>
+          <label class="field" id="post-listing-price-wrap">
             <span id="post-listing-price-label">Price</span>
             <input name="price" type="text" inputmode="decimal" maxlength="10" required placeholder="e.g. 350.00">
           </label>
@@ -249,6 +283,19 @@
             <span id="post-listing-count-label">Number of spots</span>
             <input name="spotCount" type="number" min="1" max="100" step="1" value="1" required>
           </label>
+          <fieldset class="field-wide" id="post-listing-barter" hidden disabled>
+            <legend>Gifted product details</legend>
+            <div class="field-grid">
+              <label class="field">
+                <span>Product / package included *</span>
+                <input name="giftedProduct" maxlength="160" placeholder="e.g. Winter Roast Kit + Ceramic V60">
+              </label>
+              <label class="field">
+                <span>Estimated product retail value</span>
+                <input name="productValue" type="text" inputmode="decimal" maxlength="10" placeholder="e.g. 320.00">
+              </label>
+            </div>
+          </fieldset>
           <fieldset class="field-wide" id="post-listing-schedule" hidden disabled>
             <legend>Collaboration period</legend>
             <div class="field-grid">
@@ -263,6 +310,36 @@
             </div>
             <p class="field-hint">Creators see both dates before applying. The contract uses the dates from this brief.</p>
           </fieldset>
+          <details class="field-wide structured-brief-details" id="post-listing-structured">
+            <summary>Structured creative brief &amp; usage rights (optional, auto-fills Contract)</summary>
+            <div class="field-grid structured-brief-grid">
+              <label class="field field-wide">
+                <span>Creative hook / key message</span>
+                <input name="briefHook" maxlength="280" placeholder="e.g. Open in the first 2 seconds with morning pour-over aroma">
+              </label>
+              <label class="field">
+                <span>Do's (must include)</span>
+                <textarea name="briefDos" rows="2" maxlength="600" placeholder="Clear label shot, natural daylight, link sticker"></textarea>
+              </label>
+              <label class="field">
+                <span>Don'ts (avoid)</span>
+                <textarea name="briefDonts" rows="2" maxlength="600" placeholder="No competitor logos, no copyrighted audio"></textarea>
+              </label>
+              <label class="field">
+                <span>Mandatory tags &amp; disclosure</span>
+                <input name="briefMandatoryTags" maxlength="200" placeholder="#ParteneriatPlatit @yourbrand">
+              </label>
+              <label class="field">
+                <span>Brand usage rights</span>
+                <select name="usageRights">
+                  <option value="none">Creator post / review only</option>
+                  <option value="organic_30d">30 days organic repost</option>
+                  <option value="organic_90d">90 days organic repost</option>
+                  <option value="paid_ads_90d">90 days organic + paid ads</option>
+                </select>
+              </label>
+            </div>
+          </details>
           <output class="marketplace-price-preview" id="post-listing-preview">Enter an amount to see the package price.</output>
         </div>
         <p class="field-hint">The title, description and price are public. Keep contact details in private chat.</p>
@@ -275,11 +352,12 @@
   <footer class="site-footer">
     <div class="container"><p>&copy; 2026 Kollabri. All rights reserved.</p></div>
   </footer>
-  <script src="js/site.js?v=campaign-applications-1"></script>
-  <script src="js/marketplace-ui.js?v=brand-dashboard-1"></script>
+  <script src="js/site.js?v=profile-match-1"></script>
+  <script src="js/kollabri-growth.js?v=growth-1"></script>
+  <script src="js/marketplace-ui.js?v=growth-1"></script>
   <script src="js/collaboration-preview-storage.js?v=video-review-1"></script>
   <script src="js/collaboration-preview.js?v=video-review-1"></script>
   <script src="js/profiles-data.js"></script>
-  <script src="js/marketplace-campaigns.js?v=creator-deals-1"></script>
+  <script src="js/marketplace-campaigns.js?v=growth-creator-deals-1"></script>
 </body>
 </html>

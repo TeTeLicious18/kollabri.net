@@ -36,13 +36,14 @@ public static class Marketplace
         negotiations.MapPost("/{id:guid}/collaboration", UpdateCollaboration);
     }
 
-    private static ValueTask<object?> NoStore(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+    internal static ValueTask<object?> NoStore(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         context.HttpContext.Response.Headers.CacheControl = "no-store";
         return next(context);
     }
 
     private static async Task<IResult> ListListings(string? role, string? platform, string? currency, string? q, string? status,
+        string? deliveryMode, string? compensationType, Guid? ownerUserId,
         bool? mine, int? offset, HttpContext http, KollabriDbContext db, CancellationToken ct)
     {
         var userId = UserId(http);
@@ -50,16 +51,21 @@ public static class Marketplace
         if ((role is not null && role is not ("creator" or "brand"))
             || (platform is not null && !ValidPlatform(platform))
             || (currency is not null && !ValidCurrency(currency))
+            || (deliveryMode is not null && !ValidDeliveryMode(deliveryMode))
+            || (compensationType is not null && !ValidCompensationType(compensationType))
             || (status is not null && status != "open")
             || offset is < 0 || q?.Length > 100)
             return BadRequest("One or more listing filters are invalid.");
 
         var query = db.MarketplaceListings.AsNoTracking();
         if (mine == true) query = query.Where(x => x.OwnerId == userId);
+        else if (ownerUserId is Guid targetOwner) query = query.Where(x => x.OwnerId == targetOwner);
         if (mine != true || status == "open") query = query.Where(x => x.ClosedAt == null);
         if (role is not null) query = query.Where(x => x.OwnerRole == role);
         if (platform is not null) query = query.Where(x => x.Platform == platform);
         if (currency is not null) query = query.Where(x => x.Currency == currency);
+        if (deliveryMode is not null) query = query.Where(x => x.DeliveryMode == deliveryMode);
+        if (compensationType is not null) query = query.Where(x => x.CompensationType == compensationType);
         if (!string.IsNullOrWhiteSpace(q))
         {
             var search = q.Trim().ToLowerInvariant();
@@ -101,17 +107,39 @@ public static class Marketplace
             || !ValidPlatform(request.Platform) || !ValidCurrency(request.Currency))
             return BadRequest("Enter a title, description, platform, format and supported currency.");
 
+        var deliveryMode = string.IsNullOrWhiteSpace(request.DeliveryMode) ? "creator_post" : request.DeliveryMode.Trim();
+        var compensationType = string.IsNullOrWhiteSpace(request.CompensationType) ? "paid" : request.CompensationType.Trim();
+        var usageRights = string.IsNullOrWhiteSpace(request.UsageRights) ? "none" : request.UsageRights.Trim();
+        var giftedProduct = NormalizeText(request.GiftedProduct, 160);
+        var briefHook = NormalizeText(request.BriefHook, 280);
+        var briefDos = NormalizeText(request.BriefDos, 600);
+        var briefDonts = NormalizeText(request.BriefDonts, 600);
+        var briefMandatoryTags = NormalizeText(request.BriefMandatoryTags, 200);
+        if (!ValidDeliveryMode(deliveryMode) || !ValidCompensationType(compensationType) || !ValidUsageRights(usageRights))
+            return BadRequest("Invalid collaboration mode, compensation type, or usage rights.");
+        if (compensationType is "barter" or "barter_plus_fee" && string.IsNullOrEmpty(giftedProduct))
+            return BadRequest("Describe the gifted product included in a barter collaboration.");
+        if (request.ProductValueMinor is < 0 or > MaxTotalMinor)
+            return BadRequest("Enter a valid estimated product value.");
+
         if (request.SpotCount is < 1 or > MaxSpots) return BadRequest("Enter between 1 and 100 spots.");
         long? totalMinor;
         DateOnly? startDate = null;
         DateOnly? endDate = null;
         if (role == "creator")
         {
-            if (request.TotalMinor is not null || request.PricePerSpotMinor is not (> 0 and <= MaxTotalMinor))
-                return BadRequest("Creator listings require a price per spot.");
+            if (compensationType == "barter")
+            {
+                totalMinor = 0;
+            }
+            else
+            {
+                if (request.TotalMinor is not null || request.PricePerSpotMinor is not (> 0 and <= MaxTotalMinor))
+                    return BadRequest("Creator listings require a price per spot.");
+                totalMinor = request.PricePerSpotMinor.Value * request.SpotCount;
+            }
             if (request.StartDate is not null || request.EndDate is not null)
                 return BadRequest("Only brand briefs can set a collaboration period.");
-            totalMinor = request.PricePerSpotMinor.Value * request.SpotCount;
         }
         else
         {
@@ -121,11 +149,11 @@ public static class Marketplace
                 return BadRequest("Brand briefs require a start and end date in YYYY-MM-DD format.");
             if (start < DateOnly.FromDateTime(DateTime.UtcNow) || end < start)
                 return BadRequest("Choose a start date of today or later (UTC) and an end date on or after it.");
-            totalMinor = request.TotalMinor;
+            totalMinor = compensationType == "barter" ? (request.TotalMinor ?? 0) : request.TotalMinor;
             startDate = start;
             endDate = end;
         }
-        if (totalMinor is null || !ValidTerms(totalMinor.Value, request.SpotCount))
+        if (totalMinor is null || (compensationType == "barter" ? totalMinor.Value < 0 || totalMinor.Value > MaxTotalMinor : !ValidTerms(totalMinor.Value, request.SpotCount)))
             return BadRequest("Enter a valid amount: at least 0.01 per spot and at most 1,000,000 total.");
 
         var ownerName = await ProfileName(db, userId, role, ct);
@@ -134,7 +162,10 @@ public static class Marketplace
         {
             OwnerId = userId, OwnerName = ownerName, OwnerRole = role, Title = title, Description = description,
             Format = format, Platform = request.Platform!, Currency = request.Currency!,
-            TotalMinor = totalMinor.Value, SpotCount = request.SpotCount, StartDate = startDate, EndDate = endDate
+            TotalMinor = totalMinor.Value, SpotCount = request.SpotCount, StartDate = startDate, EndDate = endDate,
+            DeliveryMode = deliveryMode, CompensationType = compensationType, GiftedProduct = giftedProduct,
+            ProductValueMinor = request.ProductValueMinor, BriefHook = briefHook, BriefDos = briefDos,
+            BriefDonts = briefDonts, BriefMandatoryTags = briefMandatoryTags, UsageRights = usageRights
         };
         db.MarketplaceListings.Add(listing);
         await db.SaveChangesAsync(ct);
@@ -168,7 +199,7 @@ public static class Marketplace
         var existingId = await ExistingNegotiationId(db, id, userId, ct);
         if (existingId is Guid threadId) return AlreadyStarted(threadId);
         if (listing.ClosedAt is not null) return Conflict("This listing is closed to new offers.");
-        if (!ValidOffer(request) || request.ReplacesOfferId is not null) return InvalidOffer();
+        if (!ValidOfferForListing(request, listing) || request.ReplacesOfferId is not null) return InvalidOffer();
 
         var partnerName = await ProfileName(db, userId, http.User.FindFirstValue(ClaimTypes.Role)!, ct);
         if (partnerName is null) return Conflict("Complete your profile before making an offer.");
@@ -274,7 +305,7 @@ public static class Marketplace
         var thread = await Participating(db, userId).SingleOrDefaultAsync(x => x.Id == id, ct);
         if (thread is null) return NotFound("Conversation not found.");
         if (thread.AcceptedOfferId is not null) return Conflict("This conversation already has an agreed offer.");
-        if (!ValidOffer(request)) return InvalidOffer();
+        if (!ValidOfferForListing(request, thread.Listing)) return InvalidOffer();
         if (request.ReplacesOfferId != thread.ActiveOfferId) return StaleOffer();
 
         thread.ActiveOfferId = Append(db, thread, userId, "offer", request.Note?.Trim(), request.TotalMinor,
@@ -384,7 +415,7 @@ public static class Marketplace
         return Results.Ok(await ViewThread(db, thread, userId, null, ct));
     }
 
-    private static MarketplaceEntry Append(KollabriDbContext db, MarketplaceNegotiation thread, Guid authorId,
+    internal static MarketplaceEntry Append(KollabriDbContext db, MarketplaceNegotiation thread, Guid authorId,
         string kind, string? text = null, long? totalMinor = null, int? spotCount = null, Guid? offerId = null)
     {
         thread.UpdatedAt = DateTimeOffset.UtcNow;
@@ -397,7 +428,7 @@ public static class Marketplace
         return entry;
     }
 
-    private static async Task<object> ViewThread(KollabriDbContext db, MarketplaceNegotiation thread, Guid userId,
+    internal static async Task<object> ViewThread(KollabriDbContext db, MarketplaceNegotiation thread, Guid userId,
         int? before, CancellationToken ct)
     {
         var history = db.MarketplaceEntries.AsNoTracking()
@@ -407,6 +438,11 @@ public static class Marketplace
         var offerId = thread.ActiveOfferId ?? thread.AcceptedOfferId;
         var offer = offerId is null ? null : entries.Find(x => x.Id == offerId) ?? await db.MarketplaceEntries
             .AsNoTracking().SingleAsync(x => x.Id == offerId, ct);
+        var reviews = thread.CollaborationStatus == "approved"
+            ? await db.CollaborationReviews.AsNoTracking().Where(r => r.NegotiationId == thread.Id).ToListAsync(ct)
+            : [];
+        var myReview = reviews.Find(r => r.AuthorUserId == userId);
+        var partnerReview = reviews.Find(r => r.AuthorUserId != userId);
 
         return new
         {
@@ -421,7 +457,9 @@ public static class Marketplace
             fee = offer?.TotalMinor is long totalMinor ? EstimateFees(totalMinor) : null,
             collaboration = thread.AcceptedOfferId is null ? null : new CollaborationView(CollaborationStatus(thread),
                 thread.Listing.EndDate ?? thread.CollaborationDueDate, thread.CollaborationDeliveryUrl, thread.CollaborationRevisionNote,
-                thread.CollaborationVersion),
+                thread.CollaborationVersion,
+                myReview is null ? null : new ReviewSnippet(myReview.Rating, myReview.OnTime, myReview.WouldCollaborateAgain, myReview.Comment, myReview.CreatedAt),
+                partnerReview is null ? null : new ReviewSnippet(partnerReview.Rating, partnerReview.OnTime, partnerReview.WouldCollaborateAgain, partnerReview.Comment, partnerReview.CreatedAt)),
             entries = entries.Take(HistoryPageSize).Reverse().Select(x => Entry(x, userId)),
             hasMore = entries.Count > HistoryPageSize
         };
@@ -436,7 +474,7 @@ public static class Marketplace
             e.Kind == "message" && e.AuthorId != userId &&
             e.Sequence > (x.InitiatorId == userId ? x.InitiatorReadSequence : x.OwnerReadSequence)));
 
-    private static Task<Guid?> ExistingNegotiationId(KollabriDbContext db, Guid listingId, Guid userId, CancellationToken ct) =>
+    internal static Task<Guid?> ExistingNegotiationId(KollabriDbContext db, Guid listingId, Guid userId, CancellationToken ct) =>
         db.MarketplaceNegotiations.Where(x => x.ListingId == listingId && x.InitiatorId == userId)
             .Select(x => (Guid?)x.Id).SingleOrDefaultAsync(ct);
 
@@ -446,9 +484,11 @@ public static class Marketplace
             : db.Brands.Where(x => x.UserId == userId).Select(x => (string?)x.CompanyName).SingleOrDefaultAsync(ct);
 
     private static ListingView Listing(MarketplaceListing listing, Guid? userId, Guid? negotiationId = null) =>
-        new(listing.Id, listing.OwnerName, listing.OwnerRole, listing.Title, listing.Description, listing.Platform,
+        new(listing.Id, listing.OwnerId, listing.OwnerName, listing.OwnerRole, listing.Title, listing.Description, listing.Platform,
             listing.Format, listing.Currency, listing.SpotCount, listing.TotalMinor, listing.StartDate, listing.EndDate, listing.CreatedAt,
-            listing.ClosedAt is null ? "open" : "closed", listing.OwnerId == userId, negotiationId);
+            listing.ClosedAt is null ? "open" : "closed", listing.OwnerId == userId, negotiationId,
+            listing.DeliveryMode, listing.CompensationType, listing.GiftedProduct, listing.ProductValueMinor,
+            listing.BriefHook, listing.BriefDos, listing.BriefDonts, listing.BriefMandatoryTags, listing.UsageRights);
 
     private static EntryView Entry(MarketplaceEntry entry, Guid userId) =>
         new(entry.Id, entry.Sequence, entry.Kind, entry.AuthorId == userId, entry.Text, entry.TotalMinor,
@@ -465,13 +505,26 @@ public static class Marketplace
 
     private static bool ValidPlatform(string? platform) => platform is "instagram" or "youtube" or "tiktok" or "facebook";
     private static bool ValidCurrency(string? currency) => currency is "RON" or "EUR";
+    private static bool ValidDeliveryMode(string? mode) => mode is "creator_post" or "ugc_only" or "hybrid";
+    private static bool ValidCompensationType(string? comp) => comp is "paid" or "barter_plus_fee" or "barter";
+    private static bool ValidUsageRights(string? rights) => rights is "none" or "organic_30d" or "organic_90d" or "paid_ads_90d";
+    private static string? NormalizeText(string? value, int maxLen)
+    {
+        var trimmed = value?.Trim();
+        if (string.IsNullOrEmpty(trimmed)) return null;
+        return trimmed.Length <= maxLen ? trimmed : trimmed[..maxLen];
+    }
     private static bool TryCalendarDate(string? value, out DateOnly date) =>
         DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
     private static bool ValidTerms(long totalMinor, int spotCount) =>
         spotCount is >= 1 and <= MaxSpots && totalMinor >= spotCount && totalMinor <= MaxTotalMinor;
     private static bool ValidOffer(OfferRequest request) =>
         ValidTerms(request.TotalMinor, request.SpotCount) && (request.Note?.Trim().Length ?? 0) <= 500;
-    private static bool IsUniqueViolation(DbUpdateException ex, string index) =>
+    private static bool ValidOfferForListing(OfferRequest request, MarketplaceListing listing) =>
+        listing.CompensationType == "barter"
+            ? request.SpotCount is >= 1 and <= MaxSpots && request.TotalMinor is >= 0 and <= MaxTotalMinor && (request.Note?.Trim().Length ?? 0) <= 500
+            : ValidOffer(request);
+    internal static bool IsUniqueViolation(DbUpdateException ex, string index) =>
         ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } pg && pg.ConstraintName == index;
 
     private static IResult BadRequest(string error) => Results.BadRequest(new { error });
@@ -480,14 +533,16 @@ public static class Marketplace
     private static IResult Forbidden(string error) => Results.Json(new { error }, statusCode: StatusCodes.Status403Forbidden);
     private static IResult InvalidOffer() => BadRequest("Enter a valid total for 1–100 spots and a note of up to 500 characters.");
     private static IResult StaleOffer() => Conflict("This offer is no longer active. Refresh the conversation.");
-    private static IResult AlreadyStarted(Guid id) => Results.Conflict(new
+    internal static IResult AlreadyStarted(Guid id) => Results.Conflict(new
     {
         error = "You already have a conversation for this listing.",
         negotiationId = id
     });
 
     private sealed record ListingRequest(string? Title, string? Description, string? Platform, string? Format,
-        string? Currency, int SpotCount, long? PricePerSpotMinor, long? TotalMinor, string? StartDate, string? EndDate);
+        string? Currency, int SpotCount, long? PricePerSpotMinor, long? TotalMinor, string? StartDate, string? EndDate,
+        string? DeliveryMode, string? CompensationType, string? GiftedProduct, long? ProductValueMinor,
+        string? BriefHook, string? BriefDos, string? BriefDonts, string? BriefMandatoryTags, string? UsageRights);
     private sealed record ListingStatusRequest(string? Status);
     private sealed record OfferRequest(long TotalMinor, int SpotCount, string? Note, Guid? ReplacesOfferId);
     private sealed record MessageRequest(string? Text);
@@ -495,10 +550,13 @@ public static class Marketplace
     private sealed record OfferDecisionRequest(string? Action);
     private sealed record FeeView(int RateBps, long FeeMinor, long BrandTotalMinor, long CreatorNetMinor);
     private sealed record CollaborationRequest(string? Action, int? Version, string? DueDate, string? DeliveryUrl, string? Note);
-    private sealed record CollaborationView(string Status, DateOnly? DueDate, string? DeliveryUrl, string? RevisionNote, int Version);
-    private sealed record ListingView(Guid Id, string OwnerName, string OwnerRole, string Title, string Description,
+    private sealed record ReviewSnippet(int Rating, bool OnTime, bool WouldCollaborateAgain, string Comment, DateTimeOffset CreatedAt);
+    private sealed record CollaborationView(string Status, DateOnly? DueDate, string? DeliveryUrl, string? RevisionNote, int Version,
+        ReviewSnippet? MyReview, ReviewSnippet? PartnerReview);
+    private sealed record ListingView(Guid Id, Guid OwnerId, string OwnerName, string OwnerRole, string Title, string Description,
         string Platform, string Format, string Currency, int SpotCount, long TotalMinor, DateOnly? StartDate, DateOnly? EndDate, DateTimeOffset CreatedAt,
-        string Status, bool IsMine, Guid? NegotiationId);
+        string Status, bool IsMine, Guid? NegotiationId, string DeliveryMode, string CompensationType, string? GiftedProduct,
+        long? ProductValueMinor, string? BriefHook, string? BriefDos, string? BriefDonts, string? BriefMandatoryTags, string UsageRights);
     private sealed record EntryView(Guid Id, int Sequence, string Kind, bool IsMine, string? Text, long? TotalMinor,
         int? SpotCount, Guid? OfferId, DateTimeOffset CreatedAt);
 }

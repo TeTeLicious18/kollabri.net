@@ -2,6 +2,7 @@
   "use strict";
 
   const { element, request, showError, parseMoney, validTerms, platformNames } = window.MarketplaceUI;
+  const growth = window.KollabriGrowth;
   const byId = (id) => document.getElementById(id);
   const id = new URLSearchParams(window.location.search).get("negotiation");
   const form = byId("contract-form");
@@ -102,10 +103,17 @@
         "Prețul include " + quantity(data.revisions, "rundă", "runde")
           + " de ajustări în limitele temei convenite. Cerințele noi se acceptă separat în scris. Această limită nu înlătură obligația de a remedia neconformitățile potrivit legii și contractului."),
       article("4. Prețul și plata",
-        "Prețul agreat este " + amount(quote.agreement.totalMinor) + ". " + vatTerms[data.vat]
-          + " Beneficiarul plătește prin transfer bancar, conform facturii, în termen de "
-          + quantity(data.paymentDays, "zi calendaristică", "zile calendaristice")
-          + " de la primirea facturii comunicate potrivit legii după recepție. Se aplică dispozițiile imperative privind plata și întârzierea.",
+        quote.agreement.totalMinor === 0 && quote.listing.compensationType === "barter"
+          ? "Colaborarea se desfășoară în regim barter (schimb de bunuri/servicii). Beneficiarul transmite Prestatorului produsul/pachetul agreat ("
+            + (quote.listing.giftedProduct || "conform brief-ului") + (quote.listing.productValueMinor ? ", valoare estimată " + amount(quote.listing.productValueMinor) : "")
+            + "), fără o remunerație bănească suplimentară. " + vatTerms[data.vat]
+          : "Prețul agreat este " + amount(quote.agreement.totalMinor) + ". " + vatTerms[data.vat]
+            + (quote.listing.compensationType === "barter_plus_fee" && quote.listing.giftedProduct
+              ? " Suplimentar, Beneficiarul pune la dispoziția Prestatorului pachetul de produs agreat: " + quote.listing.giftedProduct + "."
+              : "")
+            + " Beneficiarul plătește prin transfer bancar, conform facturii, în termen de "
+            + quantity(data.paymentDays, "zi calendaristică", "zile calendaristice")
+            + " de la primirea facturii comunicate potrivit legii după recepție. Se aplică dispozițiile imperative privind plata și întârzierea.",
         "Kollabri nu este parte la acest contract, nu procesează plata și nu încasează comisioane în cadrul acestui document."),
       article("5. Drepturile de autor și utilizarea materialelor", rights,
         "Drepturile morale ale autorilor rămân neafectate. Fiecare parte asigură permisiunile necesare pentru materialele pe care le furnizează, inclusiv drepturile terților asupra imaginilor, muzicii, mărcilor și persoanelor reprezentate. Utilizările suplimentare se stabilesc separat, în scris."),
@@ -176,9 +184,10 @@
         return;
       }
       const { listing, agreement } = data;
+      const isBarter = listing?.compensationType === "barter";
       if (!listing || !["RON", "EUR"].includes(listing.currency) || !Object.hasOwn(platformNames, listing.platform)
         || !["brand", "creator"].includes(listing.ownerRole)
-        || !listing.title || !listing.format || !agreement.id || !validTerms(agreement.totalMinor, agreement.spotCount)) {
+        || !listing.title || !listing.format || !agreement.id || !validTerms(agreement.totalMinor, agreement.spotCount, isBarter)) {
         throw new Error("Datele ofertei acceptate sunt incomplete.");
       }
       quote = data;
@@ -188,7 +197,17 @@
       const initiatorName = listing.isMine ? data.partnerName : "";
       fillParty("brand", brandOwnsListing ? listing.ownerName : initiatorName);
       fillParty("creator", brandOwnsListing ? initiatorName : listing.ownerName);
-      fields.namedItem("deliverables").value = listing.description || "";
+      fields.namedItem("deliverables").value = growth ? growth.formatStructuredBriefForContract(listing) : (listing.description || "");
+      if (listing.usageRights === "organic_30d" || listing.usageRights === "organic_90d" || listing.usageRights === "paid_ads_90d") {
+        fields.namedItem("reuse").value = "organic";
+        updateLicense();
+        fields.namedItem("licenseMonths").value = listing.usageRights === "organic_30d" ? "1" : "3";
+        fields.namedItem("territory").value = "România și Uniunea Europeană";
+        fields.namedItem("channels").value = "Conturile oficiale de social media ale brandului";
+        if (agreement.totalMinor > 0) {
+          fields.namedItem("licenseAmount").value = ((Math.max(100, Math.round(agreement.totalMinor * 0.15))) / 100).toFixed(2);
+        }
+      }
       const deadline = agreedDeadline();
       if (deadline) {
         const dateField = fields.namedItem("dueDate");

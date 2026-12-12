@@ -9,5 +9,11 @@ public class Brand
     public string? Website { get; set; }
     public string? Industry { get; set; }
     public string? Description { get; set; }
+    public string? Location { get; set; }
+    public string? TypicalBudget { get; set; }
+    public string? LogoBlobName { get; set; }
+    public List<string> TargetTiers { get; set; } = [];
+    public List<string> TargetPlatforms { get; set; } = [];
+    public List<string> PartnerNiches { get; set; } = [];
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
