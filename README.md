@@ -2,6 +2,14 @@
 
 Kollabri is a marketplace for brand partnerships. Brands can discover content creators for their campaigns, and creators can find campaigns and express interest.
 
+
+LIVE SITE: kollabri.net
+
+DEMO VIDEO 
+
+https://we.tl/t-Yuei1CY6TaXmHmWE
+
+
 ## Project status
 
 The frontend is static HTML, CSS, and vanilla JS: a public landing page (`index.html`), a dedicated brand workspace (`brands.html`), a creator profile page (`creators.html`), brand- and creator-facing discovery pages (`discover.html`, `discover-brands.html`), public showcase profile pages (`creator-profile.html`, `brand-profile.html`), a brand campaign submission page (`post-campaign.html`), an interactive open-campaigns board (`campaigns.html`) with individual campaign & application pages (`campaign.html`), a unified partnership messaging inbox (`messages.html`), and a login/sign-up page (`login.html`). The backend is an ASP.NET Core API (`backend/Kollabri.Api`) backed by a real PostgreSQL database — see "Backend" below.
