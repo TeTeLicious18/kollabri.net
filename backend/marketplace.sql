@@ -16,6 +16,10 @@ CREATE TABLE IF NOT EXISTS "MarketplaceListings" (
     "ClosedAt" timestamp with time zone
 );
 
+ALTER TABLE "MarketplaceListings"
+    ADD COLUMN IF NOT EXISTS "StartDate" date,
+    ADD COLUMN IF NOT EXISTS "EndDate" date;
+
 CREATE TABLE IF NOT EXISTS "MarketplaceNegotiations" (
     "Id" uuid PRIMARY KEY,
     "ListingId" uuid NOT NULL REFERENCES "MarketplaceListings" ("Id") ON DELETE RESTRICT,
@@ -42,7 +46,12 @@ CREATE TABLE IF NOT EXISTS "MarketplaceEntries" (
 
 ALTER TABLE "MarketplaceNegotiations"
     ADD COLUMN IF NOT EXISTS "InitiatorReadSequence" integer,
-    ADD COLUMN IF NOT EXISTS "OwnerReadSequence" integer;
+    ADD COLUMN IF NOT EXISTS "OwnerReadSequence" integer,
+    ADD COLUMN IF NOT EXISTS "CollaborationStatus" text,
+    ADD COLUMN IF NOT EXISTS "CollaborationDueDate" date,
+    ADD COLUMN IF NOT EXISTS "CollaborationDeliveryUrl" text,
+    ADD COLUMN IF NOT EXISTS "CollaborationRevisionNote" text,
+    ADD COLUMN IF NOT EXISTS "CollaborationVersion" integer NOT NULL DEFAULT 0;
 
 -- Existing history starts as read. Reapplying the script preserves each member's read position.
 UPDATE "MarketplaceNegotiations"

@@ -45,6 +45,14 @@ function listing(title, extra) {
   };
 }
 
+function dateIn(days) {
+  return new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+}
+
+function brandListing(title, extra) {
+  return listing(title, { startDate: dateIn(1), endDate: dateIn(7), ...extra });
+}
+
 test("public listing filters and publishing use role-specific prices", async () => {
   const creator = await register("creator");
   const brand = await register("brand");
@@ -58,7 +66,7 @@ test("public listing filters and publishing use role-specific prices", async () 
   assert.equal(rate.totalMinor, 37035);
   assert.equal(rate.ownerRole, "creator");
   assert.equal(rate.ownerName, "Test creator");
-  const brief = expectStatus(await post("/listings", brand, listing("Brand " + keyword, {
+  const brief = expectStatus(await post("/listings", brand, brandListing("Brand " + keyword, {
     totalMinor: 75001, currency: "EUR", spotCount: 2
   })), 201);
   assert.equal(brief.totalMinor, 75001);
@@ -83,11 +91,40 @@ test("public listing filters and publishing use role-specific prices", async () 
   assert.deepEqual(openBrand.items.map(({ id }) => id), [brief.id]);
 });
 
+test("brand briefs require a valid period and the agreed collaboration keeps it", async () => {
+  const brand = await register("brand");
+  const creator = await register("creator");
+  const title = "Dated brief " + randomUUID();
+  const period = brandListing(title, { totalMinor: 50000 });
+  expectStatus(await post("/listings", brand, listing(title, { totalMinor: 50000 })), 400);
+  expectStatus(await post("/listings", brand, { ...period, startDate: dateIn(-1) }), 400);
+  expectStatus(await post("/listings", brand, { ...period, endDate: dateIn(0) }), 400);
+  expectStatus(await post("/listings", brand, { ...period, endDate: "2030-02-30" }), 400);
+  expectStatus(await post("/listings", creator, listing(title, {
+    pricePerSpotMinor: 10000, startDate: period.startDate, endDate: period.endDate
+  })), 400);
+
+  const brief = expectStatus(await post("/listings", brand, period), 201);
+  const listingPath = "/listings/" + brief.id;
+  const detail = expectStatus(await call(listingPath), 200);
+  assert.deepEqual([detail.startDate, detail.endDate], [period.startDate, period.endDate]);
+  const thread = expectStatus(await post(listingPath + "/negotiations", creator,
+    { totalMinor: 50000, spotCount: 3 }), 201);
+  assert.deepEqual([thread.listing.startDate, thread.listing.endDate], [period.startDate, period.endDate]);
+  const path = "/negotiations/" + thread.id;
+  const agreed = expectStatus(await post(path + "/offers/" + thread.currentOffer.id + "/decision",
+    brand, { action: "accept" }), 200);
+  assert.equal(agreed.collaboration.dueDate, period.endDate);
+  expectStatus(await post(path + "/collaboration", brand,
+    { action: "set_deadline", version: 0, dueDate: dateIn(14) }), 409);
+  assert.equal(expectStatus(await call(path, { cookie: creator }), 200).collaboration.dueDate, period.endDate);
+});
+
 test("unread text messages are private and each participant can advance only their own read position", async () => {
   const brand = await register("brand");
   const creator = await register("creator");
   const outsider = await register("creator");
-  const brief = expectStatus(await post("/listings", brand, listing("Unread demo " + randomUUID(),
+  const brief = expectStatus(await post("/listings", brand, brandListing("Unread demo " + randomUUID(),
     { totalMinor: 75000 })), 201);
   const thread = expectStatus(await post("/listings/" + brief.id + "/negotiations", creator,
     { totalMinor: 75000, spotCount: 3, note: "This is an offer, not a text message." }), 201);
@@ -124,7 +161,7 @@ test("a creator applies at the posted budget, edits in chat, and only the recipi
   const creator = await register("creator");
   const brand = await register("brand");
   const outsider = await register("creator");
-  const rate = expectStatus(await post("/listings", brand, listing("Campaign " + randomUUID(), {
+  const rate = expectStatus(await post("/listings", brand, brandListing("Campaign " + randomUUID(), {
     totalMinor: 45000
   })), 201);
   const start = "/listings/" + rate.id + "/negotiations";
@@ -139,6 +176,7 @@ test("a creator applies at the posted budget, edits in chat, and only the recipi
   assert.equal(first.currentOffer.totalMinor, 45000);
   assert.equal(first.currentOffer.spotCount, 3);
   assert.equal(first.currentOffer.isMine, true);
+  assert.deepEqual(first.fee, { rateBps: 500, feeMinor: 2250, brandTotalMinor: 47250, creatorNetMinor: 42750 });
   const path = "/negotiations/" + first.id;
   const decide = (offer) => path + "/offers/" + offer.id + "/decision";
   expectStatus(await call(path), 401);
@@ -165,13 +203,15 @@ test("a creator applies at the posted budget, edits in chat, and only the recipi
   expectStatus(await post(decide(edited.currentOffer), creator, { action: "accept" }), 403);
 
   const counter = expectStatus(await post(path + "/offers", brand, {
-    totalMinor: 41000, spotCount: 3, replacesOfferId: edited.currentOffer.id
+    totalMinor: 41010, spotCount: 3, replacesOfferId: edited.currentOffer.id
   }), 200);
   assert.equal(counter.currentOffer.offerId, edited.currentOffer.id);
-  assert.equal(counter.currentOffer.totalMinor, 41000);
+  assert.equal(counter.currentOffer.totalMinor, 41010);
   assert.equal(counter.currentOffer.spotCount, 3);
+  assert.deepEqual(counter.fee, { rateBps: 500, feeMinor: 2051, brandTotalMinor: 43061, creatorNetMinor: 38959 });
   const declined = expectStatus(await post(decide(counter.currentOffer), creator, { action: "decline" }), 200);
   assert.equal(declined.currentOffer, null);
+  assert.equal(declined.fee, null);
   assert.equal(declined.entries.at(-1).kind, "declined");
 
   const revised = expectStatus(await post(path + "/offers", creator, { totalMinor: 33000, spotCount: 2 }), 200);
@@ -182,6 +222,7 @@ test("a creator applies at the posted budget, edits in chat, and only the recipi
   assert.equal(agreed.status, "agreed");
   assert.equal(agreed.agreement.id, revised.currentOffer.id);
   assert.equal(agreed.currentOffer, null);
+  assert.deepEqual(agreed.fee, revised.fee);
   expectStatus(await post(path + "/offers", brand, terms), 409);
 
   for (let i = 0; i < 50; i++) {
@@ -196,4 +237,61 @@ test("a creator applies at the posted budget, edits in chat, and only the recipi
   assert.equal(older.entries[0].id, first.currentOffer.id);
   assert.equal(older.entries.at(-1).kind, "accepted");
   assert.equal(older.hasMore, false);
+});
+
+test("accepted collaborations persist the deadline, revision, and approved delivery for both participants", async () => {
+  const brand = await register("brand");
+  const creator = await register("creator");
+  const outsider = await register("brand");
+  const rate = expectStatus(await post("/listings", creator, listing("Delivery " + randomUUID(),
+    { pricePerSpotMinor: 10000 })), 201);
+  const thread = expectStatus(await post("/listings/" + rate.id + "/negotiations", brand,
+    { totalMinor: 30000, spotCount: 3 }), 201);
+  assert.equal(thread.collaboration, null);
+  const path = "/negotiations/" + thread.id;
+  const update = (cookie, action, version, fields) => post(path + "/collaboration", cookie, { action, version, ...fields });
+  const dueDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const first = "https://example.invalid/clip?review=1";
+  const revised = "https://example.invalid/clip?review=2";
+  expectStatus(await update(brand, "set_deadline", 0, { dueDate }), 409);
+  const accepted = expectStatus(await post(path + "/offers/" + thread.currentOffer.id + "/decision",
+    creator, { action: "accept" }), 200);
+  assert.deepEqual(accepted.collaboration, {
+    status: "in_progress", dueDate: null, deliveryUrl: null, revisionNote: null, version: 0
+  });
+
+  expectStatus(await update(null, "set_deadline", 0, { dueDate }), 401);
+  expectStatus(await update(outsider, "set_deadline", 0, { dueDate }), 404);
+  expectStatus(await update(creator, "set_deadline", 0, { dueDate }), 403);
+  expectStatus(await update(brand, "submit", 0, { deliveryUrl: first }), 403);
+  expectStatus(await update(brand, "approve", 0), 409);
+  expectStatus(await update(brand, "set_deadline", 0, { dueDate: "2026-02-30" }), 400);
+  assert.equal(expectStatus(await update(brand, "set_deadline", 0, { dueDate }), 200).collaboration.dueDate, dueDate);
+
+  expectStatus(await update(creator, "submit", 0, { deliveryUrl: first }), 409);
+  expectStatus(await update(creator, "submit", 1, { deliveryUrl: "http://example.invalid/clip" }), 400);
+  expectStatus(await update(creator, "submit", 1, { deliveryUrl: "https://user:secret@example.invalid/clip" }), 400);
+  assert.equal(expectStatus(await update(creator, "submit", 1, { deliveryUrl: first }), 200)
+    .collaboration.status, "submitted");
+  expectStatus(await update(creator, "approve", 2), 403);
+  expectStatus(await update(brand, "request_revision", 2, { note: " " }), 400);
+  const review = expectStatus(await update(brand, "request_revision", 2, { note: "  Shorten the intro. " }), 200);
+  assert.equal(review.collaboration.status, "revision_requested");
+  assert.equal(review.collaboration.revisionNote, "Shorten the intro.");
+  assert.equal(review.collaboration.deliveryUrl, first);
+
+  const submitted = expectStatus(await update(creator, "submit", 3, { deliveryUrl: revised }), 200);
+  assert.equal(submitted.collaboration.revisionNote, null);
+  expectStatus(await update(brand, "approve", 3), 409);
+  expectStatus(await update(brand, "approve", 4), 200);
+  expectStatus(await update(creator, "submit", 5, { deliveryUrl: first }), 409);
+  const reload = expectStatus(await call(path, { cookie: creator }), 200);
+  assert.deepEqual(reload.collaboration, {
+    status: "approved", dueDate, deliveryUrl: revised, revisionNote: null, version: 5
+  });
+  assert.deepEqual(reload.entries.slice(-5).map(({ kind }) => kind), [
+    "collaboration_deadline_set", "collaboration_submitted", "collaboration_revision_requested",
+    "collaboration_submitted", "collaboration_approved"
+  ]);
+  assert.equal(expectStatus(await call("/negotiations/unread", { cookie: creator }), 200).count, 0);
 });

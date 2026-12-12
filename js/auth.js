@@ -28,13 +28,16 @@
   function destinationFor(user) {
     var listing = params.get("listing");
     var negotiation = params.get("negotiation");
-    if (guidPattern.test(listing || "")) return "marketplace.html?listing=" + encodeURIComponent(listing);
-    if (params.get("mine") === "1") return "marketplace.html?mine=1";
-    if (params.get("post") === "1") return "marketplace.html?post=1";
-    if (params.get("messages") === "1") {
-      return "messages.html" + (guidPattern.test(negotiation || "") ? "?negotiation=" + encodeURIComponent(negotiation) : "");
+    if (guidPattern.test(listing || "")) return "/marketplace?listing=" + encodeURIComponent(listing);
+    if (params.get("contract") === "1" && guidPattern.test(negotiation || "")) {
+      return "/contract?negotiation=" + encodeURIComponent(negotiation);
     }
-    return user.role === "brand" ? "discover.html" : "creators.html";
+    if (params.get("mine") === "1") return "/marketplace?mine=1";
+    if (params.get("post") === "1") return "/marketplace?post=1";
+    if (params.get("messages") === "1") {
+      return "/messages" + (guidPattern.test(negotiation || "") ? "?negotiation=" + encodeURIComponent(negotiation) : "");
+    }
+    return user.role === "brand" ? "/discover" : "/creators";
   }
 
   function redirectAfterAuth(user) {

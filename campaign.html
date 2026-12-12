@@ -4,52 +4,60 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Campaign Details</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Preview a sample brand campaign and browse live briefs to apply with your Kollabri profile.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a class="logo" href="index.html#top">Kollabri</a>
+      <a class="logo" href="/#top">Kollabri</a>
       <ul class="nav-links">
-        <li><a href="index.html#top">Home</a></li>
-        <li><a href="marketplace.html?role=brand">Live campaigns</a></li>
-        <li><a href="messages.html">Messages</a></li>
-        <li><a href="creators.html">My creator profile</a></li>
-        <li><a href="creators.html#how-it-works">How it works</a></li>
-        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
-        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+        <li><a href="/#top">Home</a></li>
+        <li><a href="/marketplace?role=brand">Live campaigns</a></li>
+        <li><a href="/messages">Messages</a></li>
+        <li><a href="/creators">My creator profile</a></li>
+        <li><a href="/creators#how-it-works">How it works</a></li>
+        <li class="nav-guest-only"><a href="/login">Log in</a></li>
+        <li class="nav-guest-only"><a href="/login?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
     </nav>
   </header>
 
   <main class="container">
     <p class="back-link-row">
-      <a href="campaigns.html">&larr; Back to sample campaigns</a>
+      <a href="/campaigns">&larr; Back to sample campaigns</a>
     </p>
 
     <div id="campaign-not-found" class="empty-state" hidden>
       <h2>Campaign not found</h2>
       <p>This campaign listing does not exist or may have been removed from your local preview.</p>
       <p class="section-cta">
-        <a class="btn btn-primary btn-sm" href="marketplace.html?role=brand">Browse live campaigns</a>
+        <a class="btn btn-primary btn-sm" href="/marketplace?role=brand">Browse live campaigns</a>
       </p>
     </div>
 
     <article id="campaign-detail" hidden>
-      <section class="campaign-detail-hero detail-hero reveal">
-        <span class="showcase-eyebrow creator-theme">
-          <span class="showcase-dot" aria-hidden="true"></span>
-          Sample Campaign
-        </span>
-        <div class="campaign-brand-row">
-          <span class="campaign-brand" id="detail-brand"></span>
-          <a class="brand-site-link" id="detail-website" href="#" target="_blank" rel="noopener noreferrer" hidden>Visit brand website</a>
+      <section class="campaign-detail-hero detail-hero reveal has-art">
+        <div class="hero-copy">
+          <span class="showcase-eyebrow creator-theme">
+            <span class="showcase-dot" aria-hidden="true"></span>
+            Sample Campaign
+          </span>
+          <div class="campaign-brand-row">
+            <span class="campaign-brand" id="detail-brand"></span>
+            <a class="brand-site-link" id="detail-website" href="#" target="_blank" rel="noopener noreferrer" hidden>Visit brand website</a>
+          </div>
+          <h1 id="detail-title"></h1>
+          <p class="subtitle" id="detail-summary"></p>
+          <div class="creator-meta campaign-tags" id="detail-tags"></div>
+          <div class="creator-platforms" id="detail-platforms"></div>
         </div>
-        <h1 id="detail-title"></h1>
-        <p class="subtitle" id="detail-summary"></p>
-        <div class="creator-meta campaign-tags" id="detail-tags"></div>
-        <div class="creator-platforms" id="detail-platforms"></div>
+        <picture class="hero-art" aria-hidden="true">
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/campaign-detail-static.svg">
+          <img src="img/illustrations/campaign-detail.svg" width="520" height="420" alt="" decoding="async">
+        </picture>
       </section>
 
       <section class="form-section reveal">
@@ -80,7 +88,7 @@
           and opens a private chat at the posted budget.
         </p>
         <div class="section-cta">
-          <a class="btn btn-primary" href="marketplace.html?role=brand">Browse live campaigns</a>
+          <a class="btn btn-primary" href="/marketplace?role=brand">Browse live campaigns</a>
         </div>
       </section>
     </article>
@@ -92,7 +100,7 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/site.js?v=clean-urls-1"></script>
   <script src="js/campaigns-data.js"></script>
   <script src="js/campaign-detail.js?v=profile-apply"></script>
 </body>

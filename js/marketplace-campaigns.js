@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const { element, showError, request, money, parseMoney, perSpot, validTerms, terms, openChat, platformNames } =
+  const { element, showError, request, money, parseMoney, perSpot, validTerms, terms, openChat, platformNames, listingPeriod } =
     window.MarketplaceUI;
   const byId = (id) => document.getElementById(id);
   const grid = byId("marketplace-grid");
@@ -16,6 +16,9 @@
   const listingError = byId("listing-dialog-error");
   const postDialog = byId("post-listing-dialog");
   const postForm = byId("post-listing-form");
+  const schedule = byId("post-listing-schedule");
+  const startDate = postForm.elements.namedItem("startDate");
+  const endDate = postForm.elements.namedItem("endDate");
   const signIn = byId("marketplace-sign-in");
   const initial = new URLSearchParams(window.location.search);
   const initialRole = initial.get("role");
@@ -38,7 +41,7 @@
     includeClosed.closest("label").hidden = !campaigns || !member;
     filters.hidden = mine && !member;
     byId("marketplace-board-title").textContent = mine ? (campaigns ? "My campaigns" : "My listings") : "Browse listings";
-    signIn.href = mine ? "login.html?mine=1" : "login.html?post=1";
+    signIn.href = mine ? "/login?mine=1" : "/login?post=1";
     signIn.textContent = mine ? "Log in to see your " + (campaigns ? "campaigns" : "listings") : "Log in to post";
     tabs.forEach((tab) => {
       const active = tab.dataset.listingsView === view;
@@ -83,7 +86,9 @@
         : money(listing.totalMinor, listing.currency) + " total"),
       element("p", "field-hint", spots(listing.spotCount) + " / " + listing.format)
     );
-    const details = link("View listing", "marketplace.html?listing=" + encodeURIComponent(listing.id));
+    const period = listingPeriod(listing);
+    if (period) pricing.append(element("p", "field-hint", period));
+    const details = link("View listing", "/marketplace?listing=" + encodeURIComponent(listing.id));
     details.setAttribute("aria-label", "View listing: " + listing.title);
     details.addEventListener("click", (event) => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -160,7 +165,7 @@
     if (listing.status === "closed" || listing.isMine || member?.role === listing.ownerRole) return null;
     const applying = listing.ownerRole === "brand";
     const listingPath = "/listings/" + encodeURIComponent(listing.id);
-    const login = "login.html?listing=" + encodeURIComponent(listing.id);
+    const login = "/login?listing=" + encodeURIComponent(listing.id);
     if (!member) return link(applying ? "Log in to apply" : "Log in to chat", login, "btn btn-primary");
 
     const label = applying ? "Apply & chat" : "Start chat";
@@ -196,6 +201,8 @@
       + platformNames[listing.platform] + " / " + listing.format));
     listingContent.replaceChildren(intro, element("p", "marketplace-description", listing.description),
       terms(listing.totalMinor, listing.spotCount, listing.currency));
+    const period = listingPeriod(listing);
+    if (period) listingContent.append(element("p", "field-hint", "Collaboration period: " + period));
 
     if (listing.status === "closed") {
       listingContent.append(element("p", "field-hint", "Closed to new offers. Existing conversations can continue."));
@@ -272,6 +279,7 @@
       const creator = member.role === "creator";
       byId("post-listing-price-label").textContent = creator ? "Price per spot" : "Total budget";
       byId("post-listing-count-label").textContent = creator ? "Spots in package" : "Spots requested";
+      schedule.hidden = schedule.disabled = creator;
       byId("marketplace-post").textContent = creator ? "Post a creator rate" : "Post a brand brief";
       byId("marketplace-post").hidden = false;
       const myListings = document.querySelector("[data-listings-view=mine]");
@@ -300,8 +308,15 @@
   });
   includeClosed.addEventListener("change", () => loadListings());
   more.addEventListener("click", () => loadListings(true));
+  function updateEndDateMin() {
+    endDate.min = startDate.value || startDate.min;
+  }
+
+  startDate.addEventListener("input", updateEndDateMin);
   function openPost() {
     byId("post-listing-title").textContent = byId("marketplace-post").textContent;
+    startDate.min = new Date().toISOString().slice(0, 10);
+    updateEndDateMin();
     previewPost();
     postDialog.showModal();
   }
@@ -322,7 +337,8 @@
     const body = {
       title: data.get("title"), description: data.get("description"), format: data.get("format"),
       platform: data.get("platform"), currency, spotCount,
-      ...(member.role === "creator" ? { pricePerSpotMinor: price } : { totalMinor })
+      ...(member.role === "creator" ? { pricePerSpotMinor: price }
+        : { totalMinor, startDate: data.get("startDate"), endDate: data.get("endDate") })
     };
     showError(error, "");
     fieldset.disabled = true;

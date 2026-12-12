@@ -74,7 +74,7 @@
     var card = document.createElement(creator.sampleId ? "a" : "article");
     card.className = creator.sampleId ? "creator-card creator-card-link" : "creator-card";
     if (creator.sampleId) {
-      card.href = "creator-profile.html?id=" + encodeURIComponent(creator.sampleId);
+      card.href = "/creator-profile?id=" + encodeURIComponent(creator.sampleId);
     }
     card.innerHTML =
       '<div class="creator-card-header">' +

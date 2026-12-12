@@ -12,7 +12,7 @@
   document.body.classList.add("live-inbox");
   byId("negotiations-workspace").hidden = false;
 
-  const { element, request, showError, offerEditor, money, perSpot } = window.MarketplaceUI;
+  const { element, request, showError, offerEditor, money, perSpot, calendarDate, listingPeriod } = window.MarketplaceUI;
   const list = byId("negotiations-list");
   const chat = byId("negotiation-chat");
   const placeholder = byId("negotiation-placeholder");
@@ -26,7 +26,22 @@
   const send = composer.querySelector("[type=submit]");
   const editor = byId("negotiation-editor");
   const editorNotice = byId("negotiation-editor-notice");
+  const feeDialog = byId("negotiation-fees");
+  const feeConfirm = byId("negotiation-fees-confirm");
+  const feeError = byId("negotiation-fees-error");
+  const collaborationDialog = byId("negotiation-collaboration");
+  const collaborationContent = byId("collaboration-content");
+  const collaborationError = byId("collaboration-error");
   const badgeText = { waiting: "Waiting", your_turn: "Your turn", agreed: "Agreed" };
+  const collaborationStatus = {
+    in_progress: "In progress", submitted: "Ready for review", revision_requested: "Revision requested", approved: "Approved"
+  };
+  const collaborationActivity = {
+    collaboration_deadline_set: "set the delivery deadline",
+    collaboration_submitted: "submitted a delivery",
+    collaboration_revision_requested: "requested a revision",
+    collaboration_approved: "approved the delivery"
+  };
   const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
   const timeFormat = new Intl.DateTimeFormat("en", { timeStyle: "short" });
   const summaryDateFormat = new Intl.DateTimeFormat("en", { month: "short", day: "numeric" });
@@ -37,6 +52,8 @@
   let hasEarlier = false;
   let selectionVersion = 0;
   let editorKey;
+  let reviewedOffer;
+  let collaborationVersion;
   let refreshing = false;
   let mutating = false;
   let signedIn = false;
@@ -90,6 +107,10 @@
     log.replaceChildren();
     composer.reset();
     closeEditor();
+    if (feeDialog.open) feeDialog.close();
+    reviewedOffer = undefined;
+    if (collaborationDialog.open) collaborationDialog.close();
+    collaborationContent.replaceChildren();
     showError(paneError, "");
   }
 
@@ -152,27 +173,183 @@
     return price;
   }
 
+  function contractUrl() {
+    return "/contract?negotiation=" + encodeURIComponent(thread.id);
+  }
+
   function renderDeal() {
     const deal = byId("negotiation-deal");
     const offer = thread.agreement || thread.currentOffer;
     const summary = element("div");
     summary.append(element("p", "negotiation-deal-label", thread.agreement ? "Agreed terms"
       : offer?.isMine ? "Offer sent" : offer ? "Offer received" : "Listed terms"), offerPrice(offer || thread.listing));
-    deal.replaceChildren(summary);
-    if (thread.agreement) {
-      deal.append(element("p", "field-hint", "No payment was made."));
-      return;
+    const period = listingPeriod(thread.listing);
+    if (period) summary.append(element("p", "field-hint", period));
+    if (thread.agreement) summary.append(element("p", "field-hint", "No payment was made."));
+    if (offer && thread.fee) {
+      const fees = action("Kollabri fees: " + thread.fee.rateBps / 100 + "% per side", () => reviewFees(offer));
+      fees.className = "negotiation-fee-link";
+      fees.setAttribute("aria-haspopup", "dialog");
+      summary.append(fees);
     }
+    deal.replaceChildren(summary);
     const buttons = element("div", "marketplace-offer-actions");
-    if (offer?.isMine) {
+    if (thread.agreement) {
+      if (thread.collaboration) buttons.append(action("Collaboration", openCollaboration));
+      const contract = element("a", "btn btn-primary btn-sm", "Sign contract");
+      contract.href = contractUrl();
+      buttons.append(contract);
+    } else if (offer?.isMine) {
       buttons.append(action("Edit offer", showEditor));
     } else if (offer) {
       buttons.append(action("Decline", () => decide(offer, "decline")),
-        action("Counter", showEditor), action("Accept", () => decide(offer, "accept"), true));
+        action("Counter", showEditor), action("Accept", () => reviewFees(offer, true), true));
     } else {
       buttons.append(action("Make an offer", showEditor, true));
     }
     deal.append(buttons);
+  }
+
+  const staleFeeReview = "The offer changed. Close this review and check the latest terms.";
+
+  function reviewFees(offer, accepting = false) {
+    const fee = thread.fee;
+    if (!fee) {
+      showError(paneError, "Could not load the fee breakdown. Refresh the conversation and try again.");
+      return;
+    }
+    reviewedOffer = offer;
+    const rate = fee.rateBps / 100;
+    const amount = (minor) => money(minor, thread.listing.currency);
+    const breakdown = element("dl", "marketplace-terms offer-fee-terms");
+    [
+      ["Offer amount", amount(offer.totalMinor)],
+      ["Kollabri fees in total", amount(fee.feeMinor * 2)],
+      ["Brand fee (" + rate + "% added)", "+ " + amount(fee.feeMinor)],
+      ["Creator fee (" + rate + "% deducted)", "- " + amount(fee.feeMinor)],
+      ["Brand total", amount(fee.brandTotalMinor)],
+      ["Creator receives", amount(fee.creatorNetMinor)]
+    ].forEach(([label, value]) => {
+      const row = element("div");
+      row.append(element("dt", "", label), element("dd", "", value));
+      breakdown.append(row);
+    });
+    byId("negotiation-fees-title").textContent = accepting ? "Review offer and fees" : "Offer fees";
+    const terms = byId("negotiation-fees-terms");
+    const period = listingPeriod(thread.listing);
+    terms.replaceChildren(offerPrice(offer));
+    if (period) terms.append(element("p", "field-hint", "Collaboration period: " + period));
+    terms.append(breakdown);
+    byId("negotiation-fees-close").textContent = accepting ? "Cancel" : "Close";
+    showError(feeError, "");
+    feeConfirm.hidden = !accepting;
+    feeConfirm.disabled = false;
+    feeDialog.showModal();
+  }
+
+  function openCollaboration() {
+    renderCollaboration();
+    byId("collaboration-contract").href = contractUrl();
+    collaborationDialog.showModal();
+  }
+
+  function collaborationForm(kind, label, field, submitLabel) {
+    const form = element("form", "collaboration-form");
+    const group = element("label", "field");
+    field.required = true;
+    group.append(element("span", "", label), field);
+    const button = element("button", "btn btn-secondary btn-sm", submitLabel);
+    button.type = "submit";
+    form.append(group, button);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      saveCollaboration(kind, { [field.name]: field.value }, button);
+    });
+    return form;
+  }
+
+  function renderCollaboration() {
+    const { status, dueDate, deliveryUrl, revisionNote, version } = thread.collaboration;
+    const isBrand = thread.listing.isMine ? thread.listing.ownerRole === "brand" : thread.listing.ownerRole === "creator";
+    collaborationVersion = version;
+    showError(collaborationError, "");
+    byId("collaboration-status").textContent = collaborationStatus[status];
+
+    const details = element("dl", "marketplace-terms collaboration-details");
+    const deadline = element("div");
+    const delivery = element("div");
+    const date = dueDate ? element("time", "", calendarDate(dueDate)) : "Not set";
+    if (dueDate) date.dateTime = dueDate;
+    const deliveryValue = element("dd");
+    if (deliveryUrl) {
+      const link = element("a", "", "Open delivery link");
+      link.href = deliveryUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      deliveryValue.append(link);
+    } else {
+      deliveryValue.textContent = "Not submitted";
+    }
+    const deadlineValue = element("dd");
+    deadlineValue.append(date);
+    deadline.append(element("dt", "", "Deadline"), deadlineValue);
+    delivery.append(element("dt", "", "Delivery"), deliveryValue);
+    details.append(deadline, delivery);
+    collaborationContent.replaceChildren(details);
+    if (revisionNote) {
+      const note = element("p", "collaboration-note");
+      note.append(element("strong", "", "Revision requested: "), revisionNote);
+      collaborationContent.append(note);
+    }
+
+    if ((status === "in_progress" || status === "revision_requested") && (!isBrand || !thread.listing.endDate)) {
+      const field = element("input");
+      field.type = isBrand ? "date" : "url";
+      field.name = isBrand ? "dueDate" : "deliveryUrl";
+      if (isBrand) {
+        field.min = new Date().toISOString().slice(0, 10);
+        field.value = dueDate || "";
+        collaborationContent.append(collaborationForm("set_deadline", "Delivery deadline", field, "Save deadline"));
+      } else {
+        field.maxLength = 2048;
+        field.placeholder = "https://";
+        collaborationContent.append(collaborationForm("submit", "HTTPS delivery link", field,
+          status === "revision_requested" ? "Submit revised delivery" : "Submit delivery"));
+      }
+    } else if (status === "submitted" && isBrand) {
+      const approve = action("Approve delivery", () => {
+        if (window.confirm("Approve this delivery and complete the collaboration?")) {
+          saveCollaboration("approve", {}, approve);
+        }
+      }, true);
+      const note = element("textarea");
+      note.name = "note";
+      note.rows = 3;
+      note.maxLength = 500;
+      collaborationContent.append(approve, collaborationForm("request_revision", "What needs to change?", note, "Request revision"));
+    }
+  }
+
+  const staleCollaboration = "The collaboration changed. Close and reopen to see the latest details.";
+
+  async function saveCollaboration(kind, fields, button) {
+    if (thread?.collaboration?.version !== collaborationVersion) {
+      showError(collaborationError, staleCollaboration);
+      return;
+    }
+    showError(collaborationError, "");
+    button.disabled = true;
+    try {
+      const saved = await mutate("/collaboration", { action: kind, version: collaborationVersion, ...fields });
+      if (saved && collaborationDialog.open && button.isConnected) {
+        renderCollaboration();
+        byId("collaboration-title").focus();
+      }
+    } catch (err) {
+      if (collaborationDialog.open && button.isConnected) showError(collaborationError, err.message);
+    } finally {
+      button.disabled = false;
+    }
   }
 
   function renderHistory(prepending) {
@@ -198,6 +375,14 @@
         const decision = element("p", "negotiation-decision", author + " " + entry.kind + " the offer");
         decision.append(time);
         children.push(decision);
+        continue;
+      }
+      const activity = collaborationActivity[entry.kind];
+      if (activity) {
+        const update = element("div", "negotiation-decision");
+        update.append(element("div", "", author + " " + activity), time);
+        if (entry.text) update.append(element("div", "collaboration-note", entry.text));
+        children.push(update);
         continue;
       }
       const row = element("div", "chat-bubble-row " + (entry.isMine ? "is-mine" : "is-theirs"));
@@ -241,13 +426,21 @@
     byId("negotiation-avatar").textContent = initials(thread.partnerName);
     const listing = byId("negotiation-listing");
     listing.textContent = thread.listing.title;
-    listing.href = "marketplace.html?listing=" + encodeURIComponent(thread.listing.id);
+    listing.href = "/marketplace?listing=" + encodeURIComponent(thread.listing.id);
     chat.hidden = false;
     placeholder.hidden = true;
     document.body.classList.add("inbox-has-thread");
     if (oldKey !== offerKey(thread)) renderDeal();
     if (editor.open && editorKey !== offerKey(thread)) {
       showError(editorNotice, "Terms changed while you were editing. Close this draft and respond to the latest offer.");
+    }
+    const reviewTarget = feeConfirm.hidden ? thread.currentOffer || thread.agreement : thread.currentOffer;
+    if (feeDialog.open && reviewedOffer?.id !== reviewTarget?.id) {
+      feeConfirm.disabled = true;
+      showError(feeError, staleFeeReview);
+    }
+    if (collaborationDialog.open && collaborationVersion !== thread.collaboration?.version) {
+      showError(collaborationError, staleCollaboration);
     }
     renderHistory(false);
     if (openingChat) partner.focus({ preventScroll: true });
@@ -292,7 +485,7 @@
   }
 
   function sessionExpired() {
-    byId("negotiations-sign-in").href = "login.html?messages=1" + (selected ? "&negotiation=" + encodeURIComponent(selected) : "");
+    byId("negotiations-sign-in").href = "/login?messages=1" + (selected ? "&negotiation=" + encodeURIComponent(selected) : "");
     gate("Log in to see your private messages and offers.", true, false);
   }
 
@@ -363,13 +556,25 @@
   }
 
   async function decide(offer, choice) {
-    const currency = thread.listing.currency;
-    if (choice === "accept" && !window.confirm("Accept " + money(offer.totalMinor, currency) + " for "
-      + offer.spotCount + (offer.spotCount === 1 ? " spot?" : " spots?") + " No payment will be made.")) return;
+    const accepting = choice === "accept";
+    if (accepting) {
+      if (!offer || thread?.currentOffer?.id !== offer.id) {
+        showError(feeError, staleFeeReview);
+        return;
+      }
+      showError(feeError, "");
+      feeConfirm.disabled = true;
+    }
     try {
-      if (await mutate("/offers/" + encodeURIComponent(offer.id) + "/decision", { action: choice })) closeEditor();
+      if (await mutate("/offers/" + encodeURIComponent(offer.id) + "/decision", { action: choice })) {
+        if (accepting && feeDialog.open) feeDialog.close();
+        closeEditor();
+      }
     } catch (err) {
-      showError(paneError, err.message);
+      if (!accepting) showError(paneError, err.message);
+      else if (feeDialog.open) showError(feeError, err.message);
+    } finally {
+      if (accepting && thread?.currentOffer?.id === offer.id) feeConfirm.disabled = false;
     }
   }
 
@@ -406,6 +611,7 @@
     event.preventDefault();
     closeEditor();
   });
+  feeConfirm.addEventListener("click", () => decide(reviewedOffer, "accept"));
   byId("negotiations-retry").addEventListener("click", refresh);
   log.addEventListener("scroll", markVisibleRead);
   previous.addEventListener("click", async () => {

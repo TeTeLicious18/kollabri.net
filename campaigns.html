@@ -4,39 +4,47 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Sample Brand Campaigns</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Preview sample campaign briefs and visit the live Kollabri marketplace to apply.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a class="logo" href="index.html#top">Kollabri</a>
+      <a class="logo" href="/#top">Kollabri</a>
       <ul class="nav-links">
-        <li><a href="index.html#top">Home</a></li>
-        <li><a href="creators.html">My creator profile</a></li>
-        <li><a href="messages.html">Messages</a></li>
+        <li><a href="/#top">Home</a></li>
+        <li><a href="/creators">My creator profile</a></li>
+        <li><a href="/messages">Messages</a></li>
         <li><a href="#campaign-listings">Announcements</a></li>
-        <li><a href="creators.html#how-it-works">How it works</a></li>
-        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
-        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+        <li><a href="/creators#how-it-works">How it works</a></li>
+        <li class="nav-guest-only"><a href="/login">Log in</a></li>
+        <li class="nav-guest-only"><a href="/login?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
     </nav>
   </header>
 
   <main>
-    <section class="page-hero creator-hero container reveal">
-      <span class="showcase-eyebrow creator-theme">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Campaign Examples
-      </span>
-      <h1>Sample <span class="showcase-accent-text creator-gradient">campaigns</span></h1>
-      <p class="subtitle">
-        Preview example deliverables, audiences, and budgets. To apply with your creator profile, open a live campaign.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="marketplace.html?role=brand">Browse live campaigns</a>
-        <a class="btn btn-secondary" href="creators.html">Back to creator profile</a>
+    <section class="page-hero creator-hero container reveal has-art">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow creator-theme">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Campaign Examples
+        </span>
+        <h1>Sample <span class="showcase-accent-text creator-gradient">campaigns</span></h1>
+        <p class="subtitle">
+          Preview example deliverables, audiences, and budgets. To apply with your creator profile, open a live campaign.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/marketplace?role=brand">Browse live campaigns</a>
+          <a class="btn btn-secondary" href="/creators">Back to creator profile</a>
+        </div>
       </div>
+      <picture class="hero-art" aria-hidden="true">
+        <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/campaigns-static.svg">
+        <img src="img/illustrations/campaigns.svg" width="520" height="420" alt="" decoding="async">
+      </picture>
     </section>
 
     <section id="campaign-filters" class="form-section container reveal">
@@ -67,8 +75,8 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/site.js?v=clean-urls-1"></script>
   <script src="js/campaigns-data.js"></script>
-  <script src="js/campaigns.js"></script>
+  <script src="js/campaigns.js?v=clean-urls-1"></script>
 </body>
 </html>

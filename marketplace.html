@@ -4,36 +4,44 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri - Marketplace</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Browse creator rates and brand briefs, then negotiate a partnership on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
-  <link rel="stylesheet" href="css/marketplace-inbox.css?v=inbox-1">
+  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <link rel="stylesheet" href="css/marketplace-inbox.css?v=brief-dates-1">
+  <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a class="logo" href="index.html">Kollabri</a>
+      <a class="logo" href="/">Kollabri</a>
       <ul class="nav-links">
-        <li><a href="brands.html">For Brands</a></li>
-        <li><a href="creators.html">For Creators</a></li>
-        <li><a href="marketplace.html" aria-current="page">Marketplace</a></li>
-        <li><a href="messages.html?view=negotiations">Messages</a></li>
-        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
-        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+        <li><a href="/brands">For Brands</a></li>
+        <li><a href="/creators">For Creators</a></li>
+        <li><a href="/marketplace" aria-current="page">Marketplace</a></li>
+        <li><a href="/messages?view=negotiations">Messages</a></li>
+        <li class="nav-guest-only"><a href="/login">Log in</a></li>
+        <li class="nav-guest-only"><a href="/login?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
     </nav>
   </header>
 
   <main>
-    <section class="page-hero container reveal">
-      <span class="showcase-eyebrow"><span class="showcase-dot" aria-hidden="true"></span> Partnership Marketplace</span>
-      <h1>Find a brief. <span class="showcase-accent-text">Set your rate.</span></h1>
-      <p class="subtitle">Start a private chat right from a listing. Your first offer uses the listed price and number of spots, and you can adjust both in chat.</p>
-      <div class="hero-actions">
-        <button type="button" class="btn btn-primary" id="marketplace-post" hidden>Post a listing</button>
-        <a class="btn btn-primary" id="marketplace-sign-in" href="login.html?post=1" hidden>Log in to post</a>
-        <a class="btn btn-secondary" href="messages.html?view=negotiations">Open messages</a>
+    <section class="page-hero container reveal has-art">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow"><span class="showcase-dot" aria-hidden="true"></span> Partnership Marketplace</span>
+        <h1>Find a brief. <span class="showcase-accent-text">Set your rate.</span></h1>
+        <p class="subtitle">Start a private chat right from a listing. Your first offer uses the listed price and number of spots, and you can adjust both in chat.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="marketplace-post" hidden>Post a listing</button>
+          <a class="btn btn-primary" id="marketplace-sign-in" href="/login?post=1" hidden>Log in to post</a>
+          <a class="btn btn-secondary" href="/messages?view=negotiations">Open messages</a>
+        </div>
+        <p class="marketplace-error" id="marketplace-session-error" role="alert" hidden></p>
       </div>
-      <p class="marketplace-error" id="marketplace-session-error" role="alert" hidden></p>
+      <picture class="hero-art" aria-hidden="true">
+        <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/campaigns-static.svg">
+        <img src="img/illustrations/campaigns.svg" width="520" height="420" alt="" decoding="async">
+      </picture>
     </section>
 
     <section class="container marketplace-board" aria-labelledby="marketplace-board-title">
@@ -138,6 +146,20 @@
             <span id="post-listing-count-label">Number of spots</span>
             <input name="spotCount" type="number" min="1" max="100" step="1" value="1" required>
           </label>
+          <fieldset class="field-wide" id="post-listing-schedule" hidden disabled>
+            <legend>Collaboration period</legend>
+            <div class="field-grid">
+              <label class="field">
+                <span>Start date</span>
+                <input name="startDate" type="date" max="9999-12-31" required>
+              </label>
+              <label class="field">
+                <span>End date (delivery deadline)</span>
+                <input name="endDate" type="date" max="9999-12-31" required>
+              </label>
+            </div>
+            <p class="field-hint">Creators see both dates before applying. The contract uses the dates from this brief.</p>
+          </fieldset>
           <output class="marketplace-price-preview" id="post-listing-preview">Enter an amount to see the package price.</output>
         </div>
         <p class="field-hint">The title, description and price are public. Keep contact details in private chat.</p>
@@ -150,8 +172,8 @@
   <footer class="site-footer">
     <div class="container"><p>&copy; 2026 Kollabri. All rights reserved.</p></div>
   </footer>
-  <script src="js/site.js?v=compact-nav-1"></script>
-  <script src="js/marketplace-ui.js"></script>
-  <script src="js/marketplace-campaigns.js?v=compact-nav-1"></script>
+  <script src="js/site.js?v=clean-urls-1"></script>
+  <script src="js/marketplace-ui.js?v=brief-dates-1"></script>
+  <script src="js/marketplace-campaigns.js?v=brief-dates-1"></script>
 </body>
 </html>

@@ -4,36 +4,44 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Post a Brand Campaign</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Publish a brand campaign listing on Kollabri so creators can review your brief and apply.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a class="logo" href="index.html#top">Kollabri</a>
+      <a class="logo" href="/#top">Kollabri</a>
       <ul class="nav-links">
-        <li><a href="index.html#top">Home</a></li>
-        <li><a href="brands.html">For Brands</a></li>
-        <li><a href="discover.html">Discover creators</a></li>
-        <li><a href="messages.html">Messages</a></li>
-        <li><a href="brands.html#how-it-works">How it works</a></li>
-        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
-        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+        <li><a href="/#top">Home</a></li>
+        <li><a href="/brands">For Brands</a></li>
+        <li><a href="/discover">Discover creators</a></li>
+        <li><a href="/messages">Messages</a></li>
+        <li><a href="/brands#how-it-works">How it works</a></li>
+        <li class="nav-guest-only"><a href="/login">Log in</a></li>
+        <li class="nav-guest-only"><a href="/login?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
     </nav>
   </header>
 
   <main>
-    <section class="page-hero container reveal">
-      <span class="showcase-eyebrow">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Campaign Publisher
-      </span>
-      <h1>Post a <span class="showcase-accent-text">brand campaign</span></h1>
-      <p class="subtitle">
-        Fill in your brand details and campaign brief to publish an announcement
-        that creators can browse, inspect, and apply to.
-      </p>
+    <section class="page-hero container reveal has-art">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Campaign Publisher
+        </span>
+        <h1>Post a <span class="showcase-accent-text">brand campaign</span></h1>
+        <p class="subtitle">
+          Fill in your brand details and campaign brief to publish an announcement
+          that creators can browse, inspect, and apply to.
+        </p>
+      </div>
+      <picture class="hero-art" aria-hidden="true">
+        <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/post-campaign-static.svg">
+        <img src="img/illustrations/post-campaign.svg" width="520" height="420" alt="" decoding="async">
+      </picture>
     </section>
 
     <form id="post-campaign-form" novalidate>
@@ -165,8 +173,8 @@
           <h3 id="published-title">Campaign published</h3>
           <p class="section-hint" id="published-summary"></p>
           <div class="section-cta-group">
-            <a class="btn btn-primary btn-sm" id="published-view-link" href="campaigns.html">Open campaign page</a>
-            <a class="btn btn-secondary btn-sm" href="campaigns.html">See all campaigns</a>
+            <a class="btn btn-primary btn-sm" id="published-view-link" href="/campaigns">Open campaign page</a>
+            <a class="btn btn-secondary btn-sm" href="/campaigns">See all campaigns</a>
           </div>
         </div>
       </section>
@@ -179,8 +187,8 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/site.js?v=clean-urls-1"></script>
   <script src="js/campaigns-data.js"></script>
-  <script src="js/post-campaign.js"></script>
+  <script src="js/post-campaign.js?v=clean-urls-1"></script>
 </body>
 </html>

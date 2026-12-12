@@ -76,7 +76,7 @@
         "Your announcement is now visible in the creator campaign list and has its own dedicated page.";
       document.getElementById("published-view-link").setAttribute(
         "href",
-        "campaign.html?id=" + encodeURIComponent(created.id)
+        "/campaign?id=" + encodeURIComponent(created.id)
       );
 
       publishedCard.hidden = false;

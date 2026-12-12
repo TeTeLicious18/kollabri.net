@@ -4,42 +4,44 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Brand Profile</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Explore brand details, creator partnership preferences, and active campaign announcements on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a class="logo" href="index.html#top">Kollabri</a>
+      <a class="logo" href="/#top">Kollabri</a>
       <ul class="nav-links">
-        <li><a href="index.html#top">Home</a></li>
-        <li><a href="marketplace.html?role=brand">Open campaigns</a></li>
-        <li><a href="messages.html">Messages</a></li>
-        <li><a href="creators.html">For Creators</a></li>
-        <li><a href="creators.html#how-it-works">How it works</a></li>
-        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
-        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+        <li><a href="/#top">Home</a></li>
+        <li><a href="/marketplace?role=brand">Open campaigns</a></li>
+        <li><a href="/messages">Messages</a></li>
+        <li><a href="/creators">For Creators</a></li>
+        <li><a href="/creators#how-it-works">How it works</a></li>
+        <li class="nav-guest-only"><a href="/login">Log in</a></li>
+        <li class="nav-guest-only"><a href="/login?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
     </nav>
   </header>
 
   <main class="container">
     <p class="back-link-row">
-      <a href="index.html#top">&larr; Back to home</a>
+      <a href="/#top">&larr; Back to home</a>
       <span class="back-sep">·</span>
-      <a href="marketplace.html?role=brand">All open campaigns</a>
+      <a href="/marketplace?role=brand">All open campaigns</a>
     </p>
 
     <div id="brand-not-found" class="empty-state" hidden>
       <h2>Brand profile not found</h2>
       <p>We couldn't find that brand in the sample directory.</p>
       <p class="section-cta">
-        <a class="btn btn-primary btn-sm" href="marketplace.html?role=brand">Browse open campaigns</a>
+        <a class="btn btn-primary btn-sm" href="/marketplace?role=brand">Browse open campaigns</a>
       </p>
     </div>
 
     <article id="brand-profile-view" hidden>
-      <section class="profile-hero-card detail-hero reveal">
+      <section class="profile-hero-card detail-hero reveal has-art">
         <div class="profile-hero-top">
           <div class="profile-hero-avatar" id="br-avatar"></div>
           <div class="profile-hero-main">
@@ -53,6 +55,10 @@
             <p class="profile-bio" id="br-bio"></p>
           </div>
         </div>
+        <picture class="hero-art" aria-hidden="true">
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/brand-profile-static.svg">
+          <img src="img/illustrations/brand-profile.svg" width="520" height="420" alt="" decoding="async">
+        </picture>
       </section>
 
       <section class="form-section reveal">
@@ -82,7 +88,7 @@
         <p class="section-hint" id="br-campaigns-hint"></p>
         <div class="campaign-list" id="br-campaigns-list" data-reveal-grid></div>
         <div class="section-cta">
-          <a class="btn btn-secondary btn-sm" href="marketplace.html?role=brand">See live campaigns</a>
+          <a class="btn btn-secondary btn-sm" href="/marketplace?role=brand">See live campaigns</a>
         </div>
       </section>
     </article>
@@ -94,9 +100,9 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/site.js?v=clean-urls-1"></script>
   <script src="js/campaigns-data.js"></script>
   <script src="js/profiles-data.js"></script>
-  <script src="js/brand-profile.js"></script>
+  <script src="js/brand-profile.js?v=clean-urls-1"></script>
 </body>
 </html>

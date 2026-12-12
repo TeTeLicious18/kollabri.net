@@ -73,7 +73,7 @@
         brand.name + " currently has " + matching.length + " open campaign announcement(s).";
       listEl.innerHTML = matching
         .map(function (c) {
-          var url = "campaign.html?id=" + encodeURIComponent(c.id);
+          var url = "/campaign?id=" + encodeURIComponent(c.id);
           return (
             '<div class="brand-campaign-card">' +
             "<div>" +

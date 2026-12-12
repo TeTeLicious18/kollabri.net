@@ -4,42 +4,44 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Creator Profile</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="View creator profile, connected social channels, audience reach, and partnership interests on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a class="logo" href="index.html#top">Kollabri</a>
+      <a class="logo" href="/#top">Kollabri</a>
       <ul class="nav-links">
-        <li><a href="index.html#top">Home</a></li>
-        <li><a href="discover.html">Discover creators</a></li>
-        <li><a href="messages.html">Messages</a></li>
-        <li><a href="brands.html">For Brands</a></li>
-        <li><a href="brands.html#how-it-works">How it works</a></li>
-        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
-        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+        <li><a href="/#top">Home</a></li>
+        <li><a href="/discover">Discover creators</a></li>
+        <li><a href="/messages">Messages</a></li>
+        <li><a href="/brands">For Brands</a></li>
+        <li><a href="/brands#how-it-works">How it works</a></li>
+        <li class="nav-guest-only"><a href="/login">Log in</a></li>
+        <li class="nav-guest-only"><a href="/login?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
     </nav>
   </header>
 
   <main class="container">
     <p class="back-link-row">
-      <a href="index.html#top">&larr; Back to home</a>
+      <a href="/#top">&larr; Back to home</a>
       <span class="back-sep">·</span>
-      <a href="discover.html">All creators</a>
+      <a href="/discover">All creators</a>
     </p>
 
     <div id="creator-not-found" class="empty-state" hidden>
       <h2>Creator profile not found</h2>
       <p>We couldn't find that creator in the sample catalogue.</p>
       <p class="section-cta">
-        <a class="btn btn-primary btn-sm" href="discover.html">Browse all creators</a>
+        <a class="btn btn-primary btn-sm" href="/discover">Browse all creators</a>
       </p>
     </div>
 
     <article id="creator-profile-view" hidden>
-      <section class="profile-hero-card detail-hero reveal">
+      <section class="profile-hero-card detail-hero reveal has-art">
         <div class="profile-hero-top">
           <div class="profile-hero-avatar" id="cr-avatar"></div>
           <div class="profile-hero-main">
@@ -52,6 +54,10 @@
             <div class="creator-meta campaign-tags" id="cr-primary-tags"></div>
           </div>
         </div>
+        <picture class="hero-art" aria-hidden="true">
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/creator-profile-static.svg">
+          <img src="img/illustrations/creator-profile.svg" width="520" height="420" alt="" decoding="async">
+        </picture>
       </section>
 
       <section class="form-section reveal">
@@ -135,7 +141,7 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/site.js?v=clean-urls-1"></script>
   <script src="js/profiles-data.js"></script>
   <script src="js/creator-profile.js"></script>
 </body>

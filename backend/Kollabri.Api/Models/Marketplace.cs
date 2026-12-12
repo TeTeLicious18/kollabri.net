@@ -13,6 +13,8 @@ public sealed class MarketplaceListing
     public required string Currency { get; init; }
     public int SpotCount { get; init; }
     public long TotalMinor { get; init; }
+    public DateOnly? StartDate { get; init; }
+    public DateOnly? EndDate { get; init; }
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? ClosedAt { get; set; }
 }
@@ -26,6 +28,11 @@ public sealed class MarketplaceNegotiation
     public required string InitiatorName { get; init; }
     public Guid? ActiveOfferId { get; set; }
     public Guid? AcceptedOfferId { get; set; }
+    public string? CollaborationStatus { get; set; }
+    public DateOnly? CollaborationDueDate { get; set; }
+    public string? CollaborationDeliveryUrl { get; set; }
+    public string? CollaborationRevisionNote { get; set; }
+    public int CollaborationVersion { get; set; }
     public int Revision { get; set; }
     public int InitiatorReadSequence { get; set; }
     public int OwnerReadSequence { get; set; }

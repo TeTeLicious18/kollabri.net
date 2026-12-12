@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Kollabri - Contract de colaborare</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <link rel="stylesheet" href="css/contract.css?v=2">
+  <script src="js/bg.js?v=1" defer></script>
+  <script src="js/marketplace-ui.js?v=brief-dates-1" defer></script>
+  <script src="js/contract.js?v=brief-dates-1" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container nav" aria-label="Navigare">
+      <a class="logo" href="/">Kollabri</a>
+      <a id="contract-back" href="/messages">Înapoi la conversație</a>
+    </nav>
+  </header>
+  <main class="container contract-page">
+    <section class="form-section contract-intro">
+      <h1>Generează contractul de colaborare</h1>
+      <p>Model pentru colaborări comerciale între SRL sau PFA înregistrate în România, inclusiv SRL–SRL. Modelul nu este validat de un avocat. Verifică termenii cu cealaltă parte și cu un avocat înainte de semnare. Datele completate mai jos nu se trimit și nu se salvează în Kollabri.</p>
+      <p id="contract-status" role="status">Se încarcă oferta acceptată...</p>
+      <p id="contract-load-error" role="alert" hidden></p>
+      <a class="btn btn-primary" id="contract-login" hidden>Autentifică-te pentru a continua</a>
+      <details>
+        <summary>Surse juridice pentru model</summary>
+        <ul>
+          <li><a href="https://legislatie.just.ro/Public/DetaliiDocument/130143" target="_blank" rel="noopener noreferrer">Codul civil, art. 1178, 1179 și 1270</a></li>
+          <li><a href="https://legislatie.just.ro/Public/DetaliiDocument/221527" target="_blank" rel="noopener noreferrer">Legea nr. 8/1996, art. 11 și 40–44: drepturi de autor</a></li>
+          <li><a href="https://legislatie.just.ro/Public/DetaliiDocument/146555" target="_blank" rel="noopener noreferrer">Legea nr. 72/2013, art. 3 și 5: recepție și plată</a></li>
+          <li><a href="https://legislatie.just.ro/Public/DetaliiDocument/254146" target="_blank" rel="noopener noreferrer">Legea nr. 363/2007, anexa nr. 1 pct. 11: publicitate mascată</a></li>
+          <li><a href="https://legislatie.just.ro/Public/DetaliiDocument/285178" target="_blank" rel="noopener noreferrer">Legea nr. 214/2024, art. 4: semnături electronice</a> și <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02014R0910-20241018" target="_blank" rel="noopener noreferrer">eIDAS, art. 25</a></li>
+        </ul>
+      </details>
+    </section>
+
+    <form class="form-section contract-form" id="contract-form" method="post" autocomplete="off" novalidate hidden>
+      <h2>Oferta acceptată</h2>
+      <p id="contract-offer"></p>
+      <p class="field-hint" id="contract-schedule" hidden></p>
+      <label class="field">
+        <span>Tipurile părților (brand – creator)</span>
+        <select name="partyTypes" required>
+          <option value="">Alege combinația</option>
+          <option value="SRL-SRL">SRL – SRL</option>
+          <option value="SRL-PFA">SRL – PFA</option>
+          <option value="PFA-SRL">PFA – SRL</option>
+          <option value="PFA-PFA">PFA – PFA</option>
+        </select>
+      </label>
+      <div class="contract-parties">
+        <fieldset class="field-grid" id="contract-brand"><legend>Brand (Beneficiar)</legend></fieldset>
+        <fieldset class="field-grid" id="contract-creator"><legend>Creator (Prestator)</legend></fieldset>
+      </div>
+      <fieldset class="field-grid">
+        <legend>Livrabile și plată</legend>
+        <label class="field field-wide">
+          <span>Ce se livrează și cine publică</span>
+          <textarea name="deliverables" rows="4" maxlength="1600" required></textarea>
+          <span class="field-hint">Confirmă descrierea, canalele și calendarul. Dacă nu se publică, precizează că materialele se predau doar brandului.</span>
+        </label>
+        <label class="field">
+          <span>Termen de predare</span>
+          <input type="date" name="dueDate" max="9999-12-31" required>
+        </label>
+        <label class="field">
+          <span>Termen de verificare (zile calendaristice)</span>
+          <input type="number" name="reviewDays" min="1" max="30" step="1" required>
+        </label>
+        <label class="field">
+          <span>Runde de ajustări incluse</span>
+          <input type="number" name="revisions" min="0" step="1" max="99" required>
+        </label>
+        <label class="field">
+          <span>Termen de plată (zile calendaristice)</span>
+          <input type="number" name="paymentDays" min="1" max="60" step="1" required>
+          <span class="field-hint">De la primirea facturii comunicate conform legii, după recepție.</span>
+        </label>
+        <label class="field">
+          <span>Regimul TVA pentru suma acceptată</span>
+          <select name="vat" required>
+            <option value="">Alege regimul aplicabil</option>
+            <option value="included">TVA inclusă</option>
+            <option value="excluded">TVA se adaugă</option>
+            <option value="not-applicable">TVA nu se aplică</option>
+          </select>
+        </label>
+      </fieldset>
+      <fieldset class="field-grid">
+        <legend>Drepturi de utilizare</legend>
+        <label class="field field-wide">
+          <span>Poate brandul publica materialele?</span>
+          <select name="reuse" required>
+            <option value="">Alege drepturile agreate</option>
+            <option value="none">Nu acordăm drepturi de publicare brandului</option>
+            <option value="organic">Licență neexclusivă pentru publicare organică</option>
+          </select>
+          <span class="field-hint">Reclamele plătite, exclusivitatea și alte utilizări nu sunt acoperite de acest model.</span>
+        </label>
+      </fieldset>
+      <fieldset class="field-grid" id="contract-license" hidden disabled>
+        <legend>Limitele licenței de publicare</legend>
+        <label class="field">
+          <span>Canalele proprii ale brandului</span>
+          <input name="channels" maxlength="200" required>
+        </label>
+        <label class="field">
+          <span>Teritoriul agreat</span>
+          <input name="territory" maxlength="140" required>
+        </label>
+        <label class="field">
+          <span>Durata licenței (luni de la plata integrală)</span>
+          <input type="number" name="licenseMonths" min="1" max="120" step="1" required>
+        </label>
+        <label class="field">
+          <span>Remunerația pentru licență (inclusă în ofertă)</span>
+          <input name="licenseAmount" inputmode="decimal" maxlength="10" required>
+          <span class="field-hint">În moneda ofertei, fără separator de mii (de exemplu 200,00).</span>
+        </label>
+      </fieldset>
+      <button type="submit" class="btn btn-primary">Previzualizează contractul</button>
+    </form>
+
+    <section id="contract-preview" hidden>
+      <div class="form-section contract-print-controls">
+        <h2 id="contract-preview-heading" tabindex="-1">Verifică înainte de semnare</h2>
+        <p>Folosește aceeași versiune pentru ambele părți. Generatorul nu aplică nicio semnătură.</p>
+        <button type="button" class="btn btn-primary" id="contract-print" data-print-contract>Tipărește pentru semnătură de mână</button>
+        <details>
+          <summary>Semnătură electronică calificată</summary>
+          <p>Alege „Salvează ca PDF” în dialog. Semnați același PDF în afara Kollabri și păstrați fișierul electronic semnat; o copie tipărită nu păstrează semnăturile electronice.</p>
+          <p><a href="https://eidas.ec.europa.eu/efda/tl-browser/" target="_blank" rel="noopener noreferrer">Lista UE a furnizorilor de servicii de încredere</a></p>
+          <button type="button" class="btn btn-secondary" id="contract-sign-pdf" data-print-contract>Pregătește PDF-ul pentru semnare</button>
+        </details>
+      </div>
+      <article id="contract-document" class="contract-paper" aria-label="Contractul generat"></article>
+    </section>
+  </main>
+
+  <template id="contract-party-fields">
+    <label class="field field-wide">
+      <span>CUI / CIF</span>
+      <input name="taxId" pattern="([Rr][Oo] ?)?[0-9]{2,10}" maxlength="13" title="CUI sau CIF de 2–10 cifre, cu prefix RO opțional" required>
+    </label>
+    <label class="field field-wide">
+      <span>Denumirea legală (nu numele de profil)</span>
+      <input name="legalName" maxlength="160" required>
+    </label>
+    <label class="field field-wide">
+      <span>Sediul în România</span>
+      <input name="address" maxlength="250" required>
+    </label>
+    <label class="field">
+      <span>Numele semnatarului autorizat</span>
+      <input name="signer" maxlength="120" required>
+    </label>
+    <label class="field">
+      <span>Calitatea semnatarului</span>
+      <input name="capacity" maxlength="100" placeholder="De ex. administrator sau titular" required>
+    </label>
+  </template>
+</body>
+</html>

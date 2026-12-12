@@ -206,6 +206,8 @@
 (function () {
   "use strict";
 
+  var premiumPrice = "\u20ac4.99 / month";
+
   function navLink(label, href) {
     var item = document.createElement("li");
     var link = document.createElement("a");
@@ -216,9 +218,15 @@
   }
 
   function setupNavMenu(navLinks) {
-    var marketplace = navLinks.querySelector('a[href="marketplace.html"]');
-    var marketplaceItem = marketplace ? marketplace.parentElement : navLink("Marketplace", "marketplace.html");
-    var signIn = navLinks.querySelector('.nav-guest-only a[href="login.html"]');
+    // Older cached pages may still contain relative .html links.
+    navLinks.querySelectorAll("a[href]").forEach(function (link) {
+      var href = link.getAttribute("href");
+      var legacy = /^([a-z][a-z-]*)\.html(?=[?#]|$)/.exec(href);
+      if (legacy) link.setAttribute("href", "/" + (legacy[1] === "index" ? "" : legacy[1]) + href.slice(legacy[0].length));
+    });
+    var marketplace = navLinks.querySelector('a[href="/marketplace"]');
+    var marketplaceItem = marketplace ? marketplace.parentElement : navLink("Marketplace", "/marketplace");
+    var signIn = navLinks.querySelector('.nav-guest-only a[href="/login"]');
     var menu = document.createElement("li");
     menu.className = "account-menu";
     menu.innerHTML =
@@ -226,12 +234,19 @@
       '<ul class="account-menu-dropdown" id="site-menu-links" hidden></ul>';
     var trigger = menu.firstElementChild;
     var dropdown = menu.lastElementChild;
+    var premiumItem = document.createElement("li");
+    var premiumButton = document.createElement("button");
+    premiumButton.type = "button";
+    premiumButton.textContent = "Join Premium - " + premiumPrice;
+    premiumButton.setAttribute("aria-haspopup", "dialog");
+    premiumItem.appendChild(premiumButton);
 
     Array.from(navLinks.children).forEach(function (item) {
       if (item === marketplaceItem || item === signIn?.parentElement) return;
-      if (item.querySelector('a[href="index.html#top"]')) item.remove();
+      if (item.querySelector('a[href="/#top"]')) item.remove();
       else dropdown.appendChild(item);
     });
+    dropdown.appendChild(premiumItem);
     navLinks.prepend(marketplaceItem);
     navLinks.appendChild(menu);
 
@@ -243,6 +258,10 @@
 
     trigger.addEventListener("click", function () {
       setOpen(dropdown.hidden);
+    });
+    premiumButton.addEventListener("click", function () {
+      setOpen(false);
+      openPremiumPreview(trigger);
     });
     document.addEventListener("click", function (event) {
       if (!menu.contains(event.target) || event.target.closest(".account-menu-dropdown a")) setOpen(false);
@@ -256,6 +275,24 @@
       trigger.focus();
     });
     return dropdown;
+  }
+
+  function openPremiumPreview(trigger) {
+    var dialog = document.getElementById("premium-preview");
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.className = "glass-dialog";
+      dialog.id = "premium-preview";
+      dialog.setAttribute("aria-labelledby", "premium-preview-title");
+      dialog.innerHTML =
+        '<h2 id="premium-preview-title">Kollabri Premium</h2>' +
+        '<p><strong>' + premiumPrice + '</strong></p>' +
+        '<p>Coming soon. Subscriptions and payments are not available yet.</p>' +
+        '<form method="dialog"><button type="submit" class="btn btn-secondary" autofocus>Close</button></form>';
+      dialog.addEventListener("close", function () { trigger.focus(); });
+      document.body.appendChild(dialog);
+    }
+    dialog.showModal();
   }
 
   function setupMessageBadge(link) {
@@ -313,15 +350,15 @@
 
     if (!dropdown) return;
 
-    var messagesLink = dropdown.querySelector('a[href="messages.html"], a[href="messages.html?view=negotiations"]');
-    var messagesItem = messagesLink ? messagesLink.parentElement : navLink("Messages", "messages.html");
+    var messagesLink = dropdown.querySelector('a[href="/messages"], a[href="/messages?view=negotiations"]');
+    var messagesItem = messagesLink ? messagesLink.parentElement : navLink("Messages", "/messages");
     dropdown.parentElement.before(messagesItem);
     if (user.role === "brand") {
-      messagesItem.before(navLink("My campaigns", "marketplace.html?mine=1"));
+      messagesItem.before(navLink("My campaigns", "/marketplace?mine=1"));
     }
     setupMessageBadge(messagesItem.firstElementChild);
 
-    var profileHref = user.role === "brand" ? "brands.html" : "creators.html";
+    var profileHref = user.role === "brand" ? "/brands" : "/creators";
     var profileLabel = user.role === "brand" ? "My brand profile" : "My profile";
     var existingProfile = dropdown.querySelector('a[href="' + profileHref + '"]');
     if (existingProfile) existingProfile.parentElement.remove();
@@ -348,4 +385,37 @@
   }
 
   setupAccountNav();
+})();
+
+(function () {
+  "use strict";
+
+  var spotlight = document.getElementById("featured-spotlight");
+  if (!spotlight) return;
+  var playback = document.getElementById("spotlight-playback");
+  var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var paused = false;
+
+  spotlight.querySelectorAll(".spotlight-track").forEach(function (track) {
+    var copy = track.firstElementChild.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    copy.querySelectorAll("a").forEach(function (link) { link.tabIndex = -1; });
+    track.appendChild(copy);
+  });
+
+  function updatePlayback() {
+    spotlight.classList.toggle("is-scrolling", !paused && !motion.matches);
+    playback.hidden = motion.matches;
+    playback.textContent = paused ? "Resume scrolling" : "Pause scrolling";
+  }
+
+  playback.addEventListener("click", function () {
+    paused = !paused;
+    if (!paused) {
+      spotlight.querySelectorAll(".spotlight-viewport").forEach(function (viewport) { viewport.scrollLeft = 0; });
+    }
+    updatePlayback();
+  });
+  motion.addEventListener("change", updatePlayback);
+  updatePlayback();
 })();

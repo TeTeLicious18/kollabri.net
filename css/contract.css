@@ -1,0 +1,113 @@
+.contract-page {
+  max-width: 920px;
+  padding-block: 1.5rem 3rem;
+}
+
+.contract-intro h1,
+.contract-paper h1 {
+  margin-top: 0;
+  line-height: 1.25;
+}
+
+:is(.contract-intro, .contract-print-controls) details {
+  margin-top: 1rem;
+}
+
+:is(.contract-intro, .contract-print-controls) summary {
+  cursor: pointer;
+}
+
+#contract-load-error {
+  color: var(--color-warning);
+}
+
+.contract-form fieldset {
+  margin: 1.25rem 0;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.contract-form legend {
+  padding-inline: .3rem;
+  font-weight: 650;
+}
+
+.contract-parties,
+.contract-signatures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.contract-form input[type="date"] {
+  color-scheme: dark;
+}
+
+.contract-paper {
+  margin-top: 1rem;
+  padding: clamp(1rem, 5vw, 3rem);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: #171717;
+  font-family: Georgia, "Times New Roman", serif;
+  overflow-wrap: anywhere;
+}
+
+.contract-paper p {
+  white-space: pre-wrap;
+}
+
+.contract-paper h2 {
+  font-size: 1.2rem;
+}
+
+@media screen and (max-width: 680px) {
+  .contract-parties,
+  .contract-signatures {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 18mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+
+  body > :not(main),
+  body::before,
+  .contract-page > :not(#contract-preview),
+  .contract-print-controls {
+    display: none !important;
+  }
+
+  .contract-page,
+  .contract-paper {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .contract-paper {
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  .contract-paper h2 {
+    break-after: avoid;
+  }
+
+  .contract-signatures {
+    break-inside: avoid;
+  }
+}

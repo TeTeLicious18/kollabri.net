@@ -24,7 +24,7 @@
 
     var audienceText = (campaign.audienceSizes || []).join(", ") || "All sizes";
     var deadlineText = campaign.deadline || "Rolling applications";
-    var detailUrl = "campaign.html?id=" + encodeURIComponent(campaign.id);
+    var detailUrl = "/campaign?id=" + encodeURIComponent(campaign.id);
 
     var item = document.createElement("article");
     item.className = "campaign-item" + (isExpanded ? " is-expanded" : "");

@@ -4,24 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>Kollabri — Messages</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Chat privately, negotiate partnership offers, and review agreed terms on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
-  <link rel="stylesheet" href="css/marketplace-inbox.css?v=inbox-1">
+  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <link rel="stylesheet" href="css/marketplace-inbox.css?v=brief-dates-1">
+  <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a class="logo" href="index.html#top">Kollabri</a>
+      <a class="logo" href="/#top">Kollabri</a>
       <ul class="nav-links" id="messages-nav-links">
-        <li><a href="index.html#top">Home</a></li>
-        <li><a href="marketplace.html">Marketplace</a></li>
-        <li data-nav-role="brand" hidden><a href="brands.html">For Brands</a></li>
-        <li data-nav-role="brand" hidden><a href="discover.html">Discover creators</a></li>
-        <li data-nav-role="brand" hidden><a href="marketplace.html?post=1">Post a campaign</a></li>
-        <li data-nav-role="creator" hidden><a href="creators.html">My creator profile</a></li>
-        <li data-nav-role="creator" hidden><a href="marketplace.html?role=brand">Brand campaigns</a></li>
-        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
-        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+        <li><a href="/#top">Home</a></li>
+        <li><a href="/marketplace">Marketplace</a></li>
+        <li data-nav-role="brand" hidden><a href="/brands">For Brands</a></li>
+        <li data-nav-role="brand" hidden><a href="/discover">Discover creators</a></li>
+        <li data-nav-role="brand" hidden><a href="/marketplace?post=1">Post a campaign</a></li>
+        <li data-nav-role="creator" hidden><a href="/creators">My creator profile</a></li>
+        <li data-nav-role="creator" hidden><a href="/marketplace?role=brand">Brand campaigns</a></li>
+        <li class="nav-guest-only"><a href="/login">Log in</a></li>
+        <li class="nav-guest-only"><a href="/login?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
     </nav>
   </header>
@@ -29,9 +31,13 @@
   <main>
     <section class="container inbox-workspace" id="negotiations-workspace" aria-label="Messages" hidden>
       <div class="chat-empty-placeholder" id="negotiations-gate">
+        <picture class="hero-art inbox-art" aria-hidden="true">
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/messages-static.svg">
+          <img src="img/illustrations/messages.svg" width="520" height="420" alt="" decoding="async">
+        </picture>
         <h1>Messages</h1>
         <p id="negotiations-gate-status" role="status">Loading messages...</p>
-        <a class="btn btn-primary" id="negotiations-sign-in" href="login.html" hidden>Log in to see messages</a>
+        <a class="btn btn-primary" id="negotiations-sign-in" href="/login" hidden>Log in to see messages</a>
         <button class="btn btn-secondary" id="negotiations-retry" type="button" hidden>Retry</button>
       </div>
       <p class="marketplace-error negotiation-feedback" id="negotiations-list-error" role="alert" hidden></p>
@@ -39,13 +45,17 @@
         <aside class="thread-sidebar negotiation-sidebar" aria-label="Conversations">
           <div class="thread-sidebar-header inbox-list-header">
             <h1 id="inbox-heading" tabindex="-1">Messages</h1>
-            <a href="marketplace.html">Browse listings</a>
+            <a href="/marketplace">Browse listings</a>
           </div>
           <div class="thread-list" id="negotiations-list"></div>
           <p class="thread-list-empty" id="negotiations-empty" hidden>No messages yet. Browse listings to start a chat.</p>
         </aside>
         <section class="chat-pane negotiation-pane" aria-label="Selected conversation">
           <div class="chat-empty-placeholder" id="negotiation-placeholder">
+            <picture class="hero-art inbox-art" aria-hidden="true">
+              <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/messages-static.svg">
+              <img src="img/illustrations/messages.svg" width="520" height="420" alt="" decoding="async" loading="lazy">
+            </picture>
             <h2 id="negotiation-placeholder-title">Select a conversation</h2>
           </div>
           <div class="chat-active" id="negotiation-chat" hidden>
@@ -81,6 +91,30 @@
         </div>
         <p class="marketplace-error" id="negotiation-editor-notice" role="alert" hidden></p>
         <div id="negotiation-offer-form"></div>
+      </dialog>
+      <dialog class="glass-dialog marketplace-dialog" id="negotiation-collaboration" aria-labelledby="collaboration-title">
+        <div class="marketplace-dialog-header">
+          <h2 id="collaboration-title" tabindex="-1">Collaboration</h2>
+          <form method="dialog">
+            <button type="submit" class="btn btn-secondary btn-sm" autofocus>Close</button>
+          </form>
+        </div>
+        <p class="field-hint" id="collaboration-status" role="status"></p>
+        <p class="marketplace-error" id="collaboration-error" role="alert" hidden></p>
+        <div id="collaboration-content"></div>
+        <p><a class="btn btn-secondary btn-sm" id="collaboration-contract">Generate contract</a></p>
+      </dialog>
+      <dialog class="glass-dialog marketplace-dialog" id="negotiation-fees" aria-labelledby="negotiation-fees-title">
+        <div class="marketplace-dialog-header">
+          <h2 id="negotiation-fees-title"></h2>
+          <form method="dialog">
+            <button type="submit" class="btn btn-secondary btn-sm" id="negotiation-fees-close" autofocus>Close</button>
+          </form>
+        </div>
+        <div id="negotiation-fees-terms"></div>
+        <p class="field-hint">Each fee is calculated on the offer amount. These are estimates; accepting the offer does not collect a payment or a fee.</p>
+        <p class="marketplace-error" id="negotiation-fees-error" role="alert" hidden></p>
+        <button type="button" class="btn btn-primary" id="negotiation-fees-confirm" hidden>Confirm acceptance</button>
       </dialog>
     </section>
 
@@ -185,7 +219,7 @@
       </div>
 
       <p class="field-hint submit-hint">
-        This demo inbox is saved only in your browser. Use <a href="messages.html">Messages</a> for private conversations with other members.
+        This demo inbox is saved only in your browser. Use <a href="/messages">Messages</a> for private conversations with other members.
       </p>
     </section>
   </main>
@@ -196,9 +230,9 @@
     </div>
   </footer>
 
-  <script src="js/marketplace-ui.js"></script>
-  <script src="js/inbox.js?v=unread-1"></script>
-  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/marketplace-ui.js?v=brief-dates-1"></script>
+  <script src="js/inbox-collaboration.js?v=brief-dates-1"></script>
+  <script src="js/site.js?v=clean-urls-1"></script>
   <script src="js/profiles-data.js"></script>
   <script src="js/messages.js?v=profile-apply"></script>
 </body>

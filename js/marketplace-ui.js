@@ -7,6 +7,7 @@
     instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", facebook: "Facebook"
   };
   const currencies = new Map();
+  const calendarFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -59,6 +60,14 @@
       && spotCount >= 1 && spotCount <= MAX_SPOTS && totalMinor >= spotCount && totalMinor <= MAX_TOTAL_MINOR;
   }
 
+  function calendarDate(value) {
+    return calendarFormat.format(new Date(value + "T00:00:00Z"));
+  }
+
+  function listingPeriod({ startDate, endDate }) {
+    return startDate && endDate ? calendarDate(startDate) + " \u2013 " + calendarDate(endDate) : "";
+  }
+
   function terms(totalMinor, spotCount, currency) {
     const group = element("dl", "marketplace-terms");
     [["Total", money(totalMinor, currency)], ["Spots", spotCount], ["Per spot", perSpot(totalMinor, spotCount, currency)]]
@@ -71,7 +80,7 @@
   }
 
   function openChat(id) {
-    return "messages.html?view=negotiations&negotiation=" + encodeURIComponent(id);
+    return "/messages?view=negotiations&negotiation=" + encodeURIComponent(id);
   }
 
   function offerEditor(container, baseline, { label, submit }) {
@@ -200,6 +209,7 @@
   }
 
   window.MarketplaceUI = {
-    element, showError, request, money, parseMoney, perSpot, validTerms, terms, offerEditor, openChat, platformNames
+    element, showError, request, money, parseMoney, perSpot, validTerms, calendarDate, listingPeriod,
+    terms, offerEditor, openChat, platformNames
   };
 })();

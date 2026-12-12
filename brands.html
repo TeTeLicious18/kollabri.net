@@ -4,42 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — For Brands</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Discover content creators by niche and audience size, and publish campaign announcements for your brand on Kollabri.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a class="logo" href="index.html#top">Kollabri</a>
+      <a class="logo" href="/#top">Kollabri</a>
       <ul class="nav-links">
-        <li><a href="index.html#top">Home</a></li>
-        <li><a href="discover.html">Discover creators</a></li>
-        <li><a href="marketplace.html?post=1">Post a campaign</a></li>
-        <li><a href="marketplace.html">Marketplace</a></li>
-        <li><a href="messages.html?view=negotiations">Messages</a></li>
+        <li><a href="/#top">Home</a></li>
+        <li><a href="/discover">Discover creators</a></li>
+        <li><a href="/marketplace?post=1">Post a campaign</a></li>
+        <li><a href="/marketplace">Marketplace</a></li>
+        <li><a href="/messages?view=negotiations">Messages</a></li>
         <li><a href="#how-it-works">How it works</a></li>
-        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
-        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+        <li class="nav-guest-only"><a href="/login">Log in</a></li>
+        <li class="nav-guest-only"><a href="/login?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
     </nav>
   </header>
 
   <main>
-    <section class="page-hero container reveal">
-      <span class="showcase-eyebrow">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Brand Workspace
-      </span>
-      <h1>Find the right <span class="showcase-accent-text">creators</span> for your brand</h1>
-      <p class="subtitle">
-        Browse creator profiles by niche and audience size, or post a campaign
-        announcement and collect interest from matching creators.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="discover.html">Discover creators</a>
-        <a class="btn btn-secondary" href="marketplace.html?role=creator">Post a brief or browse rates</a>
-        <a class="btn btn-secondary" href="messages.html?view=negotiations">Brand messages</a>
+    <section class="page-hero container reveal has-art">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Brand Workspace
+        </span>
+        <h1>Find the right <span class="showcase-accent-text">creators</span> for your brand</h1>
+        <p class="subtitle">
+          Browse creator profiles by niche and audience size, or post a campaign
+          announcement and collect interest from matching creators.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/discover">Discover creators</a>
+          <a class="btn btn-secondary" href="/marketplace?role=creator">Post a brief or browse rates</a>
+          <a class="btn btn-secondary" href="/messages?view=negotiations">Brand messages</a>
+        </div>
       </div>
+      <picture class="hero-art" aria-hidden="true">
+        <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/brands-static.svg">
+        <img src="img/illustrations/brands.svg" width="520" height="420" alt="" decoding="async">
+      </picture>
     </section>
 
     <section class="audience-section audience-showcase showcase-brands container reveal reveal-repeat">
@@ -64,7 +72,7 @@
 
           <ul class="showcase-cards feature-list-stagger">
             <li>
-              <a class="showcase-action-card" href="discover.html">
+              <a class="showcase-action-card" href="/discover">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="7"></circle>
@@ -84,7 +92,7 @@
               </a>
             </li>
             <li>
-              <a class="showcase-action-card" href="marketplace.html?post=1">
+              <a class="showcase-action-card" href="/marketplace?post=1">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -105,7 +113,7 @@
               </a>
             </li>
             <li>
-              <a class="showcase-action-card" href="messages.html">
+              <a class="showcase-action-card" href="/messages">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -206,9 +214,9 @@
         </div>
 
         <div class="how-personalized-cta">
-          <a class="btn btn-primary" href="discover.html">Discover creators</a>
-          <a class="btn btn-secondary" href="marketplace.html?post=1">Post your first campaign</a>
-          <a class="btn btn-secondary" href="messages.html">Open messages</a>
+          <a class="btn btn-primary" href="/discover">Discover creators</a>
+          <a class="btn btn-secondary" href="/marketplace?post=1">Post your first campaign</a>
+          <a class="btn btn-secondary" href="/messages">Open messages</a>
         </div>
       </div>
     </section>
@@ -220,6 +228,6 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/site.js?v=clean-urls-1"></script>
 </body>
 </html>

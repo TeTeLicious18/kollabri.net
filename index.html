@@ -4,20 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Brand & Creator Partnerships</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Kollabri is a marketplace connecting brands with content creators for campaign partnerships.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/style.css?v=spotlight-loop-1">
+  <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="container nav">
       <a class="logo" href="#top">Kollabri</a>
       <ul class="nav-links">
-        <li><a href="brands.html">For Brands</a></li>
-        <li><a href="creators.html">For Creators</a></li>
-        <li><a href="marketplace.html">Marketplace</a></li>
+        <li><a href="/brands">For Brands</a></li>
+        <li><a href="/creators">For Creators</a></li>
+        <li><a href="/marketplace">Marketplace</a></li>
         <li><a href="#how-it-works">How it works</a></li>
-        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
-        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+        <li class="nav-guest-only"><a href="/login">Log in</a></li>
+        <li class="nav-guest-only"><a href="/login?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
     </nav>
   </header>
@@ -35,23 +37,61 @@
         creators for their campaigns, and creators find campaigns that fit them.
       </p>
       <div class="hero-actions hero-animated-actions">
-        <a class="btn btn-primary" href="marketplace.html">Browse marketplace</a>
-        <a class="btn btn-secondary" href="messages.html">Open messages</a>
+        <a class="btn btn-primary" href="/marketplace">Browse marketplace</a>
+        <a class="btn btn-secondary" href="/messages">Open messages</a>
       </div>
+      <picture class="hero-art hero-banner" aria-hidden="true">
+        <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/home-connect-static.svg">
+        <img src="img/illustrations/home-connect.svg" width="1000" height="300" alt="" decoding="async">
+      </picture>
     </section>
 
-    <section class="spotlight-section" aria-label="Featured creators and brands">
-      <div class="container spotlight-header">
-        <span class="how-eyebrow">Featured spotlight</span>
+    <section class="profile-examples container reveal" id="featured-spotlight" aria-labelledby="featured-spotlight-title" aria-roledescription="carousel">
+      <div class="spotlight-header">
+        <div>
+          <h2 id="featured-spotlight-title">Featured Spotlight</h2>
+          <p class="section-hint">Premium creators and brands will be featured here. For now, these profiles are fictional examples.</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="spotlight-playback" type="button" aria-controls="spotlight-creators spotlight-brands" hidden>Pause scrolling</button>
       </div>
-      <div class="marquee-viewport">
-        <div class="marquee-track marquee-creators" id="spotlight-creators-track"></div>
+      <h3 id="spotlight-creators-title">Creators</h3>
+      <div class="spotlight-viewport" id="spotlight-creators" role="group" aria-labelledby="spotlight-creators-title" tabindex="0">
+        <div class="spotlight-track">
+          <ul class="example-list">
+            <li><a class="example-card" href="/creator-profile?id=maria-popescu">
+              <span class="example-mark" aria-hidden="true">MP</span>
+              <span><strong>Maria Popescu</strong><span class="example-category">Fashion &amp; styling</span></span>
+            </a></li>
+            <li><a class="example-card" href="/creator-profile?id=cristian-vasile">
+              <span class="example-mark" aria-hidden="true">CV</span>
+              <span><strong>Cristian Vasile</strong><span class="example-category">Gaming &amp; tech</span></span>
+            </a></li>
+            <li><a class="example-card" href="/creator-profile?id=elena-constantin">
+              <span class="example-mark" aria-hidden="true">EC</span>
+              <span><strong>Elena Constantin</strong><span class="example-category">Food &amp; cooking</span></span>
+            </a></li>
+          </ul>
+        </div>
       </div>
-      <p class="container spotlight-note" id="spotlight-creators-status" role="status" hidden>Creator previews are temporarily unavailable.</p>
-      <div class="marquee-viewport">
-        <div class="marquee-track marquee-brands" id="spotlight-brands-track"></div>
+      <h3 id="spotlight-brands-title">Brands</h3>
+      <div class="spotlight-viewport" id="spotlight-brands" role="group" aria-labelledby="spotlight-brands-title" tabindex="0">
+        <div class="spotlight-track">
+          <ul class="example-list">
+            <li><a class="example-card example-brand" href="/brand-profile?id=nordglow-skincare">
+              <span class="example-mark" aria-hidden="true">NG</span>
+              <span><strong>NordGlow Skincare</strong><span class="example-category">Beauty &amp; cosmetics</span></span>
+            </a></li>
+            <li><a class="example-card example-brand" href="/brand-profile?id=velotech-gear">
+              <span class="example-mark" aria-hidden="true">VG</span>
+              <span><strong>VeloTech Gear</strong><span class="example-category">Tech accessories</span></span>
+            </a></li>
+            <li><a class="example-card example-brand" href="/brand-profile?id=terraroast-coffee">
+              <span class="example-mark" aria-hidden="true">TR</span>
+              <span><strong>TerraRoast Coffee</strong><span class="example-category">Coffee &amp; lifestyle</span></span>
+            </a></li>
+          </ul>
+        </div>
       </div>
-      <p class="container spotlight-note">Editorial examples only. No affiliation or endorsement implied. <a href="creator-demo.html">Browse the creator catalogue and photo credits</a>.</p>
     </section>
 
     <section id="for-brands" class="audience-section audience-showcase showcase-brands container reveal reveal-repeat">
@@ -74,13 +114,13 @@
               <span class="showcase-pill">Unified Inbox</span>
             </div>
             <div class="section-cta">
-              <a class="btn btn-primary" href="brands.html">Explore for brands</a>
+              <a class="btn btn-primary" href="/brands">Explore for brands</a>
             </div>
           </div>
 
           <ul class="showcase-cards feature-list-stagger">
             <li>
-              <a class="showcase-action-card" href="discover.html">
+              <a class="showcase-action-card" href="/discover">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="7"></circle>
@@ -100,7 +140,7 @@
               </a>
             </li>
             <li>
-              <a class="showcase-action-card" href="marketplace.html?post=1">
+              <a class="showcase-action-card" href="/marketplace?post=1">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -121,7 +161,7 @@
               </a>
             </li>
             <li>
-              <a class="showcase-action-card" href="messages.html?view=negotiations">
+              <a class="showcase-action-card" href="/messages?view=negotiations">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -164,13 +204,13 @@
               <span class="showcase-pill">1-Click Pitching</span>
             </div>
             <div class="section-cta">
-              <a class="btn btn-primary" href="creators.html">Create your creator profile</a>
+              <a class="btn btn-primary" href="/creators">Create your creator profile</a>
             </div>
           </div>
 
           <ul class="showcase-cards feature-list-stagger">
             <li>
-              <a class="showcase-action-card" href="creators.html#about">
+              <a class="showcase-action-card" href="/creators#about">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -189,7 +229,7 @@
               </a>
             </li>
             <li>
-              <a class="showcase-action-card" href="marketplace.html?role=brand">
+              <a class="showcase-action-card" href="/marketplace?role=brand">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
@@ -208,7 +248,7 @@
               </a>
             </li>
             <li>
-              <a class="showcase-action-card" href="messages.html?view=negotiations">
+              <a class="showcase-action-card" href="/messages?view=negotiations">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2H8l-4 4V6c0-1.1.9-2 2-2z"></path>
@@ -307,8 +347,8 @@
           </div>
 
           <div class="how-half-footer">
-            <a class="btn btn-primary btn-sm" href="brands.html#how-it-works">See full brand guide</a>
-            <a class="btn btn-secondary btn-sm" href="marketplace.html?post=1">Post a campaign</a>
+            <a class="btn btn-primary btn-sm" href="/brands#how-it-works">See full brand guide</a>
+            <a class="btn btn-secondary btn-sm" href="/marketplace?post=1">Post a campaign</a>
           </div>
         </div>
 
@@ -378,8 +418,8 @@
           </div>
 
           <div class="how-half-footer">
-            <a class="btn btn-primary btn-sm" href="creators.html#how-it-works">See full creator guide</a>
-            <a class="btn btn-secondary btn-sm" href="marketplace.html?role=brand">Browse campaigns</a>
+            <a class="btn btn-primary btn-sm" href="/creators#how-it-works">See full creator guide</a>
+            <a class="btn btn-secondary btn-sm" href="/marketplace?role=brand">Browse campaigns</a>
           </div>
         </div>
       </div>
@@ -392,9 +432,6 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=compact-nav-1"></script>
-  <script src="js/profiles-data.js"></script>
-  <script src="js/editorial-avatar.js"></script>
-  <script src="js/spotlight.js?v=2"></script>
+  <script src="js/site.js?v=spotlight-loop-1"></script>
 </body>
 </html>

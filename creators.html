@@ -4,43 +4,51 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Create Your Creator Profile</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Build your Kollabri creator profile: link your social platforms, show your audience, and tell brands what you'd love to promote.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a class="logo" href="index.html#top">Kollabri</a>
+      <a class="logo" href="/#top">Kollabri</a>
       <ul class="nav-links">
-        <li><a href="index.html#top">Home</a></li>
-        <li><a href="marketplace.html?role=brand">Brand campaigns</a></li>
-        <li><a href="marketplace.html">Marketplace</a></li>
-        <li><a href="messages.html?view=negotiations">Messages</a></li>
-        <li><a href="discover-brands.html">Discover brands</a></li>
+        <li><a href="/#top">Home</a></li>
+        <li><a href="/marketplace?role=brand">Brand campaigns</a></li>
+        <li><a href="/marketplace">Marketplace</a></li>
+        <li><a href="/messages?view=negotiations">Messages</a></li>
+        <li><a href="/discover-brands">Discover brands</a></li>
         <li><a href="#platforms">Platforms</a></li>
         <li><a href="#how-it-works">How it works</a></li>
-        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
-        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+        <li class="nav-guest-only"><a href="/login">Log in</a></li>
+        <li class="nav-guest-only"><a href="/login?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
     </nav>
   </header>
 
   <main>
-    <section class="page-hero creator-hero container reveal">
-      <span class="showcase-eyebrow creator-theme">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Creator Studio
-      </span>
-      <h1>Build your <span class="showcase-accent-text creator-gradient">creator profile</span></h1>
-      <p class="subtitle">
-        Tell brands who you are, link your platforms, and show the audience and
-        content that make you the right fit for their next campaign.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="marketplace.html?role=brand">Post your rate or browse briefs</a>
-        <a class="btn btn-secondary" href="messages.html?view=negotiations">Creator messages</a>
-        <a class="btn btn-secondary" href="#about">Complete my profile</a>
+    <section class="page-hero creator-hero container reveal has-art">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow creator-theme">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Creator Studio
+        </span>
+        <h1>Build your <span class="showcase-accent-text creator-gradient">creator profile</span></h1>
+        <p class="subtitle">
+          Tell brands who you are, link your platforms, and show the audience and
+          content that make you the right fit for their next campaign.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/marketplace?role=brand">Post your rate or browse briefs</a>
+          <a class="btn btn-secondary" href="/messages?view=negotiations">Creator messages</a>
+          <a class="btn btn-secondary" href="#about">Complete my profile</a>
+        </div>
       </div>
+      <picture class="hero-art" aria-hidden="true">
+        <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/creators-static.svg">
+        <img src="img/illustrations/creators.svg" width="520" height="420" alt="" decoding="async">
+      </picture>
     </section>
 
     <section class="audience-section audience-showcase showcase-creators showcase-reverse container reveal reveal-repeat">
@@ -62,14 +70,14 @@
               <span class="showcase-pill">4 Social Platforms</span>
             </div>
             <div class="section-cta section-cta-group">
-              <a class="btn btn-primary" href="marketplace.html?role=brand">View brand campaigns</a>
-              <a class="btn btn-secondary" href="messages.html">Open messages</a>
+              <a class="btn btn-primary" href="/marketplace?role=brand">View brand campaigns</a>
+              <a class="btn btn-secondary" href="/messages">Open messages</a>
             </div>
           </div>
 
           <ul class="showcase-cards feature-list-stagger">
             <li>
-              <a class="showcase-action-card" href="marketplace.html?role=brand">
+              <a class="showcase-action-card" href="/marketplace?role=brand">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
@@ -88,7 +96,7 @@
               </a>
             </li>
             <li>
-              <a class="showcase-action-card" href="messages.html">
+              <a class="showcase-action-card" href="/messages">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2H8l-4 4V6c0-1.1.9-2 2-2z"></path>
@@ -107,7 +115,7 @@
               </a>
             </li>
             <li>
-              <a class="showcase-action-card" href="discover-brands.html">
+              <a class="showcase-action-card" href="/discover-brands">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="11" cy="11" r="7"></circle>
@@ -140,8 +148,8 @@
           <h2>Sign in to <span class="showcase-accent-text creator-gradient">continue</span></h2>
           <p class="section-hint">You need a creator account to build and save your creator media kit.</p>
           <div class="section-cta-group">
-            <a class="btn btn-primary" href="login.html">Log in or sign up</a>
-            <a class="btn btn-secondary" href="login.html?tab=register">Create creator account</a>
+            <a class="btn btn-primary" href="/login">Log in or sign up</a>
+            <a class="btn btn-secondary" href="/login?tab=register">Create creator account</a>
           </div>
         </div>
         <div class="auth-prompt-visual" aria-hidden="true">
@@ -445,9 +453,9 @@
         </div>
 
         <div class="how-personalized-cta">
-          <a class="btn btn-primary" href="marketplace.html?role=brand">Browse open campaigns</a>
-          <a class="btn btn-secondary" href="messages.html">Open messages</a>
-          <a class="btn btn-secondary guest-only" href="login.html">Log in or sign up</a>
+          <a class="btn btn-primary" href="/marketplace?role=brand">Browse open campaigns</a>
+          <a class="btn btn-secondary" href="/messages">Open messages</a>
+          <a class="btn btn-secondary guest-only" href="/login">Log in or sign up</a>
         </div>
       </div>
     </section>
@@ -459,7 +467,7 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/site.js?v=clean-urls-1"></script>
   <script src="js/creators.js?v=profile-ring-1"></script>
 </body>
 </html>

@@ -376,6 +376,44 @@
   font-variant-numeric: tabular-nums;
 }
 
+.negotiation-deal .negotiation-fee-link {
+  border: 0;
+  padding: .2rem 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: .82rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.offer-fee-terms {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.collaboration-details {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.collaboration-form {
+  display: grid;
+  gap: .65rem;
+  margin-top: 1rem;
+}
+
+.collaboration-form .btn {
+  justify-self: start;
+}
+
+:is(.collaboration-form, #post-listing-schedule) input[type="date"] {
+  color-scheme: dark;
+}
+
+.collaboration-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .negotiation-feedback {
   margin: 0;
   padding: .6rem 1rem;

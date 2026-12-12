@@ -4,43 +4,51 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Discover Creators</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Browse Kollabri creators by content niche and audience size to find the right fit for your brand's next campaign.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a class="logo" href="index.html#top">Kollabri</a>
+      <a class="logo" href="/#top">Kollabri</a>
       <ul class="nav-links">
-        <li><a href="index.html#top">Home</a></li>
-        <li><a href="brands.html">For Brands</a></li>
+        <li><a href="/#top">Home</a></li>
+        <li><a href="/brands">For Brands</a></li>
         <li><a href="#niche-filter">Niche</a></li>
         <li><a href="#audience-filter">Audience</a></li>
-        <li><a href="marketplace.html?post=1">Post a campaign</a></li>
-        <li><a href="messages.html">Messages</a></li>
-        <li><a href="brands.html#how-it-works">How it works</a></li>
-        <li class="nav-guest-only"><a href="login.html">Log in</a></li>
-        <li class="nav-guest-only"><a href="login.html?tab=register" class="nav-cta">Sign up</a></li>
+        <li><a href="/marketplace?post=1">Post a campaign</a></li>
+        <li><a href="/messages">Messages</a></li>
+        <li><a href="/brands#how-it-works">How it works</a></li>
+        <li class="nav-guest-only"><a href="/login">Log in</a></li>
+        <li class="nav-guest-only"><a href="/login?tab=register" class="nav-cta">Sign up</a></li>
       </ul>
     </nav>
   </header>
 
   <main>
-    <section class="page-hero container reveal">
-      <span class="showcase-eyebrow">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Creator Discovery
-      </span>
-      <h1>Discover <span class="showcase-accent-text">creators</span> for your brand</h1>
-      <p class="subtitle">
-        Browse the Kollabri catalogue by content niche and audience, then reach out
-        to the creators who fit your next campaign.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="marketplace.html?post=1">Post a campaign</a>
-        <a class="btn btn-secondary" href="messages.html">Messages</a>
-        <a class="btn btn-secondary" href="creator-demo.html">Explore 50 Romanian creators</a>
+    <section class="page-hero container reveal has-art">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Creator Discovery
+        </span>
+        <h1>Discover <span class="showcase-accent-text">creators</span> for your brand</h1>
+        <p class="subtitle">
+          Browse the Kollabri catalogue by content niche and audience, then reach out
+          to the creators who fit your next campaign.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/marketplace?post=1">Post a campaign</a>
+          <a class="btn btn-secondary" href="/messages">Messages</a>
+          <a class="btn btn-secondary" href="/creator-demo">Explore 50 Romanian creators</a>
+        </div>
       </div>
+      <picture class="hero-art" aria-hidden="true">
+        <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/discover-static.svg">
+        <img src="img/illustrations/discover.svg" width="520" height="420" alt="" decoding="async">
+      </picture>
     </section>
 
     <section id="niche-filter" class="form-section container reveal">
@@ -102,8 +110,8 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=compact-nav-1"></script>
+  <script src="js/site.js?v=clean-urls-1"></script>
   <script src="js/profiles-data.js"></script>
-  <script src="js/discover.js"></script>
+  <script src="js/discover.js?v=clean-urls-1"></script>
 </body>
 </html>

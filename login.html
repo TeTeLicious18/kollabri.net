@@ -4,29 +4,37 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Log In or Sign Up</title>
+  <link rel="icon" href="/img/icons/kollabri.svg?v=1" type="image/svg+xml">
   <meta name="description" content="Log in to your Kollabri account or sign up as a brand or creator.">
-  <link rel="stylesheet" href="css/style.css?v=compact-nav-1">
+  <link rel="stylesheet" href="css/style.css?v=site-motion-1">
+  <script src="js/bg.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a class="logo" href="index.html#top">Kollabri</a>
+      <a class="logo" href="/#top">Kollabri</a>
       <ul class="nav-links">
-        <li><a href="index.html#top">Home</a></li>
-        <li><a href="discover.html">Discover creators</a></li>
-        <li><a href="discover-brands.html">Discover brands</a></li>
+        <li><a href="/#top">Home</a></li>
+        <li><a href="/discover">Discover creators</a></li>
+        <li><a href="/discover-brands">Discover brands</a></li>
       </ul>
     </nav>
   </header>
 
   <main>
-    <section class="page-hero container reveal">
-      <span class="showcase-eyebrow">
-        <span class="showcase-dot" aria-hidden="true"></span>
-        Unified Account
-      </span>
-      <h1>Log in or <span class="showcase-accent-text">create your account</span></h1>
-      <p class="subtitle">One account works for both brands and creators on Kollabri.</p>
+    <section class="page-hero container reveal has-art">
+      <div class="hero-copy">
+        <span class="showcase-eyebrow">
+          <span class="showcase-dot" aria-hidden="true"></span>
+          Unified Account
+        </span>
+        <h1>Log in or <span class="showcase-accent-text">create your account</span></h1>
+        <p class="subtitle">One account works for both brands and creators on Kollabri.</p>
+      </div>
+      <picture class="hero-art" aria-hidden="true">
+        <source media="(prefers-reduced-motion: reduce)" srcset="img/illustrations/login-static.svg">
+        <img src="img/illustrations/login.svg" width="520" height="420" alt="" decoding="async">
+      </picture>
     </section>
 
     <section class="form-section auth-card-section container reveal">
@@ -95,7 +103,7 @@
       <div id="signed-in-panel" class="preview-card" hidden>
         <h3 id="signed-in-email">—</h3>
         <p id="signed-in-role" class="preview-label"></p>
-        <a class="btn btn-primary btn-sm" id="signed-in-continue" href="marketplace.html">Continue</a>
+        <a class="btn btn-primary btn-sm" id="signed-in-continue" href="/marketplace">Continue</a>
         <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Log out</button>
       </div>
     </section>
@@ -107,7 +115,7 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=compact-nav-1"></script>
-  <script src="js/auth.js?v=compact-nav-1"></script>
+  <script src="js/site.js?v=clean-urls-1"></script>
+  <script src="js/auth.js?v=clean-urls-1"></script>
 </body>
 </html>
