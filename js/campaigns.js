@@ -14,7 +14,6 @@
   function buildCampaignItem(campaign) {
     var esc = store.escapeHtml;
     var isExpanded = state.expandedId === campaign.id;
-    var applied = store.getApplication(campaign.id);
 
     var nichesHtml = (campaign.niches || [])
       .map(function (niche) {
@@ -38,7 +37,6 @@
       '<div class="campaign-brand-row">' +
       '<span class="campaign-brand">' + esc(campaign.brandName) + "</span>" +
       (campaign.isCustom ? '<span class="status-badge connected">New</span>' : "") +
-      (applied ? '<span class="status-badge connected">Applied</span>' : "") +
       "</div>" +
       '<h3 class="campaign-title">' + esc(campaign.title) + "</h3>" +
       '<p class="campaign-teaser">' + esc(campaign.summary) + "</p>" +
@@ -127,6 +125,7 @@
         var id = item.getAttribute("data-campaign-id");
         state.expandedId = state.expandedId === id ? null : id;
         render();
+        listEl.querySelector('[data-campaign-id="' + CSS.escape(id) + '"] .campaign-summary-btn')?.focus({ preventScroll: true });
       });
     }
 
@@ -139,8 +138,10 @@
         }
         filterGroup.querySelectorAll(".chip").forEach(function (c) {
           c.classList.remove("is-active");
+          c.setAttribute("aria-pressed", "false");
         });
         chip.classList.add("is-active");
+        chip.setAttribute("aria-pressed", "true");
         state.platform = chip.getAttribute("data-filter-value");
         render();
       });

@@ -1,6 +1,8 @@
 (function () {
   "use strict";
 
+  if (document.body.hasAttribute("data-page")) return;
+
   var revealSelector = ".reveal, .reveal-repeat";
   var cardSelector = ".creator-card, .campaign-item, .platform-card, .stat-card, .channel-stat-card";
   var allAnimatedEls = Array.from(document.querySelectorAll(revealSelector));
@@ -216,7 +218,8 @@
   }
 
   function setupNavMenu(navLinks) {
-    var signIn = navLinks.querySelector('.nav-guest-only a[href="login.html"]');
+    var signIn = navLinks.querySelector('.nav-guest-only a[href="login.html"], .nav-guest-only a[href^="login.html?"]');
+    var signUp = navLinks.querySelector('.nav-guest-only a.nav-cta');
     var menu = document.createElement("li");
     menu.className = "account-menu";
     menu.innerHTML =
@@ -226,7 +229,7 @@
     var dropdown = menu.lastElementChild;
 
     Array.from(navLinks.children).forEach(function (item) {
-      if (item === signIn?.parentElement) return;
+      if (item === signIn?.parentElement || item === signUp?.parentElement) return;
       if (item.querySelector('a[href="index.html#top"]')) item.remove();
       else dropdown.appendChild(item);
     });

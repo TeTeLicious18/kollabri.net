@@ -32,7 +32,7 @@
     var avatar = element("div", "spotlight-avatar");
     avatar.setAttribute("aria-hidden", "true");
     avatar.innerHTML = profiles.brandAvatarSvg(brand.c1, brand.c2, brand.mark, "spotlight-brand-" + index + "-" + isClone);
-    return buildCard(brand.name, "brand-profile.html?id=" + encodeURIComponent(brand.id), avatar, "", true);
+    return buildCard(brand.name, "brand-profile.html?id=" + encodeURIComponent(brand.id), avatar, brand.category || "Featured Brand", true);
   }
 
   function setTrack(track, entries, build) {

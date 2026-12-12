@@ -201,6 +201,7 @@
 
   function renderCard(listing) {
     const card = element("article", "creator-card marketplace-card");
+    card.dataset.editorialCover = listing.id;
     const badges = element("div", "marketplace-card-header");
     badges.append(roleBadge(listing), element("span", "marketplace-badge", platformNames[listing.platform]));
     if (listing.status === "closed") badges.append(element("span", "marketplace-badge", "Closed"));

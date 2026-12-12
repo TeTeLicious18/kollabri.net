@@ -1,3 +1,4 @@
+@layer kollabri-components {
 .marketplace-board {
   padding-bottom: 4rem;
 }
@@ -571,4 +572,5 @@
   .marketplace-filters {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 }

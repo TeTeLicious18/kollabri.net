@@ -1,14 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      let savedTheme;
+      try { savedTheme = localStorage.getItem("kollabri-editorial-theme"); }
+      catch { /* The system setting still works when storage is disabled. */ }
+      const theme =
+        [param, savedTheme].find((value) => value === "light" || value === "dark") ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
   <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="img/editorial/kollabri-mark.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Creator Profile</title>
   <meta name="description" content="View creator profile, connected social channels, audience reach, and partnership interests on Kollabri.">
   <link rel="stylesheet" href="css/style.css?v=role-nav-bg-1">
-  <script src="js/bg.js?v=1" defer></script>
+  <link rel="stylesheet" href="css/editorial.css?v=7">
+  <script src="js/editorial.js?v=7" defer></script>
 </head>
-<body>
+<body data-page="creator-profile">
   <header class="site-header">
     <nav class="container nav">
       <a class="logo" href="index.html#top">Kollabri</a>

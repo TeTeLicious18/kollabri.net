@@ -1,14 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      let savedTheme;
+      try { savedTheme = localStorage.getItem("kollabri-editorial-theme"); }
+      catch { /* The system setting still works when storage is disabled. */ }
+      const theme =
+        [param, savedTheme].find((value) => value === "light" || value === "dark") ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
   <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="img/editorial/kollabri-mark.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Create Your Creator Profile</title>
   <meta name="description" content="Build your Kollabri creator profile: link your social platforms, show your audience, and tell brands what you'd love to promote.">
   <link rel="stylesheet" href="css/style.css?v=role-nav-bg-1">
-  <script src="js/bg.js?v=1" defer></script>
+  <link rel="stylesheet" href="css/editorial.css?v=7">
+  <script src="js/editorial.js?v=7" defer></script>
 </head>
-<body>
+<body data-page="creators">
   <header class="site-header">
     <nav class="container nav">
       <a class="logo" href="index.html#top">Kollabri</a>
@@ -166,10 +180,10 @@
             <div class="avatar-preview" id="avatar-preview" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v1a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-1c0-3.33-6.67-5-10-5z"/></svg>
             </div>
-            <label class="btn btn-secondary btn-sm avatar-upload-btn" for="avatar-upload">Upload photo</label>
-            <input type="file" id="avatar-upload" accept="image/png, image/jpeg, image/webp" class="visually-hidden">
+            <button type="button" class="btn btn-secondary btn-sm" disabled>Upload photo</button>
+            <input type="file" id="avatar-upload" accept="image/png, image/jpeg, image/webp" hidden disabled>
           </div>
-          <p class="field-hint">JPG, PNG, or WEBP, up to 5 MB.</p>
+          <p class="field-hint">Profile photo uploads are not available in the local design preview.</p>
           <p class="field-hint" id="avatar-upload-status" role="status"></p>
         </div>
         <div class="field field-wide">

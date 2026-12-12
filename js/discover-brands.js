@@ -2,6 +2,24 @@
   "use strict";
 
   var API_BASE = "/api";
+  var isPreview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) && document.body.dataset.page === "discover-brands";
+
+  function buildSampleCard(brand) {
+    var card = document.createElement("a");
+    card.className = "creator-card creator-card-link editorial-brand-card";
+    card.href = "brand-profile.html?id=" + encodeURIComponent(brand.id);
+    card.dataset.editorialCover = brand.id;
+    var name = document.createElement("h3");
+    name.textContent = brand.name;
+    var industry = document.createElement("p");
+    industry.className = "creator-followers";
+    industry.textContent = brand.category;
+    var bio = document.createElement("p");
+    bio.className = "marketplace-card-description";
+    bio.textContent = brand.bio;
+    card.append(name, industry, bio);
+    return card;
+  }
 
   function buildCard(brand) {
     var card = document.createElement("article");
@@ -26,9 +44,13 @@
     var emptyEl = document.getElementById("empty-state");
     var brands = [];
     try {
-      var response = await fetch(API_BASE + "/brands", { credentials: "include" });
-      if (!response.ok) throw new Error("API returned " + response.status);
-      brands = await response.json();
+      if (isPreview) {
+        brands = window.KollabriProfiles.getFeaturedBrands();
+      } else {
+        var response = await fetch(API_BASE + "/brands", { credentials: "include" });
+        if (!response.ok) throw new Error("API returned " + response.status);
+        brands = await response.json();
+      }
     } catch (err) {
       countEl.textContent = "Could not load brands right now. Please try again later.";
       return;
@@ -36,11 +58,11 @@
 
     grid.innerHTML = "";
     brands.forEach(function (brand) {
-      grid.appendChild(buildCard(brand));
+      grid.appendChild(isPreview ? buildSampleCard(brand) : buildCard(brand));
     });
 
     countEl.textContent = brands.length
-      ? "Showing " + brands.length + " brand" + (brands.length === 1 ? "" : "s") + "."
+      ? "Showing " + brands.length + (isPreview ? " sample" : "") + " brand" + (brands.length === 1 ? "" : "s") + "."
       : "No brands have signed up yet.";
     emptyEl.hidden = brands.length !== 0;
     emptyEl.textContent = "No brands have signed up yet. Check back soon, or sign up yourself on the login page.";

@@ -1,16 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      let savedTheme;
+      try { savedTheme = localStorage.getItem("kollabri-editorial-theme"); }
+      catch { /* The system setting still works when storage is disabled. */ }
+      const theme =
+        [param, savedTheme].find((value) => value === "light" || value === "dark") ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
   <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="img/editorial/kollabri-mark.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri - Marketplace</title>
   <meta name="description" content="Browse creator rates and brand briefs, then negotiate a partnership on Kollabri.">
   <link rel="stylesheet" href="css/style.css?v=role-nav-bg-1">
-  <script src="js/bg.js?v=1" defer></script>
   <link rel="stylesheet" href="css/marketplace-inbox.css?v=applications-1">
   <link rel="stylesheet" href="css/collaboration-preview.css?v=video-review-1">
+  <link rel="stylesheet" href="css/editorial.css?v=7">
+  <script src="js/editorial.js?v=7" defer></script>
 </head>
-<body>
+<body data-page="marketplace">
   <header class="site-header">
     <nav class="container nav">
       <a class="logo" href="index.html">Kollabri</a>
@@ -111,7 +125,7 @@
           <div class="collaboration-heading">
             <div>
               <p class="collaboration-kicker">Instagram &middot; Reel and Stories</p>
-              <h2 id="collaboration-campaign">(DEMO) Reclama WC-uri</h2>
+              <h2 id="collaboration-campaign">The Weekend Brew</h2>
               <p class="field-hint">Sanitar Studio &middot; Mara (sample creator)</p>
             </div>
             <span class="status-badge" id="collaboration-stage"></span>
@@ -168,7 +182,7 @@
             <p class="collaboration-kicker">Campaign analytics</p>
             <h2 id="collaboration-dashboard-title">Campaign dashboard</h2>
             <p class="field-hint">Reports and the daily reach chart live in the dashboard. Statistics appear once the campaign post is public and readings are available, not when a private delivery is approved.</p>
-            <a class="btn btn-secondary btn-sm" href="http://localhost:8736/dashboard.html?demo=1#dashboard-trend" target="_blank" rel="noopener">Open dashboard demo</a>
+            <a class="btn btn-secondary btn-sm" href="dashboard.html?demo=1#dashboard-trend" target="_blank" rel="noopener">Open dashboard demo</a>
           </section>
         </aside>
       </div>

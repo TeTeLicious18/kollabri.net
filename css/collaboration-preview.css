@@ -1,3 +1,4 @@
+@layer kollabri-components {
 .collaboration-preview {
   --collaboration-mark: color-mix(in srgb, var(--color-primary) 58%, var(--color-text));
   padding-top: 2rem;
@@ -309,4 +310,5 @@
   .collaboration-columns {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 }

@@ -1,14 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      let savedTheme;
+      try { savedTheme = localStorage.getItem("kollabri-editorial-theme"); }
+      catch { /* The system setting still works when storage is disabled. */ }
+      const theme =
+        [param, savedTheme].find((value) => value === "light" || value === "dark") ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
   <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="img/editorial/kollabri-mark.svg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kollabri — Brand & Creator Partnerships</title>
   <meta name="description" content="Kollabri is a marketplace connecting brands with content creators for campaign partnerships.">
   <link rel="stylesheet" href="css/style.css?v=role-nav-bg-1">
-  <script src="js/bg.js?v=1" defer></script>
+  <link rel="stylesheet" href="css/editorial.css?v=7">
+  <script src="js/editorial.js?v=7" defer></script>
+  <script src="js/home-showcase.js" defer></script>
 </head>
-<body>
+<body data-page="index">
   <header class="site-header">
     <nav class="container nav">
       <a class="logo" href="#top">Kollabri</a>
@@ -23,22 +38,97 @@
   </header>
 
   <main id="top">
-    <section class="hero container reveal-repeat is-visible" data-reveal-hero="true">
-      <div class="hero-ambient-orb" aria-hidden="true"></div>
-      <span class="hero-kicker">Brand &amp; Creator Partnership Marketplace</span>
-      <h1 class="hero-animated-title">
-        <span class="hero-title-line">Where <span class="hero-gradient-text">brands and creators</span></span>
-        <span class="hero-title-line">find each other.</span>
-      </h1>
-      <p class="subtitle hero-animated-subtitle">
-        Kollabri is a marketplace for brand partnerships — brands discover content
-        creators for their campaigns, and creators find campaigns that fit them.
-      </p>
+    <section class="hero container editorial-home" aria-labelledby="editorial-home-title">
+      <div class="home-intro">
+        <p class="home-kicker"><span aria-hidden="true"></span> Brand &amp; Creator Marketplace</p>
+        <h1 id="editorial-home-title">Launch creator campaigns <span>without the chaos.</span></h1>
+        <p class="subtitle">Scout verified creators across 21 niches, publish transparent paid briefs in RON or EUR, and approve private video cuts in one streamlined workspace.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="discover.html">Explore creators <span aria-hidden="true">&rarr;</span></a>
+          <a class="btn btn-secondary" href="marketplace.html">Browse live marketplace</a>
+        </div>
+        <dl class="home-metrics" aria-label="Platform highlights">
+          <div><dt>Content niches</dt><dd>21</dd></div>
+          <div><dt>Social channels</dt><dd>4</dd></div>
+          <div><dt>Currencies</dt><dd>RON &middot; EUR</dd></div>
+          <div><dt>Review flow</dt><dd>Private cut</dd></div>
+        </dl>
+      </div>
+
+      <div class="home-showcase" role="region" aria-roledescription="carousel" aria-label="Kollabri in action" data-home-showcase>
+        <div class="home-showcase-header">
+          <div class="home-showcase-heading">
+            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="window-pill">kollabri.net / workspace</span>
+          </div>
+          <div class="home-showcase-controls" data-carousel-controls hidden>
+            <button type="button" class="home-icon-button" data-rotation aria-label="Pause slideshow">
+              <svg class="pause-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 5v10m6-10v10"/></svg>
+              <svg class="play-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 9 6-9 6Z"/></svg>
+            </button>
+            <button type="button" class="home-icon-button" data-prev aria-label="Previous slide">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg>
+            </button>
+            <span class="home-slide-count" data-count aria-hidden="true">1 / 3</span>
+            <button type="button" class="home-icon-button" data-next aria-label="Next slide">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="home-showcase-stage" data-slideshow-stage>
+          <div class="home-slide home-slide-discover" role="group" aria-roledescription="slide" aria-label="1 of 3: Scout verified creators" data-slide data-active>
+            <img class="home-slide-image" src="img/editorial/creator-studio.webp" alt="A creator working in a bright studio surrounded by production gear" width="1360" height="907" fetchpriority="high" decoding="async">
+            <div class="slide-float-badge"><span class="slide-live-dot" aria-hidden="true"></span>21 Niches &middot; Audience Fit</div>
+            <div class="home-slide-card">
+              <span class="home-slide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></span>
+              <div class="home-slide-copy"><strong>Scout &amp; match verified talent</strong><span>Filter Instagram, YouTube, TikTok &amp; Facebook reach in seconds</span></div>
+              <span class="home-slide-pill">98% Match</span>
+            </div>
+          </div>
+          <div class="home-slide home-slide-brief" role="group" aria-roledescription="slide" aria-label="2 of 3: Structured paid briefs" data-slide hidden inert aria-hidden="true">
+            <img class="home-slide-image" src="img/editorial/coffee.webp" alt="Specialty coffee being poured on set for a brand campaign" width="1320" height="880" decoding="async">
+            <div class="slide-float-badge"><span class="slide-live-dot" aria-hidden="true"></span>Open Brief &middot; 2 Spots Left</div>
+            <div class="home-slide-card">
+              <span class="home-slide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9l-5-5Z"/><path d="M14 4v5h5m-10 4h6m-6 3h4"/></svg></span>
+              <div class="home-slide-copy"><strong>The Weekend Brew &middot; Northstar</strong><span>Instagram Reel + 2 Stories &middot; Apply or counteroffer</span></div>
+              <span class="home-slide-pill">1,200 RON</span>
+            </div>
+          </div>
+          <div class="home-slide home-slide-review" role="group" aria-roledescription="slide" aria-label="3 of 3: Private video review and approval" data-slide hidden inert aria-hidden="true">
+            <img class="home-slide-image" src="img/editorial/edit-bay.webp" alt="A video editor reviewing a campaign cut in a studio" width="1360" height="907" decoding="async">
+            <div class="slide-float-badge is-ready"><span class="slide-live-dot" aria-hidden="true"></span>Cut v2 &middot; Temp File Auto-Cleaned</div>
+            <div class="home-slide-card">
+              <span class="home-slide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="m8.5 12 2.25 2.25 4.75-4.75"/></svg></span>
+              <div class="home-slide-copy"><strong>Approved for external posting</strong><span>Review private cuts &amp; feedback in one thread before publishing</span></div>
+              <span class="home-slide-pill is-approved">Approved</span>
+            </div>
+          </div>
+        </div>
+        <div class="home-progress" aria-hidden="true" data-carousel-progress hidden><span></span></div>
+        <div class="home-showcase-steps" data-slide-pickers role="group" aria-label="Choose a workflow scene" hidden>
+          <button type="button" data-pick="0" aria-current="true"><span>01</span> Discover Talent</button>
+          <button type="button" data-pick="1"><span>02</span> Paid Briefs</button>
+          <button type="button" data-pick="2"><span>03</span> Video Review</button>
+        </div>
+        <p class="visually-hidden" data-carousel-status aria-live="polite" aria-atomic="true"></p>
+      </div>
     </section>
+
+    <nav class="container home-roles" aria-label="Explore by role">
+      <a class="home-role-card" href="brands.html">
+        <span class="home-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="13" rx="2.5"/><path d="M8.5 7.5v-2a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2m-12 5.5h17M12 12v3"/></svg></span>
+        <span><strong>For brands</strong><small>Find creative partners and run your campaign.</small></span><span class="home-role-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="home-role-card" href="creators.html">
+        <span class="home-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="m10 9 5 3.5-5 3.5Z"/></svg></span>
+        <span><strong>For creators</strong><small>Find paid briefs and pitch on your terms.</small></span><span class="home-role-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </nav>
 
     <section class="spotlight-section" aria-label="Featured demo creators and brands">
       <div class="container spotlight-header">
-        <span class="how-eyebrow">Featured spotlight</span>
+        <div><span class="how-eyebrow">Community spotlight</span><h2 class="editorial-section-title">Meet the community</h2></div>
+        <a class="home-quiet-link" href="discover-brands.html">Discover brands <span aria-hidden="true">&rarr;</span></a>
       </div>
       <div class="marquee-viewport" role="group" aria-label="Demo creators">
         <div class="marquee-track marquee-creators" id="spotlight-creators-track"></div>
@@ -94,7 +184,7 @@
                 </span>
               </a>
             </li>
-            <li data-member-role="brand" hidden>
+            <li>
               <a class="showcase-action-card" href="marketplace.html?post=1">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -115,7 +205,7 @@
                 </span>
               </a>
             </li>
-            <li data-member-role="brand" hidden>
+            <li>
               <a class="showcase-action-card" href="messages.html?view=negotiations">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -183,7 +273,7 @@
                 </span>
               </a>
             </li>
-            <li data-member-role="creator" hidden>
+            <li>
               <a class="showcase-action-card" href="marketplace.html?role=brand">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -202,7 +292,7 @@
                 </span>
               </a>
             </li>
-            <li data-member-role="creator" hidden>
+            <li>
               <a class="showcase-action-card" href="messages.html?view=negotiations">
                 <span class="showcase-item-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
