@@ -32,6 +32,8 @@ The merged [landing page](index.html), [creator profile page](creators.html), an
 
 Use `.page-hero` for page introductions, `.detail-hero` on profile and campaign hero cards, `.form-section` for glass panels, and `.glass-dialog` for native dialogs. Mark sections with `.reveal` to play their entrance on scroll and mark dynamic card grids with `data-reveal-grid` to stagger newly added cards. Content stays visible when visitors prefer reduced motion.
 
+Set `type="text"` explicitly on plain text inputs in shared forms so they use the same dark styling as the other fields.
+
 The decorative partnership network (`js/bg.js`) runs across the site and pauses when the tab is hidden. It is static for visitors who prefer reduced motion. Hero illustrations pair an animated SVG with a motion-free `-static.svg` selected by `<picture>`. To edit the illustrations, change the generator and run `python -B tools\illustrations\scenes.py` from the repository root.
 
 If either contributor wants to change the visual direction or copy language, agree in the issue first and update the shared reference in the same pull request. Design decisions in the repo apply to both contributors regardless of who or which Copilot originally proposed them.
@@ -135,13 +137,55 @@ The API is scoped to the creator's current Kollabri session:
 
 Before switching the API release, apply [the additive social connections schema](backend/creator-social-connections.sql) on the private database. Set `Social__PublicOrigin` to `https://kollabri.net` and `Social__KeyDirectory` to `C:\inetpub\kollabri-social-keys` on `KollabriApiPool`. Create the directory outside the web root and release directories, with access only for the app pool identity, SYSTEM and administrators. Kollabri protects its key ring with Windows DPAPI. Preserve the key directory across deployments; a key ring from another machine cannot be used without planning for DPAPI recovery.
 
-On the VM, open IIS Manager as an administrator. In the server's **Configuration Editor**, select `system.applicationHost/applicationPools`, open `KollabriApiPool`, and edit its `environmentVariables` collection. Enter the provider values there, not in a separate file, command history, or chat. See [.env.example](.env.example) for the setting names:
+On the VM, open IIS Manager as an administrator. In the server's **Configuration Editor**, select `system.applicationHost/applicationPools` and open `(Collection)` → `KollabriApiPool` → `environmentVariables`. Add or update one `name`/`value` entry per setting, then apply the changes. Enter the provider values only on the VM, not in a separate file, command history, or chat. See [.env.example](.env.example) for the setting names:
 
 | Provider | IIS environment variable names | Authorized HTTPS redirect URI |
 | --- | --- | --- |
 | Instagram | `Social__Instagram__ClientId`, `Social__Instagram__ClientSecret` | `https://kollabri.net/api/creators/me/connections/instagram/callback` |
 | YouTube | `Social__YouTube__ClientId`, `Social__YouTube__ClientSecret` | `https://kollabri.net/api/creators/me/connections/youtube/callback` |
 | TikTok | `Social__TikTok__ClientKey`, `Social__TikTok__ClientSecret` | `https://kollabri.net/api/creators/me/connections/tiktok/callback` |
+
+If the collection is not editable in IIS Manager, run this in an interactive, elevated Windows PowerShell window on the VM, once per provider. Enter the secret only at the hidden prompt. This uses the [IIS configuration API](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/applicationpools/add/environmentvariables/) and does not print the credentials.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+Add-Type -Path "$env:SystemRoot\System32\inetsrv\Microsoft.Web.Administration.dll"
+$idTypes = @{ Instagram = 'ClientId'; YouTube = 'ClientId'; TikTok = 'ClientKey' }
+$provider = (Read-Host 'Provider (Instagram, YouTube, or TikTok)').Trim()
+if (!$idTypes.ContainsKey($provider)) { throw 'Unknown provider.' }
+$id = (Read-Host "$provider $($idTypes[$provider])").Trim()
+if (!$id) { throw 'A client ID or key is required.' }
+$secret = Read-Host "$provider client secret" -AsSecureString
+$server = $null
+try {
+    if (!$secret.Length) { throw 'A client secret is required.' }
+    $server = [Microsoft.Web.Administration.ServerManager]::new()
+    $pool = $server.ApplicationPools['KollabriApiPool']
+    if (!$pool) { throw 'KollabriApiPool was not found.' }
+    $vars = $pool.GetCollection('environmentVariables')
+    $values = @{
+        "Social__${provider}__$($idTypes[$provider])" = $id
+        "Social__${provider}__ClientSecret" = [System.Net.NetworkCredential]::new('', $secret).Password
+    }
+    foreach ($name in $values.Keys) {
+        $entry = $vars | Where-Object { $_.GetAttributeValue('name') -eq $name }
+        if ($entry) { $entry.SetAttributeValue('value', $values[$name]) }
+        else {
+            $entry = $vars.CreateElement('add')
+            $entry.SetAttributeValue('name', $name)
+            $entry.SetAttributeValue('value', $values[$name])
+            [void]$vars.Add($entry)
+        }
+    }
+    $server.CommitChanges()
+    Write-Output "Saved the $provider settings."
+}
+finally {
+    $secret.Dispose()
+    if ($server) { $server.Dispose() }
+    Remove-Variable values -ErrorAction SilentlyContinue
+}
+```
 
 Register the redirect URI exactly in each app, use `https://kollabri.net/privacy` for its privacy notice and configure the app's support contact. Provide `https://kollabri.net/privacy` for Meta's data deletion instructions. Provider dashboards may require app verification or permitted test users before authorization works. Exclude the **URI Query** field from IIS request logs for this site before enabling the callbacks so that authorization codes are not recorded. Restart the API pool once settings are saved and verify each connection with an authorized test account. Never use production credentials or real creator tokens in tests.
 
