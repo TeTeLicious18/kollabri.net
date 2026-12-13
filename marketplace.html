@@ -231,7 +231,7 @@
           </label>
           <label class="field field-wide">
             <span>Description</span>
-            <textarea name="description" rows="4" maxlength="1600" required placeholder="What does the partnership include?"></textarea>
+            <textarea name="description" rows="2" maxlength="1600" required placeholder="What does the partnership include?"></textarea>
           </label>
           <label class="field">
             <span>Platform</span>
@@ -262,21 +262,23 @@
               <option value="barter">Product barter / gifted only</option>
             </select>
           </label>
-          <label class="field" id="post-listing-price-wrap">
-            <span id="post-listing-price-label">Price</span>
-            <input name="price" type="text" inputmode="decimal" maxlength="10" required placeholder="e.g. 350.00">
-          </label>
-          <label class="field">
-            <span>Currency</span>
-            <select name="currency" required>
-              <option>RON</option>
-              <option>EUR</option>
-            </select>
-          </label>
-          <label class="field">
-            <span id="post-listing-count-label">Number of spots</span>
-            <input name="spotCount" type="number" min="1" max="100" step="1" value="1" required>
-          </label>
+          <div class="dialog-pricing-row">
+            <label class="field" id="post-listing-price-wrap">
+              <span id="post-listing-price-label">Price</span>
+              <input name="price" type="text" inputmode="decimal" maxlength="10" required placeholder="e.g. 350.00">
+            </label>
+            <label class="field">
+              <span>Currency</span>
+              <select name="currency" required>
+                <option>RON</option>
+                <option>EUR</option>
+              </select>
+            </label>
+            <label class="field">
+              <span id="post-listing-count-label">Number of spots</span>
+              <input name="spotCount" type="number" min="1" max="100" step="1" value="1" required>
+            </label>
+          </div>
           <fieldset class="field-wide" id="post-listing-barter" hidden disabled>
             <legend>Gifted product details</legend>
             <div class="field-grid">
