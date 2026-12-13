@@ -89,10 +89,16 @@
     const form = element("form", "marketplace-offer-form");
     form.innerHTML = `
       <fieldset>
-        <label class="field">
-          <span>Offer total <span data-currency></span></span>
-          <input name="amount" type="text" inputmode="decimal" maxlength="10" required>
-        </label>
+        <div class="field-grid">
+          <label class="field">
+            <span>Offer total <span data-currency></span></span>
+            <input name="amount" type="text" inputmode="decimal" maxlength="10" required>
+          </label>
+          <label class="field">
+            <span>Number of spots</span>
+            <input name="spotCount" type="number" min="1" max="100" step="1" required>
+          </label>
+        </div>
         <label class="field">
           <span>Adjust total</span>
           <input name="amountSlider" type="range" min="1" step="1">
@@ -100,15 +106,9 @@
         <div class="marketplace-offer-actions">
           <button type="button" class="btn btn-secondary btn-sm" data-change="-10">-10%</button>
           <button type="button" class="btn btn-secondary btn-sm" data-change="10">+10%</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-spots="-1">-1 spot</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-spots="1">+1 spot</button>
           <button type="button" class="btn btn-secondary btn-sm" data-reset>Reset terms</button>
-        </div>
-        <label class="field">
-          <span>Number of spots</span>
-          <input name="spotCount" type="number" min="1" max="100" step="1" required>
-        </label>
-        <div class="marketplace-offer-actions">
-          <button type="button" class="btn btn-secondary btn-sm" data-spots="-1">Remove a spot</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-spots="1">Add a spot</button>
         </div>
         <div data-terms></div>
         <output class="field-hint" data-difference></output>

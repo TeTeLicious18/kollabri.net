@@ -37,6 +37,43 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(13, 10, 24, 0.9);
+  box-shadow: inset 1px 0 0 rgba(155, 92, 246, 0.12);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #b070fb 0%, #7c3aed 100%);
+  border: 2px solid rgba(13, 10, 24, 0.92);
+  border-radius: 999px;
+  min-height: 40px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #c4b5fd 0%, #9b5cf6 100%);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, #ddd6fe 0%, #a855f7 100%);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary) var(--color-bg);
+  }
 }
 
 /* .field-grid and similar utility classes set their own `display`, which would
@@ -536,8 +573,6 @@ a {
   container-type: inline-size;
   overflow-x: auto;
   scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-primary) var(--color-bg-alt);
 }
 
 .spotlight-track {
@@ -2219,41 +2254,139 @@ a {
 }
 
 .glass-dialog {
-  width: min(42rem, calc(100% - 2rem));
-  max-height: calc(100% - 2rem);
-  padding: clamp(1rem, 3vw, 1.65rem);
+  position: fixed;
+  inset: auto;
+  left: 50vw;
+  top: 50vh;
+  top: 50dvh;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  width: min(45rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  max-height: min(94vh, calc(100dvh - 1.5rem));
+  padding: clamp(0.95rem, 1.8vw, 1.25rem) clamp(1.1rem, 2.4vw, 1.5rem);
   color: var(--color-text);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   overflow-wrap: anywhere;
 }
 
 .glass-dialog::backdrop {
   background: rgba(7, 4, 18, 0.76);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
 }
 
 .glass-dialog[open] {
-  animation: cardCascadeIn 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: dialogSmoothOpen 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dialogSmoothOpen {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 10px)) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.glass-dialog .marketplace-dialog-header {
+  margin-bottom: 0.65rem;
+}
+
+.glass-dialog .section-hint {
+  margin-bottom: 0.85rem;
+}
+
+.glass-dialog .field-grid {
+  gap: 0.52rem 0.9rem;
+}
+
+.glass-dialog .field-grid > *,
+.dialog-pricing-row > * {
+  min-width: 0;
+}
+
+.glass-dialog .field :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.glass-dialog .field {
+  gap: 0.2rem;
+}
+
+.glass-dialog .field > span:first-child,
+.glass-dialog .field label {
+  font-size: 0.86rem;
+}
+
+.glass-dialog legend {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.glass-dialog input:not([type]),
+.glass-dialog input[type="text"],
+.glass-dialog input[type="password"],
+.glass-dialog input[type="number"],
+.glass-dialog input[type="url"],
+.glass-dialog input[type="email"],
+.glass-dialog input[type="date"],
+.glass-dialog .field select,
+.glass-dialog textarea {
+  padding: 0.46rem 0.78rem;
+}
+
+.glass-dialog textarea {
+  min-height: 52px;
+}
+
+.glass-dialog .structured-brief-details {
+  padding: 0.52rem 0.85rem;
+}
+
+.glass-dialog .marketplace-price-preview {
+  padding: 0.45rem 0.75rem;
+}
+
+.glass-dialog #post-listing-schedule .field-hint,
+.glass-dialog #post-listing-form > fieldset > .field-hint {
+  margin: 0.25rem 0 0.45rem;
+}
+
+.dialog-pricing-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem 1rem;
+}
+
+@media (max-width: 640px) {
+  .glass-dialog .field-grid,
+  .dialog-pricing-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .form-section.reveal {
   opacity: 0;
-  transform: translate3d(0, 36px, 0) scale(0.975);
-  filter: blur(5px);
-  transition: opacity 0.28s ease, transform 0.28s ease, filter 0.28s ease, border-color 0.3s ease;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.24s ease, transform 0.24s ease, border-color 0.25s ease;
 }
 
 .form-section.reveal.is-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0);
-  transition: opacity 0.78s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.84s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.68s ease,
-    border-color 0.3s ease;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
 }
 
 .form-section::before,
-.glass-dialog::before,
 .detail-hero::before,
 .messages-shell::after {
   content: "";
@@ -2267,8 +2400,19 @@ a {
   pointer-events: none;
 }
 
+.glass-dialog::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #c4b5fd, var(--color-primary), var(--color-accent), transparent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
 .form-section.is-visible::before,
-.glass-dialog[open]::before,
 .detail-hero.is-visible::before,
 .is-visible .messages-shell::after {
   animation: laserSweepRight 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
@@ -2344,13 +2488,11 @@ a {
 @keyframes cardCascadeIn {
   0% {
     opacity: 0;
-    transform: translate3d(0, 26px, 0) scale(0.95);
-    filter: blur(4px);
+    transform: translate3d(0, 16px, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -2398,7 +2540,8 @@ a {
   gap: 0.4rem;
 }
 
-.field.field-wide {
+.field.field-wide,
+.glass-dialog :is(.field-wide, .marketplace-price-preview) {
   grid-column: 1 / -1;
 }
 
@@ -2462,6 +2605,7 @@ a {
   border: 0;
 }
 
+input:not([type]),
 input[type="text"],
 input[type="password"],
 input[type="number"],
@@ -2482,6 +2626,7 @@ textarea {
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
 }
 
+input:not([type]):focus,
 input[type="text"]:focus,
 input[type="password"]:focus,
 input[type="number"]:focus,
