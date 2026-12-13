@@ -3,7 +3,7 @@
 Kollabri is a marketplace for brand partnerships. Brands can discover content creators for their campaigns, and creators can find campaigns and express interest.
 
 
-LIVE SITE: kollabri.net
+LIVE SITE: https://kollabri.net/
 
 DEMO VIDEO
 
